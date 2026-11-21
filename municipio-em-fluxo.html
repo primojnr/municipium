@@ -1,0 +1,1217 @@
+<title>Município em Fluxo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Public+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: prancha de concurso de arquitetura — maquete jogável no topo, depois pranchas numa coluna de leitura, com tabelas e pequenos protótipos de interface */
+:root{
+  --paper:#F4F5F2; --surface:#FFFFFF; --ink:#1B2321; --muted:#5A6662; --line:#D3D9D4; --soft:#E9ECE8;
+  --accent:#23798A; --green:#5F8E43; --warn:#B0432C; --gold:#C9862B; --violet:#6B5BA8;
+  --f-work:#EE8424; --f-school:#E2B21C; --f-cargo:#D2453A; --f-leisure:#22A99B; --f-wander:#8F6FD0;
+  --display:"Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body:"Public Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0D131A; --surface:#141C25; --ink:#E4EAEC; --muted:#99A6AD; --line:#2A3641; --soft:#1A242E;
+  --accent:#5BB6C6; --green:#8CBB6A; --warn:#E5765C; --gold:#E0A452; --violet:#A797E0; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#0D131A; --surface:#141C25; --ink:#E4EAEC; --muted:#99A6AD; --line:#2A3641; --soft:#1A242E;
+  --accent:#5BB6C6; --green:#8CBB6A; --warn:#E5765C; --gold:#E0A452; --violet:#A797E0; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 64px}
+.wrap{max-width:1180px;margin:0 auto}
+.read{max-width:800px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.08;margin:0}
+h1{font-size:clamp(2.4rem,6vw,4.4rem);font-weight:800;font-stretch:78%;letter-spacing:-.01em}
+h2{font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:750;font-stretch:84%}
+h3{font-size:1.15rem;font-weight:700;font-stretch:95%}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+header.top{padding-block:40px 20px;display:grid;gap:14px}
+.lede{font-size:1.15rem;max-width:64ch}
+.lede em{font-style:normal;border-bottom:2px solid var(--accent)}
+section.board{border-top:1px solid var(--line);padding-block:48px 8px;display:grid;gap:18px}
+section.board > .head{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border:1px solid var(--line);border-radius:3px;color:var(--muted)}
+ul.plain{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.note-box{border-left:3px solid var(--accent);padding:10px 14px;background:var(--surface)}
+.note-box.warn{border-left-color:var(--warn)}
+.note-box strong{font-family:var(--display);font-stretch:90%}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+.k{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.tbl{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--soft)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.rec td{background:color-mix(in srgb, var(--accent) 9%, var(--surface))}
+.pill{display:inline-block;font-family:var(--mono);font-size:.7rem;padding:1px 7px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.pill.go{color:var(--green)} .pill.mid{color:var(--gold)} .pill.risk{color:var(--warn)}
+.changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0;border:1px solid var(--line);background:var(--surface)}
+.changes div{padding:12px 14px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);font-size:.9rem;min-width:0}
+.changes b{font-family:var(--display);font-stretch:90%;display:block;font-size:.98rem}
+
+/* ---------- Demo ---------- */
+.demo{position:relative;border:1px solid var(--line);background:#F3F4F1;overflow:hidden}
+.demo canvas{display:block;width:100%;height:min(74vh,660px);min-height:460px;touch-action:pan-y;cursor:grab}
+.demo.drawing canvas{cursor:crosshair}
+#rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hud{position:absolute;left:12px;top:12px;display:flex;gap:12px;align-items:center;pointer-events:none;
+  background:rgba(255,255,255,.88);border:1px solid rgba(30,40,38,.18);padding:8px 12px 8px 8px;color:#1B2321}
+.hud.night{background:rgba(14,20,28,.84);border-color:rgba(200,220,230,.2);color:#E4EAEC}
+.hud svg{width:104px;height:104px;flex:none}
+.hud .t{font-family:var(--mono);font-size:1.3rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.hud .d{font-family:var(--mono);font-size:.74rem;opacity:.85;line-height:1.5}
+.hud .ev{font-family:var(--mono);font-size:.72rem;color:#B0432C;font-weight:600}
+.hud.night .ev{color:#F08C74}
+.zoomer{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+.zoomer button{width:34px;height:34px;font:600 1rem var(--mono);border:1px solid rgba(30,40,38,.25);background:rgba(255,255,255,.92);color:#1B2321;cursor:pointer}
+.annot{position:absolute;inset:0;pointer-events:none}
+.annot svg{position:absolute;inset:0;width:100%;height:100%}
+.callout{position:absolute;font-family:var(--body);font-size:.78rem;line-height:1.35;max-width:220px;background:#fff;color:#1B2321;border:1.5px solid #1B2321;padding:6px 9px}
+.callout b{font-family:var(--display);font-stretch:90%;font-size:.86rem;display:block}
+.callout.red{border-color:#B0432C} .callout.red b{color:#B0432C}
+.callout.blue{border-color:#23798A} .callout.blue b{color:#23798A}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));border:1px solid var(--line);border-top:0;background:var(--surface)}
+.ctl{padding:12px 14px;border-top:1px solid var(--line);border-right:1px solid var(--line);display:grid;gap:8px;align-content:start;min-width:0}
+.ctl .k{font-size:.7rem}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button,.btn{font:500 .8rem var(--body);padding:5px 9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;border-radius:2px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.seg button:focus-visible,.btn:focus-visible,.zoomer button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.85rem}
+.row.sb{justify-content:space-between}
+select{font:500 .8rem var(--body);padding:4px 6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:2px;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:.82rem}
+.legend label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.sw{width:18px;height:4px;border-radius:2px;flex:none;display:inline-block}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:.8rem}
+.stats b{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.95rem;display:block}
+.status{font-size:.8rem;color:var(--muted);min-height:2.6em}
+.status.err{color:var(--warn)}
+.howto{font-size:.85rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:10px}
+.fallback{padding:40px;text-align:center}
+[data-show]{display:none}
+.tool-road [data-show~="road"], .tool-equip [data-show~="equip"]{display:flex}
+
+/* envelope */
+.env svg{width:100%;height:auto;max-width:540px;display:block}
+.env text{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+
+/* câmara */
+.camara{background:var(--surface);border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.camara > div{padding:16px;min-width:0;display:grid;gap:10px;align-content:start}
+.camara > div + div{border-left:1px solid var(--line)}
+@media (max-width:760px){ .camara{grid-template-columns:1fr} .camara > div + div{border-left:0;border-top:1px solid var(--line)} }
+#seats{width:100%;max-width:360px;height:auto}
+.tally{font-family:var(--mono);font-size:.9rem}
+.tally b{font-size:1.4rem;font-family:var(--display);font-stretch:85%}
+.tally .ok{color:var(--green)} .tally .no{color:var(--warn)}
+.cap{display:flex;gap:4px;flex-wrap:wrap}
+.cap i{width:16px;height:16px;border:1.5px solid var(--accent);border-radius:50%}
+.cap i.on{background:var(--accent)}
+.offers{display:grid;gap:6px}
+.offer{text-align:left;font:inherit;font-size:.86rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px 10px;cursor:pointer;display:grid;gap:2px;border-radius:2px}
+.offer[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 12%, var(--paper))}
+.offer:disabled{opacity:.45;cursor:not-allowed}
+.offer .m{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.blocs{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem}
+.blocs span{display:flex;gap:5px;align-items:center}
+.blocs i{width:10px;height:10px;border-radius:50%}
+
+/* árvore */
+.tree td{min-width:150px;font-size:.84rem}
+.tree td:first-child{min-width:130px;font-family:var(--display);font-stretch:90%;font-weight:700}
+.node{display:block;padding:3px 0}
+.node + .node{border-top:1px dashed var(--line)}
+.sec{font-family:var(--mono);font-size:.68rem;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+
+/* laudo */
+.laudo{background:var(--surface);border:1px solid var(--line);display:grid;gap:8px;padding:14px 16px;min-width:0}
+.laudo dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:.86rem}
+.laudo dt{font-family:var(--mono);font-size:.7rem;color:var(--muted);text-transform:uppercase;padding-top:3px}
+.laudo dd{margin:0}
+.verdict{font-family:var(--display);font-stretch:88%;font-weight:700}
+.rings svg{width:100%;max-width:560px;height:auto;display:block}
+.rings text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+
+/* ranking ladder */
+.ladder{display:grid;gap:4px}
+.ladder > div{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;font-size:.86rem}
+.ladder .bar{height:12px;background:var(--soft);border:1px solid var(--line);position:relative}
+.ladder .bar span{position:absolute;inset:0 auto 0 0;background:var(--accent);opacity:.75}
+.ladder .you{font-weight:700}
+
+ol.decide{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:q}
+ol.decide li{background:var(--surface);border:1px solid var(--line);padding:14px 16px 14px 54px;position:relative;counter-increment:q;display:grid;gap:6px}
+ol.decide li::before{content:counter(q);position:absolute;left:14px;top:12px;font:800 1.4rem var(--display);font-stretch:80%;color:var(--accent)}
+ol.decide .rec{font-size:.9rem;color:var(--muted)}
+ol.decide .rec b{color:var(--ink)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;font-size:.82rem;color:var(--muted)}
+@media (max-width:640px){
+  .hud{left:8px;top:8px;padding:6px 8px 6px 6px;gap:8px}
+  .hud svg{width:74px;height:74px}
+  .hud .t{font-size:1.05rem}
+  .callout{max-width:165px;font-size:.72rem}
+  .ladder > div{grid-template-columns:110px 1fr}
+}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Estudo de conceito · versão 2 · 20 de novembro de 2026</div>
+  <h1>Município em Fluxo</h1>
+  <p class="lede">Você é o prefeito por cem anos. Traça as ruas, escreve as leis, ergue os equipamentos públicos e negocia cada obra grande com quem tem voto. Casas, lojas e fábricas são da iniciativa privada: chegam quando a cidade oferece lugar e motivo. O terreno vem de <em>qualquer lugar real do mundo</em> e as pessoas aparecem como fluxos.</p>
+</header>
+
+<!-- ===================== DEMO ===================== -->
+<div class="demo" id="demo">
+  <canvas id="scene" aria-label="Maquete jogável: vale com rio, lotes, volumes brancos, árvores planas e fluxos de pessoas"></canvas>
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="annot" id="annot"><svg id="leadsvg"></svg></div>
+  <div class="hud" id="hud">
+    <svg viewBox="-56 -56 112 112" id="dial" aria-hidden="true"></svg>
+    <div>
+      <div class="t" id="hClock">08:00</div>
+      <div class="d" id="hDate">Ano 15 · 11 abr</div>
+      <div class="d" id="hSeason">outono · dia de abril</div>
+      <div class="ev" id="hEvent" hidden>MODO EVENTO</div>
+    </div>
+  </div>
+  <div class="zoomer">
+    <button type="button" id="zIn" aria-label="Aproximar">+</button>
+    <button type="button" id="zOut" aria-label="Afastar">−</button>
+    <button type="button" id="zReset" aria-label="Recentrar a vista">⌂</button>
+  </div>
+</div>
+<div class="controls" id="controls">
+  <div class="ctl">
+    <div class="k">Tempo · um dia na tela é um mês</div>
+    <div class="seg" id="speed">
+      <button type="button" data-s="0">Pausa</button>
+      <button type="button" data-s="active">Pausa ativa</button>
+      <button type="button" data-s="0.25">Lenta</button>
+      <button type="button" data-s="0.5" aria-pressed="true">Média</button>
+      <button type="button" data-s="1">Rápida</button>
+    </div>
+    <div class="row"><button type="button" class="btn" id="jump">Avançar 5 anos</button><button type="button" class="btn" id="storm">Chuva forte</button></div>
+    <div class="status" id="timeNote">Média: 1 dia do calendário a cada 2 s. O mês inteiro aparece como um dia de 1 min.</div>
+  </div>
+  <div class="ctl" id="buildCtl">
+    <div class="k">Prefeitura · o que você faz</div>
+    <div class="seg" id="tool">
+      <button type="button" data-t="view" aria-pressed="true">Olhar</button>
+      <button type="button" data-t="road">Traçar rua</button>
+      <button type="button" data-t="equip">Equipamento</button>
+    </div>
+    <div class="row" data-show="road">
+      <select id="rKind" aria-label="Tipo de via"><option value="loc">Rua local · 2 faixas · calçada 2 m</option><option value="av">Avenida · 4 faixas · calçada 3 m</option></select>
+      <select id="rPav" aria-label="Pavimento"><option value="asf">Asfalto</option><option value="blq">Bloquete</option><option value="ter">Terra</option></select>
+      <select id="rZone" aria-label="Zona dos lotes"><option value="res">Zona residencial</option><option value="mis">Zona mista</option><option value="com">Zona comercial</option><option value="ind">Zona industrial</option></select>
+    </div>
+    <div class="row" data-show="road"><button type="button" class="btn primary" id="rDone">Concluir</button><button type="button" class="btn" id="rUndo">Desfazer ponto</button><button type="button" class="btn" id="rCancel">Cancelar</button></div>
+    <div class="row" data-show="equip">
+      <select id="eType" aria-label="Equipamento"><option value="posto">Posto de saúde</option><option value="escola">Escola</option><option value="guarda">Base da Guarda</option></select>
+    </div>
+    <div class="status" id="toolNote">Escolha “Traçar rua” e clique perto de uma rua existente para começar.</div>
+  </div>
+  <div class="ctl">
+    <div class="k">Leis em vigor</div>
+    <div class="row sb"><label for="gab">Gabarito na zona comercial</label><b class="mono" id="gabV">8 andares</b></div>
+    <input type="range" id="gab" min="2" max="20" value="8">
+    <div class="row sb"><label for="rec">Recuo frontal</label><b class="mono" id="recV">4 m</b></div>
+    <input type="range" id="rec" min="0" max="10" value="4">
+    <div class="row">Construir em área alagável</div>
+    <div class="seg" id="flood"><button type="button" data-f="0" aria-pressed="true">Proibido</button><button type="button" data-f="1">Permitido</button></div>
+    <div class="row">Fiscalização de encostas e margens</div>
+    <div class="seg" id="fisc"><button type="button" data-f="0" aria-pressed="true">Fraca</button><button type="button" data-f="1">Forte</button></div>
+  </div>
+  <div class="ctl">
+    <div class="k">Lente</div>
+    <div class="seg" id="lens"><button type="button" data-l="0" aria-pressed="true">Volumes</button><button type="button" data-l="1">Zonas</button><button type="button" data-l="2">Riscos</button></div>
+    <div class="k">Fluxos · <span id="perStreak">1 traço ≈ 2 viagens</span></div>
+    <div class="legend" id="legend">
+      <label><input type="checkbox" checked data-m="0"><span class="sw" style="background:var(--f-work)"></span>Trabalho</label>
+      <label><input type="checkbox" checked data-m="1"><span class="sw" style="background:var(--f-school)"></span>Escola</label>
+      <label><input type="checkbox" checked data-m="2"><span class="sw" style="background:var(--f-cargo)"></span>Carga</label>
+      <label><input type="checkbox" checked data-m="3"><span class="sw" style="background:var(--f-leisure)"></span>Lazer</label>
+      <label><input type="checkbox" checked data-m="4"><span class="sw" style="background:var(--f-wander)"></span>Sem destino fixo</label>
+    </div>
+    <div class="stats">
+      <div>População<b id="sPop">0</b></div>
+      <div>Lotes vagos<b id="sVago">0</b></div>
+      <div>Obras em curso<b id="sObra">0</b></div>
+      <div>Moradias em risco<b id="sRisk">0</b></div>
+    </div>
+  </div>
+</div>
+<div class="howto">
+  <span>Arraste para girar · roda do mouse ou botões para zoom · Shift + arrastar para mover</span>
+  <span>Trace uma rua: ela vira obra, abre, é loteada e só depois recebe casas</span>
+  <span>“Chuva forte” provoca uma cheia e o tempo desacelera sozinho</span>
+</div>
+<p class="howto" style="padding-top:4px">Terreno, lotes e pessoas desta maquete são gerados por código, sem dados reais. Ela ilustra a linguagem visual, o relógio e as ferramentas; não é a simulação do jogo.</p>
+
+<main class="read">
+
+<!-- ===================== MUDANÇAS ===================== -->
+<section class="board">
+  <div class="head"><span class="tag">Revisão</span><h2>O que mudou desde a primeira versão</h2></div>
+  <div class="changes">
+    <div><b>Você é a prefeitura inteira</b>Ruas com faixas, calçada e pavimento, pontes, zonas, leis, equipamentos e políticas públicas. A iniciativa privada constrói casas e comércio.</div>
+    <div><b>Um dia na tela é um mês</b>As estações passam diante de você. Cheia, deslizamento e incêndio desaceleram o tempo para você reagir.</div>
+    <div><b>Prefeito para sempre</b>Você nunca perde o cargo. Perde apoio: a moeda das obras grandes é o voto da Câmara e das lideranças.</div>
+    <div><b>Árvore institucional</b>Criar secretarias libera leis e instrumentos novos, conforme a cidade cresce.</div>
+    <div><b>Terreno loteado antes</b>A rua gera lotes com medida real; o edifício nasce dentro do lote, com recuos.</div>
+    <div><b>Laudo do lugar e anel vazio</b>O jogo avisa os riscos do ponto escolhido. Cidades reais só existem além de um anel, como parceiras.</div>
+    <div><b>Objetivo claro</b>Virar a metrópole da região e subir nos índices de qualidade de vida contra cidades reais.</div>
+    <div><b>Sem IA generativa</b>Regras explícitas. Notícias e falas saem da simulação por modelos de texto, não de um modelo de linguagem.</div>
+  </div>
+</section>
+
+<!-- ===================== PREFEITURA ===================== -->
+<section class="board">
+  <div class="head"><span class="tag">Poder público</span><h2>Tudo o que uma prefeitura decide, você decide</h2></div>
+  <p>A fronteira do jogo é a mesma da vida real. Se o poder público pode definir, o jogador define. O que é decisão privada (construir a casa do fulano, abrir uma padaria) acontece sozinho, tratado como demanda e investimento.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Área</th><th>O que você define</th></tr></thead>
+    <tbody>
+      <tr><td>Ruas</td><td>Traçado, hierarquia (local, coletora, avenida), número de faixas, sentido, largura de calçada, ciclovia, canteiro, pavimento (terra, bloquete, asfalto, concreto), arborização, iluminação</td></tr>
+      <tr><td>Trânsito</td><td>Zonas sem carro, ruas de pedestre, faixas exclusivas de ônibus, estacionamento, semáforos, limite de velocidade, rota de caminhão</td></tr>
+      <tr><td>Pontes e redes</td><td>Pontes, viadutos, drenagem, água, esgoto, iluminação pública</td></tr>
+      <tr><td>Uso do solo</td><td>Zonas (residencial, mista, comercial, industrial, especial de interesse social, preservação), perímetro urbano</td></tr>
+      <tr><td>Leis de crescimento</td><td>Gabarito, recuos, taxa de ocupação, coeficiente, lote mínimo, ocupação em área alagável, fiscalização de encostas e margens</td></tr>
+      <tr><td>Equipamentos</td><td>Prefeitura, posto de saúde, hospital, escola, creche, guarda, bombeiros (com o estado), praça, parque, cemitério, mercado, rodoviária</td></tr>
+      <tr><td>Políticas</td><td>Habitação (lotes sociais, conjuntos, aluguel social, abrigo para quem está na rua), transporte (linhas, tarifa, concessão), impostos (IPTU, ISS), incentivo a empresas</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid2">
+    <div class="card"><div class="k">O que fica com o setor privado</div><p>Casas, prédios, lojas, fábricas e serviços. No jogo, eles são demanda por tipo de imóvel e por lugar. Você não clica para pôr uma loja; você cria a zona, a rua e o motivo, e o investimento vem ou não vem.</p></div>
+    <div class="card"><div class="k">Habitação é política, não casa</div><p>Você decide <i>onde</i> e <i>quanto</i> de moradia social, para quem e com que dinheiro. Uma construtora executa. Quem está na rua entra por programa (abrigo, aluguel social, moradia primeiro), não por casa posta à mão.</p></div>
+  </div>
+  <h3>Trânsito simulado de verdade</h3>
+  <p>Cada via tem capacidade pelo número de faixas, velocidade e cruzamentos. As viagens das pessoas são distribuídas na rede, e onde passa mais gente do que cabe, forma fila. Calçada estreita reduz quem vai a pé; zona sem carro desvia o trânsito para as vias ao redor. Isso é o mesmo modelo de quatro etapas usado em planos de mobilidade, rodando em escala de jogo.</p>
+</section>
+
+<!-- ===================== LOTE ===================== -->
+<section class="board">
+  <div class="head"><span class="tag">Terreno</span><h2>Primeiro o lote, depois o edifício</h2></div>
+  <p>Quando uma rua abre, o terreno à volta é parcelado em lotes com medidas reais, conforme a zona e a lei de parcelamento. A Lei 6.766/79 fixa lote mínimo de 125 m² com 5 m de frente, e o município pode exigir mais. O lote fica vago até haver demanda; aí nasce o edifício dentro dele, respeitando os recuos. Na maquete, as linhas finas no chão são esses lotes.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Zona</th><th class="num">Lote típico</th><th>O que costuma nascer</th></tr></thead>
+    <tbody>
+      <tr><td>Residencial</td><td class="num">12 × 25 m</td><td>Casa de 1 ou 2 pavimentos com recuo de frente</td></tr>
+      <tr><td>Mista</td><td class="num">15 × 30 m</td><td>Loja no térreo e até 3 pavimentos de moradia</td></tr>
+      <tr><td>Comercial</td><td class="num">20 × 32 m</td><td>Prédio alinhado à calçada, até o gabarito</td></tr>
+      <tr><td>Industrial</td><td class="num">40 × 55 m</td><td>Galpão com pátio</td></tr>
+    </tbody>
+  </table></div>
+  <div class="env" id="env"></div>
+  <p>O visual de volume branco ajuda aqui: recuos, taxa de ocupação, coeficiente e gabarito desenham a caixa máxima sobre o lote. O edifício preenche essa caixa até onde a demanda chega. Mudou a lei, muda o que vem; o que já existe fica.</p>
+</section>
+
+<!-- ===================== TEMPO ===================== -->
+<section class="board">
+  <div class="head"><span class="tag">Tempo</span><h2>O relógio: um mês desenhado como um dia</h2></div>
+  <p>Na sua nova proposta, o calendário continua andando um dia por segundo na velocidade rápida, e cada dia na tela representa um mês. Assim você vê doze dias por ano, cada um com a luz, a chuva e a cor de vegetação do seu mês. As obras continuam no tempo real: uma casa leva uns 3 minutos e uma ponte, de 9 a 18.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Como dividir</th><th class="num">1 hora na tela (Rápida)</th><th>Estações</th><th>Leitura dos fluxos</th></tr></thead>
+    <tbody>
+      <tr><td>Um ano como um dia (versão 1)</td><td class="num">15 s</td><td>presas à hora do dia</td><td>ótima</td></tr>
+      <tr class="rec"><td><b>Um mês como um dia (recomendado)</b></td><td class="num">1,25 s</td><td>passam todas, na ordem</td><td>pulsos de manhã e de tarde; o traço anda no ritmo de leitura</td></tr>
+      <tr><td>Uma semana como um dia</td><td class="num">0,3 s</td><td>passam bem</td><td>vira pisca-pisca</td></tr>
+      <tr><td>Dia real (como em Cities: Skylines)</td><td class="num">variável</td><td>só com muitos dias</td><td>ótima, mas o ano leva horas e a obra deixa de ser real</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Ritmo</th><th class="num">1 dia do calendário</th><th class="num">1 dia na tela (= 1 mês)</th><th class="num">1 ano</th><th class="num">Mandato (4 anos)</th><th class="num">100 anos</th></tr></thead>
+    <tbody>
+      <tr><td>Rápida</td><td class="num">1 s</td><td class="num">30 s</td><td class="num">6 min</td><td class="num">24 min</td><td class="num">≈ 10 h</td></tr>
+      <tr><td>Média</td><td class="num">2 s</td><td class="num">1 min</td><td class="num">12 min</td><td class="num">48 min</td><td class="num">≈ 20 h</td></tr>
+      <tr><td>Lenta</td><td class="num">4 s</td><td class="num">2 min</td><td class="num">24 min</td><td class="num">1 h 36 min</td><td class="num">≈ 40 h</td></tr>
+      <tr><td>Modo evento</td><td class="num">≈ 14 s</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">só durante a crise</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid2">
+    <div class="card"><div class="k">Pausa ativa</div><p>O calendário para, mas o dia na tela continua passando devagar (15 s por hora). Serve para estudar os fluxos de um mês sem gastar tempo de mandato. Está na maquete.</p></div>
+    <div class="card"><div class="k">Modo evento</div><p>Quando vem uma cheia, deslizamento ou incêndio, o jogo cai para cerca de 14 s por dia. Você vê a água subir dia a dia, manda a Defesa Civil, abre abrigos. Quando passa, a velocidade volta. Na maquete, aperte “Chuva forte”.</p></div>
+    <div class="card"><div class="k">Cuidado com o pisca</div><p>Em Rápida, dia e noite se alternam a cada 30 s. Transições longas de luz e uma opção de “luz fixa” evitam cansar a vista.</p></div>
+    <div class="card"><div class="k">Obras no tempo real</div><p>Casa térrea: 2–4 min. Rua de 1 km: 1,5–3 min. Prédio de 10 andares: 12–18 min. Hospital: 18–30 min, fora licitação e embargos. Na maquete, uma rua traçada por você mostra o prazo e vira obra antes de abrir.</p></div>
+  </div>
+</section>
+
+<!-- ===================== POLÍTICA ===================== -->
+<section class="board">
+  <div class="head"><span class="tag">Poder</span><h2>Apoio é a moeda</h2></div>
+  <p>Você é sempre o prefeito e nunca sai do cargo. O que muda é quanto apoio você tem. Obra pequena sai com dinheiro. Obra grande, lei nova e mudança de zona precisam de votos na Câmara e da benção de quem manda nos bairros. A cada 4 anos a Câmara é eleita de novo, e uma cidade mal avaliada elege oposição.</p>
+  <div class="grid2">
+    <div class="card"><div class="k">Duas moedas</div><p><b>Dinheiro</b> vem de impostos, repasses e empréstimos. <b>Capital político</b> vem de aprovação, entregas visíveis e alianças. Você gasta capital para aprovar projetos e cede cargos, obras e mudanças de projeto para ganhar votos.</p></div>
+    <div class="card"><div class="k">Quem tem voto e voz</div><p>Vereadores em bancadas (empresarial, bairros, sindical, oposição); lideranças de bairro, sindicatos, associações comerciais, movimentos de moradia; governador e governo federal para repasses e obras regionais.</p></div>
+  </div>
+  <h3>Experimente: aprovar o Parque Linear do Rio</h3>
+  <div class="camara" id="camara">
+    <div>
+      <div class="k">Projeto de lei</div>
+      <h3>Parque Linear do Rio</h3>
+      <p style="font-size:.9rem">2,4 km de margem viram parque e área de cheia. Desapropria 38 imóveis. Precisa de 7 dos 13 votos.</p>
+      <svg id="seats" viewBox="0 0 300 165" role="img" aria-label="Plenário com 13 cadeiras coloridas por bancada"></svg>
+      <div class="blocs" id="blocs"></div>
+      <div class="tally" id="tally"></div>
+      <div class="k">Composição</div>
+      <div class="seg" id="era"><button type="button" data-e="0" aria-pressed="true">Câmara atual</button><button type="button" data-e="1">Após eleição com cidade mal avaliada</button></div>
+    </div>
+    <div>
+      <div class="row sb"><span class="k">Seu capital político</span><span class="cap" id="cap"></span></div>
+      <div class="offers" id="offers"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ÁRVORE ===================== -->
+<section class="board">
+  <div class="head"><span class="tag">Instituições</span><h2>A árvore institucional</h2></div>
+  <p>É a árvore de tecnologia do jogo, só que política. Cada ramo começa quando você cria a secretaria correspondente, o que custa capital político e folha de pagamento. Cada degrau exige população, dinheiro e às vezes uma lei federal ou estadual. Alguns degraus são obrigações reais: acima de 20 mil habitantes, o Estatuto da Cidade exige Plano Diretor, e a Política Nacional de Mobilidade exige Plano de Mobilidade.</p>
+  <div class="tbl tree"><table>
+    <thead><tr><th>Secretaria</th><th>Vila · até 20 mil</th><th>Cidade · 20 mil</th><th>Cidade média · 100 mil</th><th>Polo regional · 500 mil</th><th>Metrópole · 1 milhão</th></tr></thead>
+    <tbody>
+      <tr><td>Planejamento</td><td><span class="node">Arruamento e alvará</span></td><td><span class="node">Plano Diretor</span><span class="node">Zoneamento completo</span></td><td><span class="node">Outorga onerosa</span><span class="node">Operação urbana</span></td><td><span class="node">Plano integrado com vizinhos</span></td><td><span class="node">Região metropolitana (lei estadual)</span></td></tr>
+      <tr><td>Mobilidade</td><td><span class="node">Estradas e pontes simples</span></td><td><span class="node">Plano de Mobilidade</span><span class="node">Linhas de ônibus</span></td><td><span class="node">Faixa exclusiva</span><span class="node">Ciclovias e zonas sem carro</span></td><td><span class="node">BRT</span><span class="node">Bilhete integrado</span></td><td><span class="node">Metrô e trem metropolitano</span></td></tr>
+      <tr><td>Habitação</td><td><span class="node">Cessão de lotes</span></td><td><span class="node">Loteamento social</span><span class="node">Regularização (Reurb)</span></td><td><span class="node">Zonas de interesse social</span><span class="node">Aluguel social</span></td><td><span class="node">Companhia de habitação</span></td><td><span class="node">Retrofit do centro</span><span class="node">IPTU progressivo em imóvel vazio</span></td></tr>
+      <tr><td>Meio ambiente e Defesa Civil</td><td><span class="node">Mutirão e limpeza</span></td><td><span class="node">Defesa Civil</span><span class="node">Mapa de risco</span></td><td><span class="node">Parques lineares</span><span class="node">Macrodrenagem</span></td><td><span class="node">Alerta de cheia</span><span class="node">Reservatórios de chuva</span></td><td><span class="node">Plano climático</span></td></tr>
+      <tr><td>Desenvolvimento</td><td><span class="node">Feira livre</span></td><td><span class="node">Distrito industrial</span></td><td><span class="node">Incentivo fiscal</span><span class="node">Agência de fomento</span></td><td><span class="node">Parque tecnológico</span><span class="node">Aeroporto regional</span></td><td><span class="node">Polo logístico</span><span class="node">Centro financeiro</span></td></tr>
+      <tr><td>Social</td><td><span class="node">Posto de saúde</span><span class="node">Escola</span></td><td><span class="node">Hospital municipal</span><span class="node">Assistência social</span></td><td><span class="node">Pronto atendimento</span><span class="node">Ensino técnico</span></td><td><span class="node">Hospital regional</span><span class="node">Universidade</span></td><td><span class="node">Rede metropolitana de saúde</span></td></tr>
+      <tr><td>Fazenda</td><td><span class="node">Taxas</span></td><td><span class="node">IPTU com planta de valores</span></td><td><span class="node">Empréstimos</span><span class="node">Parceria público-privada</span></td><td><span class="node">Financiamento internacional</span></td><td><span class="node">Fundo metropolitano</span></td></tr>
+      <tr><td>Segurança</td><td><span class="node">Vigia</span></td><td><span class="node">Guarda municipal</span></td><td><span class="node">Iluminação e monitoramento</span></td><td><span class="node">Centro integrado com o estado</span></td><td><span class="node">Gabinete metropolitano</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ===================== LUGAR ===================== -->
+<section class="board">
+  <div class="head"><span class="tag">Lugar</span><h2>Escolher o lugar e ouvir o laudo</h2></div>
+  <p>Você clica num ponto do globo e o jogo devolve um laudo antes de você fundar a cidade: altitude, relevo, água, clima, desastres conhecidos, acesso. Ele deixa você tentar o impossível, mas avisa.</p>
+  <div class="grid2">
+    <div class="laudo"><div class="k">Laudo · exemplo</div><h3>Cume do Everest</h3><dl>
+      <dt>Altitude</dt><dd>8.849 m; o ar tem cerca de um terço da pressão do nível do mar</dd>
+      <dt>Clima</dt><dd>Abaixo de zero o ano todo, ventos extremos</dd>
+      <dt>Solo e água</dt><dd>Gelo e rocha; nada cultivável</dd>
+      <dt>Acesso</dt><dd>Só a pé, com expedição</dd></dl>
+      <div class="verdict" style="color:var(--warn)">Inabitável. Tem certeza?</div></div>
+    <div class="laudo"><div class="k">Laudo · exemplo</div><h3>Bacia do Sena (Paris)</h3><dl>
+      <dt>Relevo</dt><dd>Plano, colinas suaves</dd>
+      <dt>Água</dt><dd>Rio navegável; cheias grandes, como a de 1910</dd>
+      <dt>Clima</dt><dd>Temperado oceânico, quatro estações</dd>
+      <dt>Acesso</dt><dd>Rio e planície abertos em todas as direções</dd></dl>
+      <div class="verdict" style="color:var(--green)">Excelente para crescer</div></div>
+    <div class="laudo"><div class="k">Laudo · exemplo</div><h3>Serra de Petrópolis</h3><dl>
+      <dt>Relevo</dt><dd>Vales estreitos, encostas acima de 30%</dd>
+      <dt>Clima</dt><dd>Chuvas fortes no verão</dd>
+      <dt>Histórico</dt><dd>Deslizamentos graves em 2011 e 2022</dd>
+      <dt>Acesso</dt><dd>Estrada de serra</dd></dl>
+      <div class="verdict" style="color:var(--gold)">Difícil: pouco chão plano, muito risco</div></div>
+    <div class="laudo"><div class="k">Laudo · exemplo</div><h3>Margem do Rio Negro (Manaus)</h3><dl>
+      <dt>Relevo</dt><dd>Baixo, entrecortado por igarapés</dd>
+      <dt>Água</dt><dd>Cheia anual de vários metros</dd>
+      <dt>Clima</dt><dd>Quente e úmido, estação chuvosa longa</dd>
+      <dt>Acesso</dt><dd>Rio e avião; estrada limitada</dd></dl>
+      <div class="verdict" style="color:var(--gold)">Médio: isolado, mas com rio</div></div>
+  </div>
+  <h3>Três raios</h3>
+  <div class="rings" id="rings"></div>
+  <p>Dentro do raio de jogo e do anel em volta, as cidades reais são ignoradas: se você fundar sobre Paris, Paris não existe. Além do anel, as cidades reais entram como vizinhas, com população, distância e estrada, para comércio, migração e barganha. A lista vem de bases abertas de cidades, como GeoNames ou o mapa de áreas urbanas da Comissão Europeia (GHSL).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Camada</th><th>Fonte aberta</th><th>O que vira no jogo</th></tr></thead>
+    <tbody>
+      <tr><td>Relevo</td><td>Copernicus DEM (30 m)</td><td>Curvas de nível, declividade, áreas alagáveis, custo de obra</td></tr>
+      <tr><td>Rios, costa, lagos</td><td>HydroSHEDS, OpenStreetMap</td><td>Rios com vazão, mar, portos, pontes, cheias</td></tr>
+      <tr><td>Cobertura do solo</td><td>ESA WorldCover (10 m)</td><td>Mata, campo e áreas úmidas no início</td></tr>
+      <tr><td>Clima</td><td>WorldClim, ERA5</td><td>Estações, chuva por mês, anos secos e chuvosos</td></tr>
+      <tr><td>Cidades além do anel</td><td>GeoNames, GHSL</td><td>Vizinhas para comércio, migração e comparação</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ===================== OBJETIVO ===================== -->
+<section class="board">
+  <div class="head"><span class="tag">Objetivo</span><h2>Virar a metrópole da região</h2></div>
+  <p>Ganha quem faz a cidade crescer, ficar saudável nas contas e ter qualidade de vida. Isso se mede por indicadores que existem no mundo real, e a sua cidade entra na mesma tabela das cidades reais.</p>
+  <div class="grid2">
+    <div class="card"><div class="k">Hierarquia na região</div><p>O IBGE classifica a influência das cidades (estudo REGIC) em centro local, centro de zona, centro sub-regional, capital regional e metrópole. Subir essa escada em relação às vizinhas reais é a meta de longo prazo.</p></div>
+    <div class="card"><div class="k">Qualidade de vida</div><p>Um índice próprio com as mesmas categorias dos rankings conhecidos: estabilidade, saúde, educação, cultura e ambiente, infraestrutura. Mais renda, longevidade e tempo de deslocamento. Quando a sua nota passa a de uma cidade real, o jogo avisa.</p></div>
+  </div>
+  <div class="ladder" aria-label="Exemplo de escada de influência regional">
+    <div><span>Metrópole</span><div class="bar"><span style="width:100%"></span></div></div>
+    <div><span>Capital regional</span><div class="bar"><span style="width:78%"></span></div></div>
+    <div class="you"><span>Sua cidade (exemplo)</span><div class="bar"><span style="width:61%;background:var(--f-work);opacity:1"></span></div></div>
+    <div><span>Centro sub-regional</span><div class="bar"><span style="width:55%"></span></div></div>
+    <div><span>Centro de zona</span><div class="bar"><span style="width:32%"></span></div></div>
+    <div><span>Centro local</span><div class="bar"><span style="width:12%"></span></div></div>
+  </div>
+  <p class="k" style="text-transform:none;letter-spacing:0">As barras são ilustrativas. No jogo, as cidades reais entrariam com os valores publicados por cada índice.</p>
+</section>
+
+<!-- ===================== RISCOS ===================== -->
+<section class="board">
+  <div class="head"><span class="tag">Viabilidade</span><h2>O que pode dar errado</h2></div>
+  <div class="note-box"><strong>O que eu quis dizer com “a simulação desanda”.</strong> Não tem a ver com faltar dado do mapa. É quando as regras se alimentam umas das outras e saem do realista. Exemplo: o aluguel sobe, famílias saem, o comércio perde cliente e fecha, some emprego, mais gente sai, e em cinco anos a cidade esvazia sem você ter errado nada. Ou o contrário: a população dobra todo ano para sempre. O remédio é comparar com números reais (quanto uma cidade de 100 mil cresce por ano, quanto gasta com saúde, quantas pessoas moram por casa, dados do IBGE) e rodar partidas automáticas de 100 anos para ver se o resultado fica plausível.</div>
+  <div class="tbl"><table>
+    <thead><tr><th>Risco</th><th>Peso</th><th>Como enfrentar</th></tr></thead>
+    <tbody>
+      <tr><td>As regras se realimentam e a cidade sai do realista</td><td><span class="pill risk">alto</span></td><td>Calibrar com dados reais e testar séculos automáticos</td></tr>
+      <tr><td>O jogador não entende por que algo aconteceu</td><td><span class="pill risk">alto</span></td><td>Todo número tem um “por quê?” que mostra a cadeia de causas até as pessoas</td></tr>
+      <tr><td>Trânsito detalhado (faixas, calçada) numa cidade de um milhão</td><td><span class="pill mid">médio</span></td><td>Capacidade por via e viagens somadas por origem e destino, sem rota individual a cada dia</td></tr>
+      <tr><td>Muita coisa para controlar</td><td><span class="pill mid">médio</span></td><td>A árvore institucional libera ferramentas aos poucos; a vila começa com poucas</td></tr>
+      <tr><td>Lugares extremos</td><td><span class="pill go">baixo</span></td><td>Laudo do lugar e regras por bioma</td></tr>
+      <tr><td>Desempenho no notebook (Arc 140V)</td><td><span class="pill go">baixo</span></td><td>Volumes simples, instâncias, quarteirões distantes fundidos, simulação em segundo plano</td></tr>
+      <tr><td>Tamanho do projeto para 10 h por semana</td><td><span class="pill risk">alto</span></td><td>Fatia jogável pequena primeiro</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ===================== DECISÕES ===================== -->
+<section class="board">
+  <div class="head"><span class="tag">Para você</span><h2>O que ainda falta decidir</h2></div>
+  <ol class="decide">
+    <li><b>Um mês como um dia, com pausa ativa e modo evento?</b><span class="rec"><b>Recomendo que sim.</b> Teste na maquete em Média e em Rápida antes de fechar.</span></li>
+    <li><b>Qual o tamanho do raio de jogo e do anel vazio?</b><span class="rec"><b>Recomendo 10 km de jogo e anel de 60 km</b>, ajustáveis na criação da partida.</span></li>
+    <li><b>Qual moldura de leis vale em qualquer lugar do mundo?</b><span class="rec">Município brasileiro (Câmara, Plano Diretor, Estatuto da Cidade) mesmo fundando na França, ou leis do país escolhido? <b>Recomendo a brasileira</b>: dá para fazer bem uma vez; fazer para cada país não cabe.</span></li>
+    <li><b>Quanto detalhe nas ruas?</b><span class="rec">Faixa por faixa, ou tipo de via com ajustes de faixas, calçada, ciclovia e pavimento. <b>Recomendo o segundo</b>, com edição por trecho.</span></li>
+    <li><b>Como você influencia a eleição da Câmara?</b><span class="rec">Só pelos resultados nos bairros, ou também apoiando candidatos. <b>Recomendo começar só pelos resultados</b> e testar o apoio depois.</span></li>
+    <li><b>Quais índices reais entram na comparação?</b><span class="rec"><b>Recomendo um índice próprio</b> com as categorias dos rankings conhecidos, mais o REGIC do IBGE para a hierarquia regional.</span></li>
+  </ol>
+</section>
+
+<!-- ===================== PRÓXIMO PASSO ===================== -->
+<section class="board">
+  <div class="head"><span class="tag">Começo</span><h2>Uma fatia jogável primeiro</h2></div>
+  <ul class="plain">
+    <li>Escolher um lugar real com raio de 5 km, com laudo e cidades reais além do anel.</li>
+    <li>Traçar ruas e avenidas com faixas, calçada e pavimento; pontes; obra com prazo real.</li>
+    <li>Pintar zonas e mexer em quatro leis: gabarito, recuo, área alagável, fiscalização.</li>
+    <li>Lotes gerados pela rua e edifícios privados por demanda.</li>
+    <li>Três equipamentos: posto de saúde, escola, guarda.</li>
+    <li>Até 20 mil pessoas, fluxos na tela e trânsito por capacidade das vias.</li>
+    <li>Câmara de 9 vereadores, capital político, barganha e eleição a cada 4 anos.</li>
+    <li>Um mês como um dia, pausa ativa e modo evento com cheia.</li>
+    <li>Os dois primeiros degraus da árvore institucional.</li>
+  </ul>
+  <div class="note-box"><strong>Estimativa grosseira.</strong> Essa fatia leva de 200 a 260 horas de trabalho dirigido por você, com a IA escrevendo o código: de 5 a 6 meses no seu ritmo de 10 horas por semana. A visão completa fica entre 700 e 900 horas. Motor: TypeScript no navegador, desenho em WebGL, simulação em segundo plano (Web Workers).</div>
+</section>
+
+</main>
+<footer>Leis citadas: Lei 6.766/1979 (parcelamento do solo), Lei 10.257/2001 (Estatuto da Cidade), Lei 12.587/2012 (Política Nacional de Mobilidade Urbana), Lei 12.651/2012 (Código Florestal), Lei 13.465/2017 (Reurb). Dados citados: Copernicus DEM, HydroSHEDS, OpenStreetMap (ODbL), ESA WorldCover, WorldClim, ERA5, GeoNames, GHSL, IBGE (REGIC). A maquete usa Three.js r128.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------- Envelope diagram ---------- */
+(function(){
+  const host=document.getElementById('env'); if(!host) return;
+  const k=9, ox=250, oy=60, c=0.866, s=0.5;
+  const P=(x,y,z)=>[(ox+(x-z)*c*k).toFixed(1),(oy+(x+z)*s*k-y*k).toFixed(1)];
+  const poly=(pts,cls)=>`<polygon points="${pts.map(p=>P(...p).join(',')).join(' ')}" class="${cls}"/>`;
+  function box(x0,y0,z0,x1,y1,z1,cls){
+    return poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],cls+' top')+
+           poly([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],cls+' r')+
+           poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],cls+' l');
+  }
+  const L=(x,y,z,dx,dy,t,anchor)=>{const p=P(x,y,z);return `<line x1="${p[0]}" y1="${p[1]}" x2="${+p[0]+dx}" y2="${+p[1]+dy}" class="ld"/><text x="${+p[0]+dx+(anchor==='end'?-4:4)}" y="${+p[1]+dy+3}" text-anchor="${anchor||'start'}">${t}</text>`;};
+  host.innerHTML=`<svg viewBox="0 0 540 330" role="img" aria-label="Lote com o envelope máximo da lei em tracejado e o prédio dentro dele">
+  <style>.lot{fill:var(--soft);stroke:var(--muted);stroke-width:1}.env{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:5 4}
+   .bld{stroke:var(--ink);stroke-width:1.3;stroke-linejoin:round}.bld.top{fill:var(--surface)}.bld.r{fill:var(--line)}.bld.l{fill:var(--soft)}.ld{stroke:var(--muted);stroke-width:.8}</style>
+  ${poly([[0,0,0],[14,0,0],[14,0,26],[0,0,26]],'lot')}${box(3,0,7,11,10.5,17,'bld')}${box(1.5,0,5,12.5,15,22,'env')}
+  ${L(12.5,15,5,40,-18,'gabarito: altura máxima')}
+  ${L(14,0,2.5,46,10,'recuo frontal')}
+  ${L(11,10.5,12,62,-6,'volume construído')}
+  ${L(0,0,13,-30,40,'taxa de ocupação: projeção ÷ lote','end')}
+  ${L(1.5,7,22,-40,20,'coeficiente: área total ÷ lote','end')}
+  </svg>`;
+})();
+
+/* ---------- Rings diagram ---------- */
+(function(){
+  const host=document.getElementById('rings'); if(!host) return;
+  host.innerHTML=`<svg viewBox="0 0 560 300" role="img" aria-label="Três raios: área de jogo, anel sem cidades e cidades reais além dele">
+   <rect x="0" y="0" width="560" height="300" style="fill:var(--soft)"/>
+   <circle cx="200" cy="150" r="135" stroke-dasharray="4 4" style="fill:var(--surface);stroke:var(--muted)"/>
+   <circle cx="200" cy="150" r="38" stroke-width="1.5" style="fill:color-mix(in srgb, var(--accent) 18%, var(--surface));stroke:var(--accent)"/>
+   <circle cx="200" cy="150" r="4" style="fill:var(--ink)"/>
+   <text x="200" y="135" text-anchor="middle">área de jogo</text><text x="200" y="176" text-anchor="middle">5–15 km</text>
+   <text x="200" y="40" text-anchor="middle">anel ignorado · ex.: 60 km</text>
+   <text x="200" y="262" text-anchor="middle">cidades reais aqui não existem</text>
+   <g style="fill:var(--ink)"><circle cx="370" cy="70" r="6"/><circle cx="395" cy="215" r="9"/><circle cx="40" cy="250" r="5"/><circle cx="470" cy="135" r="4"/></g>
+   <text x="380" y="62">cidade real · 110 km</text><text x="408" y="219">cidade real · 130 km</text><text x="50" y="280">vizinha pequena</text><text x="478" y="139">porto</text>
+   <path d="M235 140 L362 74 M236 160 L386 210" stroke-width="1.5" stroke-dasharray="6 3" style="fill:none;stroke:var(--gold)"/>
+   <text x="300" y="118" style="fill:var(--gold)">comércio, migração</text>
+  </svg>`;
+})();
+
+/* ---------- Câmara bargaining prototype ---------- */
+(function(){
+  const BL=[{id:'base',n:'Sua base',c:'var(--accent)'},{id:'emp',n:'Empresarial',c:'var(--gold)'},{id:'per',n:'Bairros da periferia',c:'var(--green)'},{id:'sind',n:'Sindical',c:'var(--warn)'},{id:'opo',n:'Oposição',c:'var(--violet)'}];
+  const COMP=[{base:4,emp:3,per:3,sind:1,opo:2},{base:2,emp:3,per:3,sind:1,opo:4}];
+  const CAP=[10,6];
+  const OFF=[
+    {t:'Posto de saúde no Jardim Encosta',g:{per:2},c:2,s:'R$ 6 milhões a menos para outras obras neste ano'},
+    {t:'Reassentar as 38 famílias no próprio bairro',g:{per:1,sind:1},c:2,s:'a obra demora um ano a mais'},
+    {t:'Entregar a Secretaria de Obras à bancada empresarial',g:{emp:3},c:4,s:'eles passam a escolher as próximas licitações'},
+    {t:'Liberar 20 andares na borda do parque',g:{emp:2},c:1,s:'sombra no parque; bairros vizinhos perdem aprovação'},
+    {t:'Cortar o parque pela metade',g:{opo:1,emp:1},c:1,s:'metade da proteção contra cheias'},
+    {t:'Prometer asfalto nas ruas de terra da oposição',g:{opo:2},c:3,s:'R$ 9 milhões e dois anos de obras em bairros que não votam em você'}];
+  let era=0, on=new Set();
+  const seats=document.getElementById('seats'), tally=document.getElementById('tally'), offers=document.getElementById('offers'), cap=document.getElementById('cap');
+  document.getElementById('blocs').innerHTML=BL.map(b=>`<span><i style="background:${b.c}"></i>${b.n}</span>`).join('');
+  function spent(){ let s=0; on.forEach(i=>s+=OFF[i].c); return s; }
+  function render(){
+    const comp=COMP[era]; const gains={base:comp.base,emp:0,per:0,sind:0,opo:0};
+    on.forEach(i=>{ for(const k in OFF[i].g) gains[k]+=OFF[i].g[k]; });
+    const yes={}; let total=0; BL.forEach(b=>{ yes[b.id]=Math.min(comp[b.id],gains[b.id]); total+=yes[b.id]; });
+    // seats on arc
+    const list=[]; BL.forEach(b=>{ for(let i=0;i<comp[b.id];i++) list.push({b,y:i<yes[b.id]}); });
+    let svg=''; const n=list.length;
+    list.forEach((st,i)=>{ const a=Math.PI*(1-(i+0.5)/n); const r= i%2? 120:92; const x=150+Math.cos(a)*r, y=150-Math.sin(a)*r;
+      svg+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" style="fill:${st.y?st.b.c:'var(--surface)'};stroke:${st.b.c};stroke-width:2.2"/>`; });
+    svg+=`<text x="150" y="150" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="30" style="fill:var(--ink)">${total}/13</text><text x="150" y="163" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" style="fill:var(--muted)">votos a favor</text>`;
+    seats.innerHTML=svg;
+    const need=7-total;
+    tally.innerHTML= need<=0 ? `<b class="ok">Aprovado</b> · ${total} votos. Agora a obra precisa de dinheiro e de licitação.` : `<b class="no">Faltam ${need}</b> · ${total} de 7 votos necessários.`;
+    const left=CAP[era]-spent();
+    cap.innerHTML=Array.from({length:CAP[era]},(_,i)=>`<i class="${i<left?'on':''}"></i>`).join('')+`<span class="mono" style="font-size:.8rem;margin-left:4px">${left} de ${CAP[era]}</span>`;
+    offers.innerHTML=OFF.map((o,i)=>{ const p=on.has(i); const dis=!p && o.c>left; const gains=Object.entries(o.g).map(([k,v])=>`+${v} ${BL.find(b=>b.id===k).n.toLowerCase()}`).join(', ');
+      return `<button type="button" class="offer" data-i="${i}" aria-pressed="${p}" ${dis?'disabled':''}><b>${o.t}</b><span class="m">${gains} · custa ${o.c} de capital</span><span class="m">Efeito: ${o.s}</span></button>`; }).join('');
+  }
+  offers.addEventListener('click',e=>{ const b=e.target.closest('.offer'); if(!b||b.disabled) return; const i=+b.dataset.i; if(on.has(i)) on.delete(i); else on.add(i); render(); });
+  document.querySelectorAll('#era button').forEach(b=>b.addEventListener('click',()=>{ era=+b.dataset.e; on.clear(); document.querySelectorAll('#era button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); render(); }));
+  render();
+})();
+
+/* ---------- Living model ---------- */
+(function(){
+const canvas=document.getElementById('scene'), demo=document.getElementById('demo'), rainCv=document.getElementById('rain');
+if(!window.THREE){ demo.innerHTML='<div class="fallback">A maquete precisa de WebGL e do Three.js, que não carregaram aqui.</div>'; return; }
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true}); }catch(e){ demo.innerHTML='<div class="fallback">Este navegador não abriu WebGL, por isso a maquete não aparece.</div>'; return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const scene=new THREE.Scene();
+const W=360, HALF=W/2, BASE_WATER=0.8, FLOOD_H=3.5;
+const reduce=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* noise & terrain */
+function hash(x,y){ let h=Math.sin(x*127.1+y*311.7)*43758.5453; return h-Math.floor(h); }
+function vnoise(x,y){ const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi, u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
+  const a=hash(xi,yi), b=hash(xi+1,yi), c=hash(xi,yi+1), d=hash(xi+1,yi+1); return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v; }
+function fbm(x,y){ let s=0,a=.5,f=1; for(let i=0;i<5;i++){ s+=a*vnoise(x*f,y*f); f*=2.03; a*=.5; } return s; }
+function riverX(z){ return -25+18*Math.sin(z*0.011)+8*Math.sin(z*0.027+1.3); }
+function Hf(x,z){
+  const dx=x-riverX(z), n=fbm(x*0.011+7.3,z*0.011-3.1);
+  const v=1-Math.exp(-(dx*dx)/(2*80*80));
+  let h=2+v*v*(8+n*40);
+  const bump=Math.max(0,fbm(x*0.02+3,z*0.02+9)-0.47)*2.4; h+=v*24*bump*bump;
+  h+=1.2*fbm(x*0.05,z*0.05); h-=3*Math.exp(-(dx*dx)/18);
+  h+=2.5*(1-Math.exp(-(dx*dx)/800));
+  return h;
+}
+function slope(x,z){ const gx=(Hf(x+1,z)-Hf(x-1,z))/2, gz=(Hf(x,z+1)-Hf(x,z-1))/2; return Math.hypot(gx,gz); }
+function isWater(x,z){ return Hf(x,z)<BASE_WATER+0.15; }
+const N=200;
+const tg=new THREE.PlaneGeometry(W,W,N,N); tg.rotateX(-Math.PI/2);
+{ const p=tg.attributes.position; for(let i=0;i<p.count;i++) p.setY(i,Hf(p.getX(i),p.getZ(i))); tg.computeVertexNormals(); }
+const U={uNight:{value:0},uBg:{value:new THREE.Color('#F3F4F1')},uWater:{value:BASE_WATER},uDry:{value:0},uRisk:{value:0}};
+const terrainMat=new THREE.ShaderMaterial({uniforms:U,extensions:{derivatives:true},
+  vertexShader:`varying vec3 vW; varying vec3 vN; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vN=normal; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`uniform float uNight; uniform vec3 uBg; uniform float uWater; uniform float uDry; uniform float uRisk; varying vec3 vW; varying vec3 vN;
+  void main(){
+    vec3 n=normalize(vN);
+    float sh=clamp(dot(n,normalize(vec3(-0.55,0.75,-0.35))),0.0,1.0);
+    float f=vW.y/2.0; float g=abs(fract(f-0.5)-0.5)/fwidth(f); float line=1.0-min(g,1.0);
+    float f5=vW.y/10.0; float g5=abs(fract(f5-0.5)-0.5)/fwidth(f5); float line5=1.0-min(g5/1.5,1.0);
+    vec3 low=mix(vec3(0.885,0.93,0.86),vec3(0.94,0.925,0.84),uDry), high=vec3(0.965,0.965,0.955);
+    vec3 day=mix(low,high,smoothstep(2.0,30.0,vW.y))*(0.80+0.24*sh);
+    vec3 dl=vec3(0.55,0.60,0.57); day=mix(day,dl,line*0.42); day=mix(day,dl*0.85,line5*0.55);
+    if(uRisk>0.5){ float st=fract((vW.x+vW.z)*0.45); float hz=step(0.5,st)*step(st,0.78);
+      float steep=step(0.042,1.0-n.y); day=mix(day,vec3(0.88,0.45,0.38),steep*hz*0.6);
+      float fl=step(vW.y,${FLOOD_H.toFixed(2)})*step(${BASE_WATER.toFixed(2)},vW.y); day=mix(day,vec3(0.36,0.62,0.86),fl*hz*0.6); }
+    vec3 nt=vec3(0.075,0.105,0.145)*(0.75+0.5*sh);
+    nt=mix(nt,vec3(0.20,0.27,0.33),line*0.5); nt=mix(nt,vec3(0.26,0.34,0.40),line5*0.6);
+    vec3 col=mix(day,nt,uNight);
+    if(vW.y<uWater){ float deep=smoothstep(0.0,2.0,uWater-vW.y); col=mix(mix(vec3(0.70,0.85,0.88),vec3(0.55,0.76,0.82),deep),mix(vec3(0.07,0.17,0.22),vec3(0.05,0.13,0.18),deep),uNight); }
+    float shore=1.0-min(abs(vW.y-uWater)/fwidth(vW.y),1.0);
+    col=mix(col,vec3(0.25,0.52,0.60),shore*0.8);
+    float e=max(abs(vW.x),abs(vW.z)); col=mix(col,uBg,smoothstep(${(HALF-34).toFixed(1)},${(HALF-2).toFixed(1)},e));
+    gl_FragColor=vec4(col,1.0);
+  }`});
+const terrain=new THREE.Mesh(tg,terrainMat); scene.add(terrain);
+
+/* roads */
+const roads=[]; const roadHash=new Map(); const RC=8;
+const KW={av:3.4,rua:2.2,loc:1.8};
+function rKey(x,z){ return Math.floor(x/RC)+','+Math.floor(z/RC); }
+function addRoadSamples(ri){ const r=roads[ri]; r.pts.forEach((p,i)=>{ const k=rKey(p.x,p.z); if(!roadHash.has(k)) roadHash.set(k,[]); roadHash.get(k).push({x:p.x,z:p.z,r:ri,i}); }); }
+function nearRoad(x,z,dist,ignore){ const cx=Math.floor(x/RC), cz=Math.floor(z/RC), c=Math.ceil(dist/RC);
+  for(let a=-c;a<=c;a++) for(let b=-c;b<=c;b++){ const L=roadHash.get((cx+a)+','+(cz+b)); if(!L) continue;
+    for(const q of L){ if(ignore && ignore(q)) continue; if((q.x-x)**2+(q.z-z)**2<dist*dist) return q; } } return null; }
+function nearestRoad(x,z,maxd){ let best=null,bd=maxd*maxd; const cx=Math.floor(x/RC), cz=Math.floor(z/RC), c=Math.ceil(maxd/RC);
+  for(let a=-c;a<=c;a++) for(let b=-c;b<=c;b++){ const L=roadHash.get((cx+a)+','+(cz+b)); if(!L) continue;
+    for(const q of L){ if(!roads[q.r].open || roads[q.r].bridge) continue; const d=(q.x-x)**2+(q.z-z)**2; if(d<bd){bd=d;best=q;} } } return best; }
+function mkRoad(pts,parent,attachS,kind,bridge,extra){
+  const cum=[0]; for(let i=1;i<pts.length;i++) cum.push(cum[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z));
+  roads.push(Object.assign({pts,cum,len:cum[cum.length-1],parent,attachS,kind,w:KW[kind],bridge:!!bridge,open:true,zone:null},extra||{}));
+  const ri=roads.length-1; addRoadSamples(ri); return ri;
+}
+function pointAt(ri,s){ const r=roads[ri]; s=Math.max(0,Math.min(r.len,s)); let lo=0,hi=r.cum.length-1;
+  while(hi-lo>1){ const m=(lo+hi)>>1; if(r.cum[m]<=s) lo=m; else hi=m; }
+  const a=r.pts[lo], b=r.pts[hi], seg=(r.cum[hi]-r.cum[lo])||1, t=(s-r.cum[lo])/seg;
+  return {x:a.x+(b.x-a.x)*t, z:a.z+(b.z-a.z)*t, tx:(b.x-a.x)/seg, tz:(b.z-a.z)/seg}; }
+function roadY(x,z,bridge){ const h=Hf(x,z)+0.2; return bridge?Math.max(h,2.4):h; }
+function grow(ri,s,ang,maxLen,kind,seed,maxSlope){
+  const st=pointAt(ri,s); let x=st.x, z=st.z; const pts=[{x,z}]; let len=0;
+  while(len<maxLen){ ang+=(vnoise(x*0.04+seed,z*0.04)-0.5)*0.12;
+    const nx=x+Math.cos(ang)*3, nz=z+Math.sin(ang)*3;
+    if(Math.abs(nx)>HALF-12||Math.abs(nz)>HALF-12||isWater(nx,nz)||slope(nx,nz)>(maxSlope||0.3)) break;
+    if(len>9 && nearRoad(nx,nz,9)) break;
+    pts.push({x:nx,z:nz}); x=nx; z=nz; len+=3; }
+  if(pts.length<4) return -1;
+  return mkRoad(pts,ri,s,kind);
+}
+{ const pts=[]; for(let z=-HALF+10; z<=HALF-10; z+=3) pts.push({x:riverX(z)+16,z}); mkRoad(pts,-1,0,'av'); }
+const SPINE=0;
+let centerS=0; { const r=roads[0]; let best=1e9; r.pts.forEach((p,i)=>{ if(Math.abs(p.z)<best){best=Math.abs(p.z); centerS=r.cum[i];} }); }
+let bridgeRi;
+{ const st=pointAt(SPINE,centerS), ang=Math.atan2(st.tz,st.tx)+Math.PI/2; const pts=[{x:st.x,z:st.z}]; let x=st.x,z=st.z;
+  for(let i=0;i<11;i++){ x+=Math.cos(ang)*3; z+=Math.sin(ang)*3; pts.push({x,z}); } bridgeRi=mkRoad(pts,SPINE,centerS,'av',true); }
+const westRoads=[];
+{ const b=roads[bridgeRi], end=b.pts[b.pts.length-1];
+  for(const dir of [1,-1]){ const pts=[{x:end.x,z:end.z}]; let z=end.z;
+    for(let i=0;i<22;i++){ z+=dir*3; const x=riverX(z)-16; if(slope(x,z)>0.4) break; pts.push({x,z}); }
+    if(pts.length>4) westRoads.push(mkRoad(pts,bridgeRi,b.len,'rua')); } }
+const branches=[];
+{ const r=roads[SPINE]; let k=0;
+  for(let s=centerS-112; s<=centerS+112; s+=26){ if(Math.abs(s-centerS)<6||s<8||s>r.len-8) continue;
+    const st=pointAt(SPINE,s), ang=Math.atan2(st.tz,st.tx)-Math.PI/2;
+    const L=38+70*Math.exp(-Math.abs(s-centerS)/80)+hash(k,3)*18;
+    const ri=grow(SPINE,s,ang,L,'rua',k*1.7+0.3); if(ri>=0) branches.push(ri); k++; } }
+for(const wr of westRoads){ const r=roads[wr]; let k=0;
+  for(let s=14; s<r.len-6; s+=28){ const st=pointAt(wr,s); const ang=Math.atan2(st.tz,st.tx)+(r.pts[1].z>r.pts[0].z?Math.PI/2:-Math.PI/2);
+    const ri=grow(wr,s,ang,24+hash(k,wr)*30,'loc',k*2.3+wr); if(ri>=0) branches.push(ri); k++; } }
+{ let k=0; for(const bi of branches.slice()){ const r=roads[bi];
+    for(let s=16; s<r.len-6; s+=32) for(const side of [1,-1]){ const st=pointAt(bi,s);
+      grow(bi,s,Math.atan2(st.tz,st.tx)+side*Math.PI/2,14+hash(k,bi)*22,'loc',k*0.91+bi,0.32); k++; } } }
+
+function chain(r,s){ const c=[{r,s}]; while(roads[r].parent>=0){ s=roads[r].attachS; r=roads[r].parent; c.push({r,s}); } return c; }
+function route(a,b){ const ca=chain(a.r,a.s), cb=chain(b.r,b.s); let ia=-1, ib=-1;
+  for(let i=0;i<ca.length&&ia<0;i++) for(let j=0;j<cb.length;j++) if(ca[i].r===cb[j].r){ ia=i; ib=j; break; }
+  if(ia<0) return null; const segs=[];
+  for(let i=0;i<ia;i++) segs.push({r:ca[i].r,s0:ca[i].s,s1:0});
+  segs.push({r:ca[ia].r,s0:ca[ia].s,s1:cb[ib].s});
+  for(let j=ib-1;j>=0;j--) segs.push({r:cb[j].r,s0:0,s1:cb[j].s});
+  let t=0; for(const g of segs){ g.len=Math.abs(g.s1-g.s0); g.st=t; t+=g.len; } return {segs,total:t}; }
+function onRoute(rt,d){ let g=rt.segs[rt.segs.length-1]; for(const q of rt.segs){ if(d<=q.st+q.len){ g=q; break; } }
+  const dir=Math.sign(g.s1-g.s0)||1; const p=pointAt(g.r,g.s0+dir*(d-g.st)); return {x:p.x,z:p.z,b:roads[g.r].bridge}; }
+function netDist(r,s){ if(r===SPINE) return Math.abs(s-centerS); return s+netDist(roads[r].parent,roads[r].attachS); }
+
+/* road meshes */
+const roadMat=new THREE.MeshBasicMaterial({color:0xE6E7E3,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+const obraMat=new THREE.MeshBasicMaterial({color:0xD9B46A,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+const edgeMat=new THREE.LineBasicMaterial({color:0x8E9792});
+function roadGeo(list){ const pos=[], idx=[], ep=[];
+  list.forEach(r=>{ const base=pos.length/3, hw=r.w/2;
+    for(let i=0;i<r.pts.length;i++){ const a=r.pts[Math.max(0,i-1)], b=r.pts[Math.min(r.pts.length-1,i+1)];
+      let tx=b.x-a.x, tz=b.z-a.z; const l=Math.hypot(tx,tz)||1; tx/=l; tz/=l; const p=r.pts[i];
+      const lx=p.x-tz*hw, lz=p.z+tx*hw, rx=p.x+tz*hw, rz=p.z-tx*hw; const ly=roadY(lx,lz,r.bridge), ry=roadY(rx,rz,r.bridge);
+      pos.push(lx,ly,lz, rx,ry,rz);
+      if(i>0){ const k=base+i*2; idx.push(k-2,k-1,k, k-1,k+1,k);
+        ep.push(pos[(k-2)*3],pos[(k-2)*3+1]+0.03,pos[(k-2)*3+2], lx,ly+0.03,lz, pos[(k-1)*3],pos[(k-1)*3+1]+0.03,pos[(k-1)*3+2], rx,ry+0.03,rz); } } });
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx);
+  const eg=new THREE.BufferGeometry(); eg.setAttribute('position',new THREE.Float32BufferAttribute(ep,3)); return [g,eg]; }
+{ const [g,eg]=roadGeo(roads); scene.add(new THREE.Mesh(g,roadMat)); scene.add(new THREE.LineSegments(eg,edgeMat)); }
+
+/* trees (flat billboards) with spatial hash */
+function treeTex(kind){ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
+  x.fillStyle='#6b6157'; x.fillRect(30,40,4,22);
+  if(kind===0){ x.fillStyle='#d9d9d9'; x.beginPath(); x.arc(32,28,22,0,Math.PI*2); x.fill(); x.fillStyle='#fff'; x.beginPath(); x.arc(25,21,12,0,Math.PI*2); x.fill(); x.fillStyle='#bdbdbd'; x.beginPath(); x.arc(40,36,11,0,Math.PI*2); x.fill(); }
+  else { x.fillStyle='#d0d0d0'; x.beginPath(); x.moveTo(32,2); x.lineTo(50,50); x.lineTo(14,50); x.closePath(); x.fill(); x.fillStyle='#f4f4f4'; x.beginPath(); x.moveTo(32,2); x.lineTo(32,50); x.lineTo(14,50); x.closePath(); x.fill(); }
+  const t=new THREE.CanvasTexture(c); t.minFilter=THREE.LinearMipMapLinearFilter; return t; }
+const GREENS=[[0.37,0.55,0.23],[0.48,0.65,0.28],[0.62,0.73,0.37],[0.31,0.48,0.23],[0.53,0.66,0.42],[0.68,0.70,0.36]];
+const trees=[[],[]]; const treeHash=new Map(); const TC=6;
+for(let gx=-HALF+12; gx<HALF-12; gx+=2.6) for(let gz=-HALF+12; gz<HALF-12; gz+=2.6){
+  const x=gx+(hash(gx,gz)-0.5)*2.4, z=gz+(hash(gz,gx)-0.5)*2.4; if(isWater(x,z)) continue;
+  const dxr=Math.abs(x-riverX(z)), forest=fbm(x*0.018+11,z*0.018-4);
+  let p= forest>0.57?0.55: forest>0.51?0.14:0.015; if(dxr>4.5&&dxr<14) p=Math.max(p,0.6);
+  if(hash(x*3.1,z*1.7)>p) continue; if(nearRoad(x,z,2.4)) continue;
+  const kind=(Hf(x,z)>22&&hash(x,z*2)>0.4)?1:(hash(z,x*2)>0.85?1:0);
+  const t={x,y:Hf(x,z),z,c:GREENS[Math.floor(hash(x*7,z*5)*GREENS.length)],k:kind,i:trees[kind].length}; trees[kind].push(t);
+  const key=Math.floor(x/TC)+','+Math.floor(z/TC); if(!treeHash.has(key)) treeHash.set(key,[]); treeHash.get(key).push(t); }
+{ const r=roads[SPINE]; for(let s=4;s<r.len;s+=4.5){ const p=pointAt(SPINE,s); for(const side of [1,-1]){ const x=p.x-p.tz*side*(r.w/2+0.9), z=p.z+p.tx*side*(r.w/2+0.9); if(isWater(x,z)) continue; const t={x,y:Hf(x,z),z,c:GREENS[1],k:0,i:trees[0].length,street:true}; trees[0].push(t); } } }
+const treeObjs=[0,1].map(kind=>{ const arr=trees[kind], sz=kind===0?3.4:3.0; const pos=new Float32Array(arr.length*3), col=new Float32Array(arr.length*3);
+  arr.forEach((t,i)=>{ pos[i*3]=t.x; pos[i*3+1]=t.y+sz*0.46; pos[i*3+2]=t.z; col.set(t.c,i*3); });
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const m=new THREE.PointsMaterial({map:treeTex(kind),vertexColors:true,transparent:true,alphaTest:0.45,size:10,sizeAttenuation:false});
+  const o=new THREE.Points(g,m); o.frustumCulled=false; scene.add(o); return {o,m,sz,pos}; });
+function hideTreesNear(x,z,r){ const cx=Math.floor(x/TC), cz=Math.floor(z/TC), c=Math.ceil(r/TC);
+  for(let a=-c;a<=c;a++) for(let b=-c;b<=c;b++){ const L=treeHash.get((cx+a)+','+(cz+b)); if(!L) continue;
+    for(const t of L){ if(t.gone) continue; if((t.x-x)**2+(t.z-z)**2<r*r){ t.gone=true; const T=treeObjs[t.k]; T.pos[t.i*3+1]=-999; T.o.geometry.attributes.position.needsUpdate=true; } } } }
+
+/* lots */
+const CAP=9000; const lots=[]; const lotHash=new Map(); const LC=8;
+const FRONT={res:2.4,mis:3.0,com:4.0,ind:8.0}, DEPTH={res:5.0,mis:6.0,com:6.4,ind:11};
+function lKey(x,z){ return Math.floor(x/LC)+','+Math.floor(z/LC); }
+function nearLot(x,z,d){ const cx=Math.floor(x/LC), cz=Math.floor(z/LC);
+  for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){ const L=lotHash.get((cx+a)+','+(cz+b)); if(!L) continue; for(const q of L){ if(!q.dead && (q.x-x)**2+(q.z-z)**2<d*d) return q; } } return null; }
+let lawFlood=false, fiscalStrong=false, gab=8, recuoU=0.8;
+function legal(l){ return !l.app && !l.steep && (!l.flood || lawFlood); }
+function zoneAt(ri,s){ const r=roads[ri]; if(r.zone) return r.zone; const d=netDist(ri,s); if(ri===SPINE && pointAt(ri,s).z<-95) return 'ind'; return d<45?'com':d<105?'mis':'res'; }
+function genLots(ri,now){
+  const r=roads[ri]; if(r.bridge && !r.player) return 0; let made=0;
+  for(const side of [1,-1]){ let s=2.5;
+    while(s<r.len-2){
+      const zone=zoneAt(ri,s), F=FRONT[zone]; const sc=s+F/2; if(sc>r.len-1.2) break;
+      const p=pointAt(ri,sc), nx=-p.tz*side, nz=p.tx*side, front=r.w/2+0.35;
+      let D=DEPTH[zone];
+      for(let d=front+0.6; d<=front+DEPTH[zone]*2+2; d+=0.6){ const x=p.x+nx*d, z=p.z+nz*d;
+        if(Math.abs(x)>HALF-12||Math.abs(z)>HALF-12){ D=Math.min(D,d-front-0.4); break; }
+        if(Hf(x,z)<BASE_WATER+0.2){ D=Math.min(D,d-front-0.4); break; }
+        const q=nearRoad(x,z,1.0,q=>q.r===ri && Math.abs(r.cum[q.i]-sc)<14);
+        if(q){ D=Math.min(D,(d-front-roads[q.r].w/2-0.35)/2); break; } }
+      const ok=()=>{
+        if(D<2.2) return false;
+        const fx=p.x+nx*front, fz=p.z+nz*front;
+        const cs=[[fx-p.tx*F/2,fz-p.tz*F/2],[fx+p.tx*F/2,fz+p.tz*F/2],[fx+p.tx*F/2+nx*D,fz+p.tz*F/2+nz*D],[fx-p.tx*F/2+nx*D,fz-p.tz*F/2+nz*D]];
+        for(const c of cs){ if(isWater(c[0],c[1])) return false; if(nearRoad(c[0],c[1],1.9,q=>q.r===ri && Math.abs(r.cum[q.i]-sc)<14)) return false; }
+        const cx=fx+nx*D/2, cz=fz+nz*D/2; if(nearLot(cx,cz,Math.min(F,D)*0.72)) return false;
+        if(lots.length>=CAP) return false;
+        let by=1e9; for(const c of cs) by=Math.min(by,Hf(c[0],c[1]));
+        const sl=slope(cx,cz), dist=netDist(ri,sc), id=lots.length, h1=hash(id*1.3,7.1), h2=hash(id*0.7,2.9);
+        const l={i:id,x:cx,z:cz,fx,fz,tx:p.tx,tz:p.tz,nx,nz,F,D,cs,by:by-0.3,zone,use:zone,r:ri,s:sc,dist,
+          app:Math.abs(cx-riverX(cz))<14, steep:sl>=0.30, flood:Hf(cx,cz)<FLOOD_H,
+          des:Math.exp(-dist/100)*(0.8+0.4*h1), seed:hash(id,1.1), base:1+(h2>0.55?1:0), state:0, floors:0, target:0, o0:0, od:0, rf:0, inf:false, dead:false};
+        if(now==null){ l.birth = zone==='ind' ? 6+h1*14 : 1+(1-l.des)*26+h2*4; if(!legal(l)) l.birth=6+(1-Math.exp(-dist/150))*8+h2*12; }
+        else l.birth = now+0.25+(1-l.des)*5+h2*2;
+        lots.push(l); const key=lKey(cx,cz); if(!lotHash.has(key)) lotHash.set(key,[]); lotHash.get(key).push(l); made++; return true; };
+      ok(); s+=F;
+    } }
+  return made;
+}
+roads.forEach((r,ri)=>genLots(ri,null));
+
+// initial schools and hospital site
+function pickLot(fn){ let best=null,bv=1e9; for(const l of lots){ if(!legal(l)||l.zone==='ind'||l.dead||l.use==='pub') continue; const v=fn(l); if(v<bv){bv=v;best=l;} } return best; }
+const PUB={posto:{n:'Posto de saúde',f:1,d:1.2,c:'#C8453A',g:'+'},escola:{n:'Escola',f:2,d:1.5,c:'#D9A515',g:'E'},guarda:{n:'Base da Guarda',f:2,d:0.8,c:'#2F5D8A',g:'G'}};
+function makePub(l,type){ l.use='pub'; l.pubType=type; l.pubF=PUB[type].f; }
+{ const a=pickLot(l=>Math.abs(l.dist-40)+(l.zone==='res'?30:0)+(l.zone==='com'?10:0)); if(a){ makePub(a,'escola'); a.birth=2; }
+  const b=pickLot(l=>Math.abs(l.dist-95)+Math.abs(l.z-50)*0.3+(l.zone==='res'?30:0)); if(b){ makePub(b,'escola'); b.birth=4.5; } }
+let hosp=null;
+{ const l=pickLot(l=>Math.abs(l.dist-70)+(l.r===SPINE?50:0)+Math.abs(l.z)*0.2); if(l){ hosp={x:l.x,z:l.z,tx:l.tx,tz:l.tz,nx:l.nx,nz:l.nz,fx:l.fx,fz:l.fz};
+  for(const q of lots) if((q.x-l.x)**2+(q.z-l.z)**2<7.5*7.5) q.dead=true; hideTreesNear(l.x,l.z,9); } }
+
+/* parcels (lot outlines + zone fills) */
+const pPos=new Float32Array(CAP*8*3); const pGeo=new THREE.BufferGeometry(); pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3).setUsage(THREE.DynamicDrawUsage));
+const pMat=new THREE.LineBasicMaterial({color:0xA9B2AC}); const pLines=new THREE.LineSegments(pGeo,pMat); pLines.frustumCulled=false; scene.add(pLines);
+const zPos=new Float32Array(CAP*4*3), zCol=new Float32Array(CAP*4*3), zIdx=new Uint32Array(CAP*6);
+for(let i=0;i<CAP;i++){ const v=i*4; zIdx.set([v,v+1,v+2,v,v+2,v+3],i*6); }
+const zGeo=new THREE.BufferGeometry(); zGeo.setAttribute('position',new THREE.BufferAttribute(zPos,3)); zGeo.setAttribute('color',new THREE.BufferAttribute(zCol,3)); zGeo.setIndex(new THREE.BufferAttribute(zIdx,1));
+const zMat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+const zMesh=new THREE.Mesh(zGeo,zMat); zMesh.frustumCulled=false; zMesh.visible=false; scene.add(zMesh);
+const ZC={res:[0.98,0.91,0.62],mis:[0.98,0.76,0.52],com:[0.93,0.55,0.50],ind:[0.74,0.68,0.88],pub:[0.58,0.78,0.92]};
+function rebuildParcels(){
+  pPos.fill(0); zPos.fill(0);
+  for(const l of lots){ if(l.dead || !legal(l)) continue; if(l.inf) continue;
+    const o=l.i*24, c=l.cs, y=c.map(q=>Hf(q[0],q[1])+0.24);
+    const seq=[0,1,1,2,2,3,3,0]; seq.forEach((k,j)=>{ pPos[o+j*3]=c[k][0]; pPos[o+j*3+1]=y[k]; pPos[o+j*3+2]=c[k][1]; });
+    const q=l.i*12; for(let k=0;k<4;k++){ zPos[q+k*3]=c[k][0]; zPos[q+k*3+1]=y[k]-0.04; zPos[q+k*3+2]=c[k][1]; zCol.set(ZC[l.use]||ZC.res,q+k*3); } }
+  pGeo.setDrawRange(0,lots.length*8); pGeo.attributes.position.needsUpdate=true;
+  zGeo.setDrawRange(0,lots.length*6); zGeo.attributes.position.needsUpdate=true; zGeo.attributes.color.needsUpdate=true;
+}
+
+/* buildings */
+const bGeo=new THREE.BoxGeometry(1,1,1); bGeo.translate(0,0.5,0);
+const aTint=new THREE.InstancedBufferAttribute(new Float32Array(CAP*3).fill(1),3);
+const aState=new THREE.InstancedBufferAttribute(new Float32Array(CAP).fill(1),1);
+const aSeed=new THREE.InstancedBufferAttribute(new Float32Array(CAP),1);
+for(let i=0;i<CAP;i++) aSeed.setX(i,hash(i,1.1));
+bGeo.setAttribute('aTint',aTint); bGeo.setAttribute('aState',aState); bGeo.setAttribute('aSeed',aSeed);
+const bMat=new THREE.ShaderMaterial({uniforms:{uNight:U.uNight},extensions:{derivatives:true},
+vertexShader:`attribute vec3 aTint; attribute float aState; attribute float aSeed;
+varying vec2 vUv; varying vec3 vNw; varying vec3 vTint; varying float vState; varying vec2 vFace; varying float vSide; varying vec3 vWp; varying float vSeed;
+void main(){ mat4 m=modelMatrix;
+  #ifdef USE_INSTANCING
+  m=modelMatrix*instanceMatrix;
+  #endif
+  vec4 wp=m*vec4(position,1.0); vWp=wp.xyz; vNw=normalize(mat3(m)*normal);
+  float sx=length(m[0].xyz), sy=length(m[1].xyz), sz=length(m[2].xyz);
+  vFace=vec2(abs(normal.x)>0.5?sz:sx, sy); vSide=1.0-abs(normal.y);
+  vUv=uv; vTint=aTint; vState=aState; vSeed=aSeed; gl_Position=projectionMatrix*viewMatrix*wp; }`,
+fragmentShader:`uniform float uNight;
+varying vec2 vUv; varying vec3 vNw; varying vec3 vTint; varying float vState; varying vec2 vFace; varying float vSide; varying vec3 vWp; varying float vSeed;
+float h21(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+void main(){
+  vec2 d=fwidth(vUv); vec2 a=smoothstep(vec2(0.0),d*1.4,vUv)*smoothstep(vec2(0.0),d*1.4,1.0-vUv); float edge=1.0-min(a.x,a.y);
+  float lam=max(dot(normalize(vNw),normalize(vec3(-0.45,0.85,0.3))),0.0);
+  vec3 col=vTint*(0.70+0.30*lam); float obra=step(vState,0.75);
+  if(obra>0.5){ float st=fract((vWp.x+vWp.y+vWp.z)*1.3); col=mix(col,vec3(0.6,0.63,0.61),step(0.5,st)*step(st,0.68)*0.55); }
+  vec3 nt=vec3(0.10,0.135,0.19)*(0.7+0.55*lam);
+  if(vSide>0.5 && obra<0.5){ vec2 g=vec2(vUv.x*vFace.x/0.85, vUv.y*vFace.y/0.62); vec2 c=floor(g), f=fract(g);
+    float win=step(0.22,f.x)*step(f.x,0.78)*step(0.3,f.y)*step(f.y,0.78); nt+=win*step(0.55,h21(c+vSeed*91.7))*vec3(1.0,0.76,0.42)*0.85; }
+  col=mix(col,nt,uNight);
+  vec3 ink=mix(vec3(0.15,0.18,0.17),vec3(0.45,0.55,0.62),uNight);
+  col=mix(col,ink,edge*(obra>0.5?0.95:0.78)); gl_FragColor=vec4(col,1.0); }`});
+const bMesh=new THREE.InstancedMesh(bGeo,bMat,CAP); bMesh.frustumCulled=false; scene.add(bMesh);
+const M=new THREE.Matrix4(), Q=new THREE.Quaternion(), Sv=new THREE.Vector3(), Pv=new THREE.Vector3(), Yax=new THREE.Vector3(0,1,0), Z0=new THREE.Vector3(0,0,0);
+for(let i=0;i<CAP;i++){ M.compose(Z0,Q,Z0); bMesh.setMatrixAt(i,M); }
+function bldBox(l,f){
+  if(l.inf){ const d=Math.min(l.D*0.7,2.8); return [l.F*0.8,d,0.58*f,d/2+0.15]; }
+  if(l.use==='ind'){ const d=Math.max(1,l.D-1.4); return [l.F-1.2,d,1.8,0.8+d/2]; }
+  if(l.use==='pub'){ const d=Math.max(1,Math.min(l.D-1.0,4.6)); return [l.F-0.6,d,0.66*f,0.6+d/2]; }
+  if(l.use==='com'){ const d=Math.max(1,Math.min(l.D-0.6,5.4)); return [l.F-0.3,d,0.62*f,d/2+0.05]; }
+  if(l.use==='mis'){ const d=Math.max(1,Math.min(l.D-l.rf-0.5,4.4)); return [l.F-0.5,d,0.62*f,l.rf+d/2]; }
+  const d=Math.max(1,Math.min(l.D-l.rf-0.6,3.4)); return [l.F-0.7,d,0.62*f,l.rf+d/2];
+}
+function writeLot(l,t){
+  if(l.state===0 || l.dead){ M.compose(Z0,Q,Z0); bMesh.setMatrixAt(l.i,M); return; }
+  const f=l.state===1?l.target:l.floors, b=bldBox(l,f); let h=b[2], st=1;
+  if(l.state===1){ const pr=Math.min(1,Math.max(0,(t-l.o0)/l.od)); h=Math.max(0.15,b[2]*(0.12+0.88*pr)); st=0.5; }
+  const jit=l.inf?(l.seed-0.5)*0.8:0;
+  Q.setFromAxisAngle(Yax,Math.atan2(-l.tz,l.tx)+jit);
+  Pv.set(l.fx+l.nx*b[3], l.by, l.fz+l.nz*b[3]); Sv.set(b[0],h,b[1]); M.compose(Pv,Q,Sv); bMesh.setMatrixAt(l.i,M); aState.setX(l.i,st);
+}
+let lens=0;
+const WHITE3=[0.965,0.965,0.955];
+function tintFor(l){
+  if(lens===1) return l.inf?[0.85,0.84,0.82]:(ZC[l.use]||WHITE3);
+  if(lens===2) return (l.inf||l.flood)?[0.93,0.56,0.48]:[0.95,0.95,0.94];
+  return l.inf?[0.92,0.92,0.90]:WHITE3; }
+function applyTints(){ for(const l of lots){ const c=tintFor(l); aTint.setXYZ(l.i,c[0],c[1],c[2]); } aTint.needsUpdate=true; hospTint(); }
+function renderLots(){ for(const l of lots) writeLot(l,T); bMesh.instanceMatrix.needsUpdate=true; aState.needsUpdate=true; }
+
+/* equipment pins */
+const pinTex={}; function pinTexture(type){ if(pinTex[type]) return pinTex[type]; const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
+  x.fillStyle='#fff'; x.beginPath(); x.arc(32,32,28,0,Math.PI*2); x.fill(); x.fillStyle=PUB[type].c; x.beginPath(); x.arc(32,32,23,0,Math.PI*2); x.fill();
+  x.fillStyle='#fff'; x.font='bold 30px Archivo, Arial, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(PUB[type].g,32,34);
+  return pinTex[type]=new THREE.CanvasTexture(c); }
+const pins=[];
+function addPin(l){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:pinTexture(l.pubType),depthTest:false})); s.scale.set(4.2,4.2,1); s.renderOrder=9; scene.add(s); pins.push({s,l}); }
+lots.forEach(l=>{ if(l.use==='pub') addPin(l); });
+function updatePins(){ for(const p of pins){ const l=p.l; const b=bldBox(l,l.pubF); const h= l.state===2?b[2]:l.state===1?b[2]*Math.min(1,(T-l.o0)/l.od):0;
+  p.s.position.set(l.fx+l.nx*b[3], l.by+h+3.2, l.fz+l.nz*b[3]); p.s.material.opacity = l.state===2?1:0.55; p.s.material.transparent=true; } }
+
+/* hospital (outlined public works) */
+let hospMesh=null, hospHull=null; const HOSP={start:13,dur:4,e0:15.0,e1:16.4};
+function hospTint(){ if(!hospMesh) return; const c= lens===1?ZC.pub:lens===2?[0.95,0.95,0.94]:WHITE3; const a=hospMesh.geometry.attributes.aTint; for(let i=0;i<a.count;i++) a.setXYZ(i,c[0],c[1],c[2]); a.needsUpdate=true; }
+if(hosp){
+  const g=new THREE.BoxGeometry(1,1,1); g.translate(0,0.5,0); const n=g.attributes.position.count;
+  g.setAttribute('aTint',new THREE.Float32BufferAttribute(new Float32Array(n*3).fill(1),3));
+  g.setAttribute('aState',new THREE.Float32BufferAttribute(new Float32Array(n).fill(0.5),1));
+  g.setAttribute('aSeed',new THREE.Float32BufferAttribute(new Float32Array(n).fill(0.37),1));
+  hospMesh=new THREE.Mesh(g,bMat); const ang=Math.atan2(-hosp.tz,hosp.tx); hospMesh.rotation.y=ang;
+  let by=1e9; for(let a=-5;a<=5;a+=2.5) for(let b=-4;b<=4;b+=2) by=Math.min(by,Hf(hosp.x+a,hosp.z+b));
+  hospMesh.position.set(hosp.fx+hosp.nx*4.6,by-0.4,hosp.fz+hosp.nz*4.6); scene.add(hospMesh);
+  hospHull=new THREE.Mesh(new THREE.BoxGeometry(1,1,1).translate(0,0.5,0),new THREE.MeshBasicMaterial({color:0x111111,side:THREE.BackSide}));
+  hospHull.rotation.y=ang; hospHull.position.copy(hospMesh.position); hospHull.position.y-=0.25; scene.add(hospHull);
+}
+function hospProgress(y){ if(y<HOSP.start) return [0,'licitação']; let w=Math.min(y,HOSP.e0)-HOSP.start; if(y>HOSP.e1) w+=y-HOSP.e1;
+  const pr=Math.min(1,w/HOSP.dur); if(y>=HOSP.e0&&y<HOSP.e1) return [pr,'embargada']; return [pr,pr>=1?'pronta':'obra']; }
+function updateHosp(){ if(!hospMesh) return; const [pr,st]=hospProgress(T); const L=10.5,D=7.5,Hh=4.2;
+  if(st==='licitação'){ hospMesh.visible=false; hospHull.scale.set(L+0.6,0.25,D+0.6); return; }
+  hospMesh.visible=true; const h=Math.max(0.3,Hh*pr); hospMesh.scale.set(L,h,D); hospHull.scale.set(L+0.7,h+0.35,D+0.7);
+  const a=hospMesh.geometry.attributes.aState, v=pr>=1?1:0.5; if(a.getX(0)!==v){ for(let i=0;i<a.count;i++) a.setX(i,v); a.needsUpdate=true; } }
+
+/* growth rules */
+function allowed(l,y){
+  if(l.use==='ind') return 1; if(l.use==='pub') return l.pubF;
+  if(!legal(l)) return 1+(l.seed>0.55?1:0);
+  if(l.use==='com') return Math.min(gab,Math.max(2,Math.round(2+(y-l.birth)*0.45*(0.4+l.des))));
+  if(l.use==='mis') return Math.min(4,Math.max(2,2+Math.floor((y-l.birth)/9)));
+  return l.base; }
+function dur(l,f){ if(l.use==='pub') return PUB[l.pubType].d; if(!legal(l)) return 0.12; if(l.use==='ind') return 1.2; return f<=2?0.45:0.6+f*0.16; }
+function startObra(l,y,f){ l.target=f; l.o0=y; l.od=dur(l,f); l.state=1; l.inf=!legal(l); l.rf=(l.use==='res'||l.use==='mis')?recuoU:0; hideTreesNear(l.x,l.z,Math.max(l.F,l.D)*0.62); }
+let parcelsDirty=false;
+function tick(y){
+  for(const l of lots){ if(l.dead) continue;
+    if(l.state===0){ if(y<l.birth) continue;
+      if(l.use==='pub'){ startObra(l,y,l.pubF); continue; }
+      if(legal(l) || !fiscalStrong){ if(!legal(l)) parcelsDirty=true; startObra(l,y,allowed(l,y)); } }
+    else if(l.state===1){ if(y>=l.o0+l.od){ l.state=2; l.floors=l.target; } }
+    else if(!l.inf && (l.use==='com'||l.use==='mis')){ const a=allowed(l,y); if(a>=l.floors+2 && Math.random()<0.04) startObra(l,y,a); } }
+  for(const r of roads){ if(!r.open && y>=r.o1){ r.open=true; r.mesh.material=roadMat; const ri=roads.indexOf(r); r.newLots=genLots(ri,y); parcelsDirty=true; applyTints(); } }
+  // floods scheduled in the rainy season
+  if(!ready) return;
+  const yi=Math.floor(y); if(yi!==lastYear){ lastYear=yi; if(Math.random()<0.55) nextFlood=yi+(12+Math.random()*70)/365; }
+  if(!flood && nextFlood && y>=nextFlood){ nextFlood=0; startFlood(y); }
+}
+let T=14+(3+8/24)/12; const TICK=1/120; let lastTick=0, lastYear=14, nextFlood=0, flood=null, ready=false;
+function advanceTo(t){ for(let y=lastTick+TICK; y<=t; y+=TICK){ tick(y); lastTick=y; } }
+advanceTo(T); rebuildParcels();
+
+/* stats & pools */
+let pop=0, homes=[], jobs=[], ind=[], com=[], central=[], schools=[], risk=0;
+function residents(l){ if(l.state!==2||l.dead) return 0; if(l.inf) return 3.5*l.floors;
+  if(l.use==='res') return 3.2*l.floors; if(l.use==='mis') return Math.max(0,l.floors-1)*2*3; if(l.use==='com') return Math.max(0,l.floors-1)*3*2.8; return 0; }
+function recount(){ pop=0; homes=[]; jobs=[]; ind=[]; com=[]; central=[]; schools=[]; risk=0; let vago=0, obra=0;
+  for(const l of lots){ if(l.dead) continue; if(l.state===0 && legal(l) && l.use!=='pub') vago++; if(l.state===1) obra++;
+    if(l.state!==2) continue; const r=residents(l); if(r>0){ pop+=r; homes.push([l,r]); } if(l.inf) risk++;
+    if(l.use==='com'){ jobs.push([l,l.floors*8]); com.push(l); central.push(l); } if(l.use==='mis'){ jobs.push([l,4]); com.push(l); }
+    if(l.use==='ind'){ jobs.push([l,40]); ind.push(l); } if(l.use==='pub'){ jobs.push([l,15]); if(l.pubType==='escola') schools.push(l); } }
+  for(const r of roads) if(!r.open) obra++; if(hospMesh){ const h=hospProgress(T); if(h[1]==='obra'||h[1]==='embargada') obra++; }
+  pop=Math.round(pop);
+  sPop.textContent=pop.toLocaleString('pt-BR'); sVago.textContent=vago.toLocaleString('pt-BR'); sObra.textContent=obra; sRisk.textContent=Math.round(risk*3).toLocaleString('pt-BR'); }
+const sPop=document.getElementById('sPop'), sVago=document.getElementById('sVago'), sObra=document.getElementById('sObra'), sRisk=document.getElementById('sRisk');
+function pickW(arr){ if(!arr.length) return null; let tot=0; for(const a of arr) tot+=a[1]; let r=Math.random()*tot; for(const a of arr){ r-=a[1]; if(r<=0) return a[0]; } return arr[arr.length-1][0]; }
+applyTints(); renderLots(); recount();
+
+/* flows */
+const MAXP=2400; const fPos=new Float32Array(MAXP*12), fCol=new Float32Array(MAXP*16), fIdx=new Uint32Array(MAXP*6);
+for(let i=0;i<MAXP;i++){ const v=i*4; fIdx.set([v,v+1,v+2,v,v+2,v+3],i*6); }
+const fGeo=new THREE.BufferGeometry(); fGeo.setAttribute('position',new THREE.BufferAttribute(fPos,3).setUsage(THREE.DynamicDrawUsage));
+fGeo.setAttribute('aCol',new THREE.BufferAttribute(fCol,4).setUsage(THREE.DynamicDrawUsage)); fGeo.setIndex(new THREE.BufferAttribute(fIdx,1));
+const fMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uBoost:{value:1}},
+  vertexShader:`attribute vec4 aCol; varying vec4 vC; void main(){ vC=aCol; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader:`uniform float uBoost; varying vec4 vC; void main(){ gl_FragColor=vec4(vC.rgb*uBoost,vC.a); }`});
+const fMesh=new THREE.Mesh(fGeo,fMat); fMesh.frustumCulled=false; fMesh.renderOrder=5; scene.add(fMesh);
+const MOT=['#EE8424','#E2B21C','#D2453A','#22A99B','#8F6FD0'].map(h=>{ const c=new THREE.Color(h); return [c.r,c.g,c.b]; });
+const motOn=[true,true,true,true,true]; const parts=[];
+function bell(h,mu,sg){ let d=Math.abs(h-mu); d=Math.min(d,24-d); return Math.exp(-d*d/(2*sg*sg))/(sg*2.5066); }
+const STREAMS=[[0,0.42,h=>bell(h,7,1.0),'home','job',5200,0.9],[0,0.42,h=>bell(h,18,1.2),'job','home',5200,0.9],
+  [1,0.2,h=>bell(h,7,0.5)*0.6+bell(h,13,0.5)*0.4,'home','school',950,0.6],[1,0.2,h=>bell(h,12,0.5)*0.45+bell(h,17.5,0.6)*0.55,'school','home',950,0.6],
+  [2,0.035,h=>(h>6.5&&h<17.5)?1/11:0,'ind','com',4200,1.1],[3,0.07,h=>bell(h,19,1.4),'home','park',1500,0.7],[3,0.07,h=>bell(h,21.5,1.2),'park','home',1500,0.7],
+  [4,0.012,()=>1/24,'central','central',650,0.55]];
+const acc=STREAMS.map(()=>0); let perStreak=1;
+const loc=l=>({r:l.r,s:l.s});
+function endpoint(kind,home){
+  if(kind==='job'){ const l=pickW(jobs); return l&&loc(l); }
+  if(kind==='school'){ let best=null,bd=1e9; for(const s of schools){ const d=(s.x-home.x)**2+(s.z-home.z)**2; if(d<bd){bd=d;best=s;} } return best&&loc(best); }
+  const arr= kind==='ind'?ind: kind==='com'?com: kind==='central'?central:null;
+  if(arr){ const l=arr[Math.floor(Math.random()*arr.length)]; return l&&loc(l); }
+  if(kind==='park') return {r:SPINE,s:centerS+(Math.random()-0.5)*90}; }
+function spawn(dtVH,hour){ perStreak=Math.max(1,Math.round(pop/1500));
+  STREAMS.forEach((S,si)=>{ if(!motOn[S[0]]) return; acc[si]+=pop*S[1]*S[2](hour)*dtVH/perStreak;
+    while(acc[si]>=1){ acc[si]-=1; if(parts.length>=MAXP) continue; const hl=pickW(homes); if(!hl) return;
+      const home={r:hl.r,s:hl.s,x:hl.x,z:hl.z}; let a,b;
+      if(S[3]==='home'){ a=home; b=endpoint(S[4],home); } else if(S[4]==='home'){ a=endpoint(S[3],home); b=home; } else { a=endpoint(S[3],home); b=endpoint(S[4],home); }
+      if(!a||!b) continue; const rt=route(a,b); if(!rt||rt.total<4) continue;
+      parts.push({rt,d:0,sp:S[5]*(0.8+Math.random()*0.4),w:S[6],m:S[0],off:Math.random()*0.5+0.4}); } }); }
+function writeParts(dt){ const SPH=15; let n=0;
+  for(let i=parts.length-1;i>=0;i--){ const p=parts[i]; const sp=p.sp/SPH; p.d+=sp*dt; if(p.d>p.rt.total+Math.min(26,sp*0.12)){ parts[i]=parts[parts.length-1]; parts.pop(); } }
+  for(const p of parts){ const sp=p.sp/SPH, tail=Math.max(2.2,Math.min(26,sp*0.12)); const H=onRoute(p.rt,Math.min(p.d,p.rt.total)), Tt=onRoute(p.rt,Math.max(0,p.d-tail));
+    let dx=H.x-Tt.x, dz=H.z-Tt.z; const L=Math.hypot(dx,dz); if(L<0.05) continue; dx/=L; dz/=L; const px=-dz, pz=dx, hw=p.w/2, ln=p.off;
+    const hx=H.x+px*ln, hz=H.z+pz*ln, tx=Tt.x+px*ln, tz=Tt.z+pz*ln, hy=roadY(H.x,H.z,H.b)+0.35, ty=roadY(Tt.x,Tt.z,Tt.b)+0.35; const o=n*12;
+    fPos.set([tx+px*hw,ty,tz+pz*hw, tx-px*hw,ty,tz-pz*hw, hx-px*hw,hy,hz-pz*hw, hx+px*hw,hy,hz+pz*hw],o);
+    const c=MOT[p.m], fade=p.d>p.rt.total?Math.max(0,1-(p.d-p.rt.total)/tail):1, ha=0.95*fade, q=n*16;
+    fCol.set([c[0],c[1],c[2],0, c[0],c[1],c[2],0, c[0],c[1],c[2],ha, c[0],c[1],c[2],ha],q); n++; }
+  fGeo.setDrawRange(0,n*6); fGeo.attributes.position.needsUpdate=true; fGeo.attributes.aCol.needsUpdate=true; }
+
+/* camera */
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,-3000,3000);
+let yaw=0.78, pitch=0.62, zoom=1.5, target=new THREE.Vector3(8,4,4); const FH=250;
+function placeCam(){ const r=900; cam.position.set(target.x+r*Math.cos(pitch)*Math.sin(yaw), target.y+r*Math.sin(pitch), target.z+r*Math.cos(pitch)*Math.cos(yaw)); cam.lookAt(target); cam.zoom=zoom; cam.updateProjectionMatrix(); }
+let cssW=1, cssH=1;
+function resize(){ const r=canvas.getBoundingClientRect(); cssW=Math.max(1,r.width); cssH=Math.max(1,r.height); renderer.setSize(cssW,cssH,false);
+  const dpr=Math.min(window.devicePixelRatio||1,2); rainCv.width=cssW*dpr; rainCv.height=cssH*dpr;
+  const asp=cssW/cssH, fh=cssW<600?FH*1.25:FH; cam.top=fh/2; cam.bottom=-fh/2; cam.left=-fh*asp/2; cam.right=fh*asp/2; placeCam(); }
+new ResizeObserver(resize).observe(canvas); resize();
+
+/* input */
+const ptrs=new Map(); let pinch0=0, zoom0=1, downAt=null;
+canvas.addEventListener('pointerdown',e=>{ canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,shift:e.shiftKey||e.button===2});
+  downAt= ptrs.size===1 ? {x:e.clientX,y:e.clientY,moved:false} : null;
+  if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch0=Math.hypot(a.x-b.x,a.y-b.y); zoom0=zoom; } });
+canvas.addEventListener('pointermove',e=>{ const p=ptrs.get(e.pointerId); if(!p) return; const dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY;
+  if(downAt && Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>6) downAt.moved=true;
+  if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); if(pinch0>0){ zoom=Math.max(0.6,Math.min(7,zoom0*d/pinch0)); placeCam(); } return; }
+  if(downAt && !downAt.moved) return;
+  if(p.shift){ const k=((cam.top-cam.bottom)/zoom)/cssH; const fx=Math.cos(yaw), fz=-Math.sin(yaw), gx=-Math.sin(yaw), gz=-Math.cos(yaw);
+    target.x-=dx*fx*k + dy*gx*k/Math.sin(pitch); target.z-=dx*fz*k + dy*gz*k/Math.sin(pitch);
+    target.x=Math.max(-HALF,Math.min(HALF,target.x)); target.z=Math.max(-HALF,Math.min(HALF,target.z)); }
+  else { yaw-=dx*0.006; pitch=Math.max(0.32,Math.min(1.25,pitch+dy*0.004)); }
+  placeCam(); });
+canvas.addEventListener('pointerup',e=>{ const wasClick=downAt && !downAt.moved && ptrs.size===1 && !e.shiftKey && e.button===0; ptrs.delete(e.pointerId); if(ptrs.size<2) pinch0=0; if(wasClick) onClick(e); downAt=null; });
+canvas.addEventListener('pointercancel',e=>{ ptrs.delete(e.pointerId); pinch0=0; downAt=null; });
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('wheel',e=>{ e.preventDefault(); zoom=Math.max(0.6,Math.min(7,zoom*Math.exp(-e.deltaY*0.0012))); placeCam(); },{passive:false});
+document.getElementById('zIn').onclick=()=>{ zoom=Math.min(7,zoom*1.3); placeCam(); };
+document.getElementById('zOut').onclick=()=>{ zoom=Math.max(0.6,zoom/1.3); placeCam(); };
+document.getElementById('zReset').onclick=()=>{ zoom=1.5; yaw=0.78; pitch=0.62; target.set(8,4,4); placeCam(); };
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+function pick(e){ const r=canvas.getBoundingClientRect(); ndc.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(ndc,cam); const h=ray.intersectObject(terrain); return h[0]?h[0].point:null; }
+
+/* tools */
+let tool='view', draft=null; const toolNote=document.getElementById('toolNote'), buildCtl=document.getElementById('buildCtl');
+function note(t,err){ toolNote.textContent=t; toolNote.classList.toggle('err',!!err); }
+const dPos=new Float32Array(600*3); const dGeo=new THREE.BufferGeometry(); dGeo.setAttribute('position',new THREE.BufferAttribute(dPos,3));
+const dLine=new THREE.Line(dGeo,new THREE.LineBasicMaterial({color:0x1d7f92,depthTest:false})); dLine.renderOrder=10; dLine.frustumCulled=false; scene.add(dLine);
+const dotGeo=new THREE.BufferGeometry(); const dotPos=new Float32Array(64*3); dotGeo.setAttribute('position',new THREE.BufferAttribute(dotPos,3));
+const dots=new THREE.Points(dotGeo,new THREE.PointsMaterial({color:0x1d7f92,size:8,sizeAttenuation:false,depthTest:false})); dots.renderOrder=10; dots.frustumCulled=false; scene.add(dots);
+function sampleDraft(){ if(!draft) return []; const v=draft.pts.map(p=>new THREE.Vector3(p.x,0,p.z)); if(v.length<2) return draft.pts.slice();
+  let out; if(v.length>=3){ const c=new THREE.CatmullRomCurve3(v,false,'centripetal'); const n=Math.max(2,Math.round(c.getLength()/3)); out=c.getSpacedPoints(n); }
+  else { const L=v[0].distanceTo(v[1]), n=Math.max(2,Math.round(L/3)); out=[]; for(let i=0;i<=n;i++) out.push(v[0].clone().lerp(v[1],i/n)); }
+  return out.map(p=>({x:p.x,z:p.z})); }
+function drawDraft(){ const s=sampleDraft(); const n=Math.min(600,s.length); for(let i=0;i<n;i++){ dPos[i*3]=s[i].x; dPos[i*3+1]=Hf(s[i].x,s[i].z)+0.8; dPos[i*3+2]=s[i].z; }
+  dGeo.setDrawRange(0,n); dGeo.attributes.position.needsUpdate=true;
+  const m=draft?Math.min(64,draft.pts.length):0; for(let i=0;i<m;i++){ const p=draft.pts[i]; dotPos[i*3]=p.x; dotPos[i*3+1]=Hf(p.x,p.z)+0.9; dotPos[i*3+2]=p.z; }
+  dotGeo.setDrawRange(0,m); dotGeo.attributes.position.needsUpdate=true; }
+const MPK={asf:4,blq:2.5,ter:0.8}, PAVN={asf:'asfalto',blq:'bloquete',ter:'terra'};
+function draftLen(){ const s=sampleDraft(); let L=0; for(let i=1;i<s.length;i++) L+=Math.hypot(s[i].x-s[i-1].x,s[i].z-s[i-1].z); return L; }
+function setTool(t){ tool=t; draft=null; drawDraft(); demo.classList.toggle('drawing',t!=='view'); buildCtl.classList.toggle('tool-road',t==='road'); buildCtl.classList.toggle('tool-equip',t==='equip');
+  document.querySelectorAll('#tool button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));
+  note(t==='road'?'Clique perto de uma rua existente para começar. Depois clique onde a rua deve passar.':t==='equip'?'Clique num lote vago perto de uma rua para construir o equipamento.':'Escolha “Traçar rua” e clique perto de uma rua existente para começar.'); }
+document.querySelectorAll('#tool button').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.t)));
+function onClick(e){ if(tool==='view') return; const p=pick(e); if(!p){ note('Clique sobre o terreno.',true); return; }
+  if(tool==='road'){
+    if(!draft){ const q=nearestRoad(p.x,p.z,8); if(!q){ note('Comece perto de uma rua já aberta: toda rua nova sai de outra.',true); return; }
+      draft={attach:{r:q.r,s:roads[q.r].cum[q.i]},pts:[{x:q.x,z:q.z}]}; note('Ponto inicial ligado à rua existente. Clique para desenhar o traçado.'); drawDraft(); return; }
+    if(Math.abs(p.x)>HALF-14||Math.abs(p.z)>HALF-14){ note('Esse ponto está fora da área do município.',true); return; }
+    draft.pts.push({x:p.x,z:p.z}); drawDraft();
+    const L=draftLen()*5, wet=sampleDraft().some(s=>isWater(s.x,s.z));
+    note(`${draft.pts.length-1} ${draft.pts.length===2?'trecho':'trechos'} · ${Math.round(L)} m${wet?' · cruza o rio: precisa de ponte':''}. Clique “Concluir” quando terminar.`); return; }
+  if(tool==='equip'){ const type=document.getElementById('eType').value; let best=null,bd=64;
+    for(const l of lots){ if(l.dead||l.state!==0||!legal(l)||l.use==='pub') continue; const d=(l.x-p.x)**2+(l.z-p.z)**2; if(d<bd){bd=d;best=l;} }
+    if(!best){ note('Não há lote vago aqui. Escolha um lote com linha no chão e sem prédio.',true); return; }
+    makePub(best,type); best.birth=T; startObra(best,T,best.pubF); addPin(best); applyTints(); rebuildParcels(); recount();
+    note(`${PUB[type].n} em obra: ${Math.round(PUB[type].d*12)} meses. No jogo, isso entra no orçamento do ano.`); } }
+document.getElementById('rUndo').onclick=()=>{ if(!draft) return; if(draft.pts.length>1) draft.pts.pop(); else draft=null; drawDraft(); note(draft?'Ponto removido.':'Traçado apagado.'); };
+document.getElementById('rCancel').onclick=()=>{ draft=null; drawDraft(); note('Traçado cancelado.'); };
+document.getElementById('rDone').onclick=()=>{
+  if(!draft||draft.pts.length<2){ note('Clique pelo menos um ponto além do inicial.',true); return; }
+  const s=sampleDraft(); const pts=[]; for(const q of s){ if(Math.abs(q.x)>HALF-12||Math.abs(q.z)>HALF-12) break; pts.push(q); }
+  pts[0]={x:draft.pts[0].x,z:draft.pts[0].z};
+  let L=0; for(let i=1;i<pts.length;i++) L+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z);
+  if(L<10){ note('Rua curta demais: precisa de pelo menos 50 m.',true); return; }
+  const kind=document.getElementById('rKind').value, pav=document.getElementById('rPav').value, zone=document.getElementById('rZone').value;
+  const bridge=pts.some(q=>isWater(q.x,q.z)); let maxSl=0; pts.forEach(q=>maxSl=Math.max(maxSl,slope(q.x,q.z)));
+  let months=Math.max(0.7,(L*5/1000)*MPK[pav]*(kind==='av'?1.8:1)); if(maxSl>0.22) months*=1.5; if(bridge) months+=18;
+  const ri=mkRoad(pts,draft.attach.r,draft.attach.s,kind,bridge,{zone,open:false,o0:T,o1:T+months/12,pav,player:true});
+  const r=roads[ri]; const [g,eg]=roadGeo([r]); r.mesh=new THREE.Mesh(g,obraMat); scene.add(r.mesh); r.edges=new THREE.LineSegments(eg,edgeMat); scene.add(r.edges);
+  let desap=0; for(const l of lots){ if(l.dead) continue; if(nearRoad(l.x,l.z,r.w/2+Math.min(l.F,l.D)*0.6,q=>q.r!==ri)){ if(l.state>0) desap++; l.dead=true; writeLot(l,T); } }
+  pts.forEach(q=>hideTreesNear(q.x,q.z,r.w/2+1.2));
+  bMesh.instanceMatrix.needsUpdate=true; rebuildParcels(); lastRoad=r;
+  draft=null; drawDraft(); recount();
+  const mtxt=months<1.5?`${Math.round(months*30)} dias`:months<24?`${months.toFixed(1).replace('.',',')} meses`:`${(months/12).toFixed(1).replace('.',',')} anos`;
+  note(`${kind==='av'?'Avenida':'Rua'} aprovada: ${Math.round(L*5)} m de ${PAVN[pav]}${bridge?' com ponte':''}. Obra de ${mtxt}.${desap?` Desapropria ${desap} ${desap===1?'imóvel':'imóveis'}.`:''} Depois de aberta, vira lotes; as casas vêm com a demanda.`);
+};
+let lastRoad=null;
+
+/* laws */
+const gabI=document.getElementById('gab'), recI=document.getElementById('rec');
+gabI.addEventListener('input',()=>{ gab=+gabI.value; document.getElementById('gabV').textContent=gab+' andares'; });
+recI.addEventListener('input',()=>{ recuoU=(+recI.value)/5; document.getElementById('recV').textContent=recI.value+' m'; });
+function segBind(id,fn){ document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); fn(b); })); }
+segBind('flood',b=>{ lawFlood=b.dataset.f==='1'; rebuildParcels(); recount(); });
+segBind('fisc',b=>{ fiscalStrong=b.dataset.f==='1'; });
+segBind('lens',b=>{ lens=+b.dataset.l; zMesh.visible=lens===1; U.uRisk.value=lens===2?1:0; applyTints(); });
+document.querySelectorAll('#legend input').forEach(i=>i.addEventListener('change',()=>{ motOn[+i.dataset.m]=i.checked; }));
+
+/* time */
+let speed=0.5, mode='run', prevSpeed=0.5; const timeNote=document.getElementById('timeNote'), hEvent=document.getElementById('hEvent');
+const SPEEDNOTE={0:'Pausa: tudo parado.','active':'Pausa ativa: o calendário parou, mas o dia na tela segue a 15 s por hora para você ler os fluxos.',0.25:'Lenta: 1 dia do calendário a cada 4 s. O mês aparece como um dia de 2 min.',0.5:'Média: 1 dia do calendário a cada 2 s. O mês aparece como um dia de 1 min.',1:'Rápida: 1 dia do calendário por segundo. O mês aparece como um dia de 30 s.'};
+function setSpeed(v){ mode= v==='active'?'active':'run'; speed= v==='active'?0:+v; if(flood) flood.override=true;
+  document.querySelectorAll('#speed button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===String(v)))); timeNote.textContent=SPEEDNOTE[v]; }
+document.querySelectorAll('#speed button').forEach(b=>b.addEventListener('click',()=>setSpeed(b.dataset.s==='active'?'active':+b.dataset.s)));
+if(reduce) setSpeed(0);
+let visHourActive=null;
+function startFlood(y){ flood={t0:y,level:3.3+Math.random()*0.7,override:false}; prevSpeed=mode==='active'?0.5:(speed||0.5); speed=1/14; mode='run'; hEvent.hidden=false;
+  document.querySelectorAll('#speed button').forEach(b=>b.setAttribute('aria-pressed','false')); timeNote.textContent='Modo evento: cheia do rio. Um dia do calendário a cada 14 s, para você ver a água subir. Escolha um ritmo para sair.'; }
+function waterNow(){ if(!flood) return BASE_WATER; const d=(T-flood.t0)*365; const L=flood.level;
+  if(d<1.5) return BASE_WATER+(L-BASE_WATER)*(d/1.5); if(d<3.5) return L; if(d<7) return L-(L-BASE_WATER)*((d-3.5)/3.5);
+  const ov=flood.override; flood=null; hEvent.hidden=true; if(!ov) setSpeed(prevSpeed); return BASE_WATER; }
+document.getElementById('storm').onclick=()=>{ if(!flood) startFlood(T); };
+document.getElementById('jump').onclick=()=>{ const t1=T+5; if(flood && !flood.override){ flood=null; setSpeed(prevSpeed); } flood=null; hEvent.hidden=true; U.uWater.value=BASE_WATER; advanceTo(t1); T=t1; nextFlood=0; renderLots(); rebuildParcels(); applyTints(); recount(); };
+
+/* HUD */
+const dial=document.getElementById('dial'), hud=document.getElementById('hud');
+const MONTHS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'], MFULL=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MLEN=[31,28,31,30,31,30,31,31,30,31,30,31];
+(function(){ let s='';
+  for(let m=0;m<12;m++){ const a0=m/12*Math.PI*2, a1=(m+1)/12*Math.PI*2, r0=41, r1=52; const P=(a,r)=>`${(Math.sin(a)*r).toFixed(2)} ${(-Math.cos(a)*r).toFixed(2)}`;
+    s+=`<path data-m="${m}" d="M${P(a0+0.02,r0)} L${P(a0+0.02,r1)} A${r1} ${r1} 0 0 1 ${P(a1-0.02,r1)} L${P(a1-0.02,r0)} A${r0} ${r0} 0 0 0 ${P(a0+0.02,r0)}Z" fill="currentColor" fill-opacity=".08"/>`;
+    const am=(m+0.5)/12*Math.PI*2; s+=`<text x="${(Math.sin(am)*46.5).toFixed(1)}" y="${(-Math.cos(am)*46.5+2.4).toFixed(1)}" text-anchor="middle" font-size="6.6" font-family="JetBrains Mono, monospace" fill="currentColor" opacity=".8">${'JFMAMJJASOND'[m]}</text>`; }
+  s+='<circle r="37" fill="none" stroke="currentColor" stroke-opacity=".3"/>';
+  for(let h=0;h<24;h++){ const a=h/24*Math.PI*2, r1=h%6===0?29:33; s+=`<line x1="${(Math.sin(a)*r1).toFixed(1)}" y1="${(-Math.cos(a)*r1).toFixed(1)}" x2="${(Math.sin(a)*37).toFixed(1)}" y2="${(-Math.cos(a)*37).toFixed(1)}" stroke="currentColor" stroke-opacity="${h%6===0?.9:.4}" stroke-width="${h%6===0?1.5:1}"/>`; }
+  [['0h',0],['6h',6],['12h',12],['18h',18]].forEach(([t,h])=>{ const a=h/24*Math.PI*2; s+=`<text x="${(Math.sin(a)*21).toFixed(1)}" y="${(-Math.cos(a)*21+3).toFixed(1)}" text-anchor="middle" font-size="7.5" font-family="JetBrains Mono, monospace" fill="currentColor" opacity=".75">${t}</text>`; });
+  s+='<line id="hand" x1="0" y1="0" x2="0" y2="-36" stroke="#EE8424" stroke-width="2.2" stroke-linecap="round"/><circle r="2.5" fill="#EE8424"/>'; dial.innerHTML=s; })();
+const hand=dial.querySelector('#hand'), mSegs=[...dial.querySelectorAll('path[data-m]')];
+function season(doy){ if(doy>=354||doy<79) return 'verão'; if(doy<171) return 'outono'; if(doy<265) return 'inverno'; return 'primavera'; }
+let curMonth=-1;
+function visHour(){ if(mode==='active' && visHourActive!=null) return visHourActive; const mf=(T-Math.floor(T))*12; return (mf-Math.floor(mf))*24; }
+function updateHud(){ const yi=Math.floor(T), fr=T-yi, doy=Math.floor(fr*365), m=Math.min(11,Math.floor(fr*12)); let mm=0, d=doy; while(mm<11&&d>=MLEN[mm]){ d-=MLEN[mm]; mm++; }
+  const h=visHour(), hh=Math.floor(h), mi=Math.floor((h-hh)*60);
+  document.getElementById('hClock').textContent=String(hh).padStart(2,'0')+':'+String(mi).padStart(2,'0');
+  document.getElementById('hDate').textContent=`Ano ${yi+1} · ${d+1} ${MONTHS[mm]}`;
+  document.getElementById('hSeason').textContent=`${season(doy)} · dia de ${MFULL[m]}`;
+  hand.setAttribute('transform',`rotate(${(h/24*360).toFixed(2)})`);
+  if(m!==curMonth){ curMonth=m; mSegs.forEach((p,i)=>{ p.setAttribute('fill',i===m?'#EE8424':'currentColor'); p.setAttribute('fill-opacity',i===m?'.55':'.08'); }); } }
+
+/* annotations */
+const annot=document.getElementById('annot'), lead=document.getElementById('leadsvg');
+const cH=document.createElement('div'), cR=document.createElement('div'), cW=document.createElement('div'); [cH,cR,cW].forEach(c=>{ c.className='callout'; annot.appendChild(c); });
+const V3=new THREE.Vector3();
+function proj(x,y,z){ V3.set(x,y,z).project(cam); return [(V3.x*0.5+0.5)*cssW,(-V3.y*0.5+0.5)*cssH,V3.z]; }
+const taken=[];
+function place(el,pt,dx,dy,lines){ if(!pt||pt[0]<-40||pt[0]>cssW+40||pt[1]<-40||pt[1]>cssH+40){ el.hidden=true; return; }
+  el.hidden=false; const w=el.offsetWidth, h=el.offsetHeight; let lx=pt[0]+dx, ly=pt[1]+dy;
+  lx=Math.max(8,Math.min(cssW-w-8,lx)); ly=Math.max(cssW<640?96:132,Math.min(cssH-h-8,ly));
+  for(const t of taken){ if(lx<t[0]+t[2]&&lx+w>t[0]&&ly<t[1]+t[3]&&ly+h>t[1]) ly=Math.min(cssH-h-8,t[1]+t[3]+8); }
+  taken.push([lx,ly,w,h]); el.style.left=lx+'px'; el.style.top=ly+'px';
+  const ax=Math.max(lx,Math.min(lx+w,pt[0])), ay=pt[1]<ly?ly:ly+h;
+  lines.push(`<line x1="${pt[0].toFixed(1)}" y1="${pt[1].toFixed(1)}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="#1B2321" stroke-width="1.3"/><circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="3.2" fill="#fff" stroke="#1B2321" stroke-width="1.3"/>`); }
+let riskPt=null, floodInfo=null;
+function computeRisk(){ let best=null,bd=1e9; for(const l of lots) if(l.inf&&l.state===2&&!l.dead){ const d=l.dist; if(d<bd){bd=d;best=l;} } riskPt=best; }
+function computeFlood(level){ let n=0, best=null, bd=1e9; for(const l of lots){ if(l.dead||l.state!==2) continue; if(l.by+0.3<level){ n++; if(l.dist<bd){bd=l.dist;best=l;} } } floodInfo={n,best}; }
+function updateAnnot(){ taken.length=0; const lines=[];
+  if(flood && floodInfo){ const p=floodInfo.best?proj(floodInfo.best.x,U.uWater.value,floodInfo.best.z):proj(riverX(0),U.uWater.value,0); const d=Math.floor((T-flood.t0)*365)+1;
+    cR.className='callout blue'; cR.innerHTML=`<b>Cheia do rio · dia ${d}</b>${floodInfo.n} imóveis com água dentro. A Defesa Civil precisa de abrigo e barco.`; place(cR,p,-250,30,lines); }
+  else if(riskPt && lens!==1){ const p=proj(riskPt.x,riskPt.by+1.4,riskPt.z); cR.className='callout red'; cR.innerHTML=`<b>Ocupação em área de risco</b>Moradias em encosta acima de 30% ou na margem do rio, onde a lei não deixa lotear.`; place(cR,p,-240,40,lines); }
+  else cR.hidden=true;
+  if(hospMesh){ const [pr,st]=hospProgress(T), done=Math.ceil(HOSP.start+HOSP.dur+(HOSP.e1-HOSP.e0)); const p=proj(hospMesh.position.x,hospMesh.position.y+Math.max(0.5,4.2*pr)+0.6,hospMesh.position.z);
+    const txt= st==='licitação'?`Licitação em curso; obra começa no ano ${HOSP.start+1}`: st==='embargada'?`Embargada pelo Tribunal de Contas (sobrepreço). ${Math.round(pr*100)}% feita`: st==='obra'?`Em obra: ${Math.round(pr*100)}% · convênio com o estado`:`Funcionando desde o ano ${done}`;
+    cH.className='callout'+(st==='embargada'?' red':''); cH.innerHTML=`<b>Hospital Regional</b>${txt}`; place(cH,p,40,-100,lines); }
+  if(lastRoad && !lastRoad.open){ const m=lastRoad.pts[Math.floor(lastRoad.pts.length/2)], left=Math.max(0,(lastRoad.o1-T)*12);
+    const p=proj(m.x,roadY(m.x,m.z,lastRoad.bridge)+0.5,m.z); cW.className='callout'; cW.innerHTML=`<b>${lastRoad.kind==='av'?'Avenida':'Rua'} em obra</b>${PAVN[lastRoad.pav]}, ${Math.round(lastRoad.len*5)} m · abre em ${left<1?Math.ceil(left*30)+' dias':left.toFixed(1).replace('.',',')+' meses'}`; place(cW,p,30,50,lines); }
+  else if(lastRoad && lastRoad.open && T-lastRoad.o1<1.2){ const m=lastRoad.pts[Math.floor(lastRoad.pts.length/2)]; const p=proj(m.x,roadY(m.x,m.z,lastRoad.bridge)+0.5,m.z);
+    cW.className='callout'; cW.innerHTML=`<b>Rua aberta</b>${lastRoad.newLots||0} lotes novos. As construções chegam com a demanda.`; place(cW,p,30,50,lines); }
+  else cW.hidden=true;
+  lead.innerHTML=lines.join(''); }
+
+/* light, seasons, rain */
+const BG_DAY=new THREE.Color('#F3F4F1'), BG_DUSK=new THREE.Color('#E8DCCB'), BG_NIGHT=new THREE.Color('#0B1219');
+const ROAD_D=new THREE.Color(0xE6E7E3), ROAD_N=new THREE.Color(0x1B2530), EDGE_D=new THREE.Color(0x8E9792), EDGE_N=new THREE.Color(0x3A4A57), PAR_D=new THREE.Color(0xA9B2AC), PAR_N=new THREE.Color(0x2C3944);
+const TREE_N=new THREE.Color(0x2E3B46), DRY=new THREE.Color(1.15,1.0,0.55), WHITE=new THREE.Color(1,1,1); const bg=new THREE.Color(), tc=new THREE.Color();
+function nightAmt(h){ if(h<4.8) return 1; if(h<6.8) return 1-(h-4.8)/2; if(h<17.6) return 0; if(h<19.4) return (h-17.6)/1.8; return 1; }
+function applyLight(h){ const n=nightAmt(h); U.uNight.value=n; const dusk=Math.max(0,1-Math.abs(n-0.5)*2)*(h>12?1:0.6);
+  bg.copy(BG_DAY).lerp(BG_DUSK,dusk*0.9).lerp(BG_NIGHT,n); U.uBg.value.copy(bg); renderer.setClearColor(bg); demo.style.background='#'+bg.getHexString();
+  roadMat.color.copy(ROAD_D).lerp(ROAD_N,n); edgeMat.color.copy(EDGE_D).lerp(EDGE_N,n); pMat.color.copy(PAR_D).lerp(PAR_N,n); obraMat.color.setHex(0xD9B46A).lerp(new THREE.Color(0x5a4a2a),n);
+  const doy=(T-Math.floor(T))*365; const dry=Math.max(0,Math.cos((doy-225)/365*Math.PI*2)); U.uDry.value=dry;
+  tc.copy(WHITE).lerp(DRY,dry*0.5).lerp(TREE_N,n*0.85); treeObjs.forEach(t=>t.m.color.copy(tc));
+  if(hospHull) hospHull.material.color.setRGB(0.07+n*0.85,0.07+n*0.6,0.07+n*0.3);
+  fMat.blending=n>0.5?THREE.AdditiveBlending:THREE.NormalBlending; fMat.uniforms.uBoost.value=n>0.5?1.25:1; hud.classList.toggle('night',n>0.5); return n; }
+const rctx=rainCv.getContext('2d');
+function drawRain(intensity,night){ rctx.clearRect(0,0,rainCv.width,rainCv.height); if(intensity<=0||reduce) return;
+  const n=Math.floor(intensity*220), w=rainCv.width, h=rainCv.height; rctx.strokeStyle=night>0.5?'rgba(180,200,220,.28)':'rgba(90,110,130,.32)'; rctx.lineWidth=1; rctx.beginPath();
+  for(let i=0;i<n;i++){ const x=Math.random()*w, y=Math.random()*h; rctx.moveTo(x,y); rctx.lineTo(x-5,y+16); } rctx.stroke(); }
+
+/* loop */
+let visible=true; new IntersectionObserver(es=>{ visible=es[0].isIntersecting; }).observe(canvas);
+let last=performance.now(), slow=0;
+computeRisk(); updateHud();
+function frame(now){ requestAnimationFrame(frame); const dt=Math.min(0.1,(now-last)/1000); last=now; if(!visible) return;
+  const prevT=T; T+=dt*speed/365;
+  if(mode==='active'){ if(visHourActive==null) visHourActive=visHour(); visHourActive=(visHourActive+dt/15)%24; } else visHourActive=null;
+  if(T>prevT){ advanceTo(T); for(const l of lots) if(l.state===1) writeLot(l,T); bMesh.instanceMatrix.needsUpdate=true; aState.needsUpdate=true; }
+  slow+=dt; if(slow>0.5){ slow=0; if(parcelsDirty){ parcelsDirty=false; rebuildParcels(); applyTints(); } renderLots(); recount(); computeRisk(); updatePins(); if(flood) computeFlood(U.uWater.value); document.getElementById('perStreak').textContent=`1 traço ≈ ${perStreak} ${perStreak===1?'viagem':'viagens'}`; }
+  U.uWater.value=waterNow(); updateHosp();
+  const h=visHour(), n=applyLight(h);
+  const flowing=speed>0||mode==='active';
+  if(flowing) spawn(dt/15,h); writeParts(flowing?dt:0);
+  const m=Math.floor((T-Math.floor(T))*12); const rainy=flood?1:(([11,0,1,2].includes(m)&&h>14&&h<18.5)?0.35:0); drawRain(flowing?rainy:0,n);
+  const pxu=cssH/((cam.top-cam.bottom)/zoom); treeObjs.forEach(t=>{ t.m.size=t.sz*pxu; });
+  updateHud(); updateAnnot(); renderer.render(scene,cam); }
+ready=true; updatePins(); requestAnimationFrame(frame);
+})();
+</script>
