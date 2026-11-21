@@ -35,6 +35,12 @@ export interface Layer {
   waterMask: HTMLCanvasElement;
   /** De onde veio a água: ainda só do relevo, do mapa do OpenStreetMap, ou o mapa falhou. */
   waterSource: 'relevo' | 'osm' | 'falhou';
+  /** Cobertura do solo pelo OpenStreetMap (norte no topo): vermelho = mata, verde = campo, azul = rocha ou areia. */
+  cover: HTMLCanvasElement | null;
+  /** Lavouras: cada roça com a sua cor (transparente = não é lavoura). */
+  fields: HTMLCanvasElement | null;
+  /** Sentido da correnteza: vermelho e verde = direção (x leste, z sul), azul = tem rio. */
+  rivers: HTMLCanvasElement | null;
   zoom: number;
   failed: number;
   tiles: number;
@@ -91,13 +97,38 @@ export function floodSea(h: Float32Array, n: number): Uint8Array {
   return sea;
 }
 
-function blankMask(): { mask: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
+function blankMask(fill: string | null = '#000'): { mask: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
   const mask = document.createElement('canvas');
   mask.width = mask.height = MASK;
   const ctx = mask.getContext('2d', { willReadFrequently: true })!;
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, MASK, MASK);
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fillRect(0, 0, MASK, MASK);
+  }
   return { mask, ctx };
+}
+
+/** Canal da cobertura do solo para cada classe do OpenStreetMap (esquema OpenMapTiles). */
+function coverColor(cls: string, sub: string): string | null {
+  if (cls === 'wood' || sub === 'orchard') return '#ff0000';
+  if (cls === 'rock' || cls === 'sand' || cls === 'ice') return '#0000ff';
+  if (cls === 'grass' || cls === 'wetland') return '#00ff00';
+  return null;
+}
+
+/** Cores de roça: trigo maduro, pasto plantado, soja, terra arada, milho, cana. */
+const CROPS = ['#c9b46a', '#93ad55', '#7c9a45', '#a68a62', '#b7a95a', '#86a24c', '#bfa36e'];
+
+/** Número estável de uma feição (o mesmo nos blocos vizinhos), para a roça não mudar de cor na emenda. */
+function featureHash(id: number | undefined, i: number): number {
+  let h = Math.imul((id ?? i) | 0, 2654435761);
+  h ^= h >>> 15;
+  return Math.abs(h);
+}
+
+interface TileFeature {
+  extent: number;
+  loadGeometry(): { x: number; y: number }[][];
 }
 
 /** Máscara com o mar do relevo, ampliado e suavizado a partir da grade. */
@@ -145,6 +176,7 @@ export async function loadRelief(center: LatLon, half: number, onProgress?: (d: 
   return {
     half, n, step: (2 * half) / (n - 1),
     heights: elev.heights, sea, water: maskToGrid(waterMask, n), waterMask, waterSource: 'relevo',
+    cover: null, fields: null, rivers: null,
     zoom: elev.zoom, failed: elev.failed, tiles: elev.tiles,
   };
 }
@@ -167,6 +199,11 @@ export async function addWater(layer: Layer, center: LatLon, zoom: number, signa
   if (tiles.every((t) => t.t === undefined)) throw new Error('O mapa do OpenStreetMap não carregou.');
 
   const { mask, ctx } = blankMask();
+  const cover = blankMask().mask, fields = blankMask(null).mask, rivers = blankMask(null).mask;
+  const cctx = cover.getContext('2d')!, fctx = fields.getContext('2d')!, rctx = rivers.getContext('2d')!;
+  // cada classe no seu canal: somar não apaga a outra onde as duas se sobrepõem
+  cctx.globalCompositeOperation = 'lighter';
+  rctx.lineCap = rctx.lineJoin = 'round';
   const k = MASK / (2 * layer.half);
   ctx.fillStyle = ctx.strokeStyle = '#fff';
   ctx.lineCap = ctx.lineJoin = 'round';
@@ -176,20 +213,37 @@ export async function addWater(layer: Layer, center: LatLon, zoom: number, signa
       const l = frame.toLocal(tilePointToLatLon(zoom, x, y, px, py, extent));
       return [(l.x + layer.half) * k, (l.z + layer.half) * k] as const;
     };
-    const water = t.layers.water;
-    for (let i = 0; water && i < water.length; i++) {
-      const f = water.feature(i);
-      if (f.type !== 3) continue;
-      ctx.beginPath();
+    const fillPolygon = (c: CanvasRenderingContext2D, f: TileFeature) => {
+      c.beginPath();
       for (const ring of f.loadGeometry()) {
         ring.forEach((p, j) => {
           const [X, Y] = toPx(p.x, p.y, f.extent);
-          if (j === 0) ctx.moveTo(X, Y);
-          else ctx.lineTo(X, Y);
+          if (j === 0) c.moveTo(X, Y);
+          else c.lineTo(X, Y);
         });
-        ctx.closePath();
+        c.closePath();
       }
-      ctx.fill('evenodd');
+      c.fill('evenodd');
+    };
+    const land = t.layers.landcover;
+    for (let i = 0; land && i < land.length; i++) {
+      const f = land.feature(i);
+      if (f.type !== 3) continue;
+      const cls = String(f.properties.class ?? ''), sub = String(f.properties.subclass ?? '');
+      if (cls === 'farmland' && sub !== 'orchard') {
+        fctx.fillStyle = CROPS[featureHash(f.id, i) % CROPS.length];
+        fillPolygon(fctx, f);
+        continue;
+      }
+      const c = coverColor(cls, sub);
+      if (!c) continue;
+      cctx.fillStyle = c;
+      fillPolygon(cctx, f);
+    }
+    const water = t.layers.water;
+    for (let i = 0; water && i < water.length; i++) {
+      const f = water.feature(i);
+      if (f.type === 3) fillPolygon(ctx, f);
     }
     const ways = t.layers.waterway;
     for (let i = 0; ways && i < ways.length; i++) {
@@ -206,6 +260,23 @@ export async function addWater(layer: Layer, center: LatLon, zoom: number, signa
         });
       }
       ctx.stroke();
+      // correnteza: o OpenStreetMap desenha rios no sentido em que a água corre; a faixa é larga
+      // para cobrir o leito inteiro (o desenho só vale onde a máscara diz que é água)
+      rctx.lineWidth = Math.max(3, Math.max(w * 6, w >= 20 ? 160 : 40) * k);
+      for (const line of f.loadGeometry()) {
+        for (let j = 1; j < line.length; j++) {
+          const [X0, Y0] = toPx(line[j - 1].x, line[j - 1].y, f.extent);
+          const [X1, Y1] = toPx(line[j].x, line[j].y, f.extent);
+          const len = Math.hypot(X1 - X0, Y1 - Y0);
+          if (len < 1e-6) continue;
+          const dx = (X1 - X0) / len, dz = (Y1 - Y0) / len;
+          rctx.strokeStyle = `rgb(${Math.round(127.5 + 127.5 * dx)},${Math.round(127.5 + 127.5 * dz)},255)`;
+          rctx.beginPath();
+          rctx.moveTo(X0, Y0);
+          rctx.lineTo(X1, Y1);
+          rctx.stroke();
+        }
+      }
     }
   }
   const water = maskToGrid(mask, layer.n);
@@ -216,7 +287,7 @@ export async function addWater(layer: Layer, center: LatLon, zoom: number, signa
   // água em terreno baixo fica chapada no nível do mar; lago de serra mantém a altitude do relevo
   const sea = new Uint8Array(water.length);
   for (let i = 0; i < water.length; i++) sea[i] = water[i] && heights[i] <= 5 ? 1 : 0;
-  return { ...layer, heights, water, sea, waterMask: mask, waterSource: 'osm' };
+  return { ...layer, heights, water, sea, waterMask: mask, waterSource: 'osm', cover, fields, rivers };
 }
 
 /** Leitura do terreno dentro do círculo inscrito na camada. */

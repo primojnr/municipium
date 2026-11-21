@@ -135,7 +135,7 @@ export function App() {
       {screen === 'details' && survey && (
         <DetailScreen survey={survey} title={title} onBack={() => setScreen('globe')} onFound={() => setScreen('game')} />
       )}
-      {screen === 'game' && survey && <GameScreen survey={survey} title={title} onBack={() => setScreen('details')} />}
+      {screen === 'game' && survey && <GameScreen survey={survey} onExit={() => setScreen('title')} />}
     </div>
   );
 }
