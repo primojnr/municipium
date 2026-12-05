@@ -49,7 +49,7 @@ export const PERGUNTAS: Pergunta[] = [
     dica: 'O mercado de trabalho da cidade conta mais para quem depende dele.',
     quando: (r) => marcou(r, 'trabalho', 'presencial', 'hibrido', 'buscando'),
     opcoes: [
-      { id: 'tecnologia', rotulo: 'Tecnologia, ciência ou finanças', ind: { setoresConhecimento: 3, salario: 2 } },
+      { id: 'tecnologia', rotulo: 'Tecnologia, ciência ou finanças', ind: { setoresConhecimento: 3, renda: 2 } },
       { id: 'profissional', rotulo: 'Saúde, educação ou serviço público', ind: { formalidade: 2, setoresConhecimento: 0 } },
       { id: 'negocio', rotulo: 'Comércio, serviços ou negócio próprio', ind: { renda: 2, nivelOcupacao: 2, setoresConhecimento: 0 } },
       { id: 'industria', rotulo: 'Indústria, agro ou construção', ind: { formalidade: 2, nivelOcupacao: 2, metropole: 2, setoresConhecimento: 0 } },
@@ -102,7 +102,7 @@ export const PERGUNTAS: Pergunta[] = [
     opcoes: [
       { id: 'carro', rotulo: 'De carro', ind: { transito: 2, cidadeContinua: 0, pontoOnibus: 0 } },
       { id: 'coletivo', rotulo: 'Ônibus, metrô ou trem', ind: { cidadeContinua: 3, pontoOnibus: 3, distCentro: 2, ate30: 2 } },
-      { id: 'ativo', rotulo: 'A pé ou de bicicleta', ind: { distCentro: 3, cidadeContinua: 2, arborizacao: 2, semCalcada: 3, semcalor: 2, semcalor2050: 2, pracaPerto: 2 } },
+      { id: 'ativo', rotulo: 'A pé ou de bicicleta', ind: { distCentro: 3, cidadeContinua: 2, arborizacao: 2, semCalcada: 3, semcalor: 2, pracaPerto: 2 } },
       { id: 'misto', rotulo: 'Um pouco de tudo' },
     ],
   },
@@ -138,7 +138,7 @@ export const PERGUNTAS: Pergunta[] = [
     id: 'clima', titulo: 'O que te incomoda no clima?', max: 1,
     dica: 'O clima é de todo dia: vale escolher bem.',
     opcoes: [
-      { id: 'calor', rotulo: 'Calor e abafado', cat: { natureza: 2 }, ind: { semcalor: 3, semcalor2050: 3, semabafado: 3 } },
+      { id: 'calor', rotulo: 'Calor e abafado', cat: { natureza: 2 }, ind: { semcalor: 3, semabafado: 3 } },
       { id: 'frio', rotulo: 'Frio', cat: { natureza: 2 }, ind: { semfrio: 3 } },
       { id: 'ar', rotulo: 'Ar poluído', ind: { pm25: 3 } },
       { id: 'nada', rotulo: 'Tanto faz' },
@@ -146,10 +146,10 @@ export const PERGUNTAS: Pergunta[] = [
   },
   {
     id: 'tempo', titulo: 'Quanto tempo pretende ficar?', max: 1,
-    dica: 'Para quem vai ficar muitos anos, pesa o que vem pela frente: o calor de 2050, a água, as contas da prefeitura e morar fora de área de risco.',
+    dica: 'Para quem vai ficar muitos anos, pesa o que vem pela frente: a água, as contas da prefeitura, a receita que pode acabar e morar fora de área de risco.',
     opcoes: [
-      { id: 'pouco', rotulo: 'Uns poucos anos', ind: { semcalor2050: 0 } },
-      { id: 'muito', rotulo: 'Muitos anos', cat: { futuro: 2 }, ind: { forarisco: 2 } },
+      { id: 'pouco', rotulo: 'Uns poucos anos', ind: { capag: 0, royalties: 0 } },
+      { id: 'muito', rotulo: 'Muitos anos', ind: { segurancaAgua: 3, capag: 3, royalties: 3, forarisco: 2 } },
       { id: 'naosei', rotulo: 'Não sei' },
     ],
   },

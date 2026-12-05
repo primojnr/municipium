@@ -83,7 +83,6 @@ export const GRUPOS = [
   { id: 'pessoas', nome: 'Pessoas' },
   { id: 'cidade', nome: 'Cidade' },
   { id: 'lugar', nome: 'Lugar' },
-  { id: 'futuro', nome: 'Futuro' },
 ] as const;
 export type GrupoId = (typeof GRUPOS)[number]['id'];
 
@@ -92,18 +91,19 @@ export type GrupoId = (typeof GRUPOS)[number]['id'];
  * do dono): sai da nota o que só mede riqueza, tamanho, turismo ou registro.
  */
 export const CATEGORIAS = [
-  { id: 'trabalho', nome: 'Trabalho e renda', curto: 'Trabalho', grupo: 'bolso', pergunta: 'Se eu precisar de trabalho aqui, encontro, e com que proteção?' },
+  { id: 'trabalho', nome: 'Trabalho e renda', curto: 'Trabalho', grupo: 'bolso', pergunta: 'Se eu precisar de trabalho aqui, encontro, com que proteção, e a economia da cidade se sustenta?' },
   { id: 'custo', nome: 'Custo de vida', curto: 'Custo', grupo: 'bolso', pergunta: 'Quanto custa uma vida comum aqui, em reais?' },
   { id: 'educacao', nome: 'Educação', curto: 'Educação', grupo: 'pessoas', pergunta: 'A escola pública daqui ensina bem, há vaga para os pequenos, e a cidade tem gente formada?' },
   { id: 'saude', nome: 'Saúde', curto: 'Saúde', grupo: 'pessoas', pergunta: 'Se eu ficar doente, sou atendido perto e bem?' },
   { id: 'seguranca', nome: 'Segurança', curto: 'Segurança', grupo: 'pessoas', pergunta: 'Ando tranquilo, e a minha casa está a salvo?' },
-  { id: 'moradia', nome: 'Moradia', curto: 'Moradia', grupo: 'cidade', pergunta: 'A maioria mora com dignidade, ou só uma parte?' },
+  { id: 'moradia', nome: 'Moradia', curto: 'Moradia', grupo: 'cidade', pergunta: 'A maioria mora com dignidade, ou só uma parte, e a água não falta?' },
   { id: 'diaadia', nome: 'Dia a dia e forma da cidade', curto: 'Dia a dia', grupo: 'cidade', pergunta: 'A vida comum cabe perto de casa?' },
   { id: 'cultura', nome: 'Cultura, lazer e vida em comum', curto: 'Cultura', grupo: 'cidade', pergunta: 'Tem o que fazer, e com quem, sem precisar gastar muito?' },
   { id: 'natureza', nome: 'Natureza e clima', curto: 'Natureza', grupo: 'lugar', pergunta: 'O lugar é agradável de viver, com o clima que eu gosto?' },
   { id: 'regiao', nome: 'Região e conexões', curto: 'Conexões', grupo: 'lugar', pergunta: 'Consigo sair e chegar com facilidade?' },
-  // desde 2026-12-05, a pedido do dono: o futuro entra na nota (antes só informava)
-  { id: 'futuro', nome: 'Daqui a 25 anos', curto: 'Futuro', grupo: 'futuro', pergunta: 'A cidade aguenta os próximos 25 anos: o calor, a água e as contas da prefeitura?' },
+  // Daqui a 25 anos foi categoria em 2026-12-05 e saiu no mesmo dia, a pedido do dono ("dá para agregar em
+  // outro lugar"): as contas da prefeitura e o petróleo foram para Trabalho e renda, a água para Moradia, e
+  // o calor de 2050 só informa (separa pouco as cidades e repete o de hoje).
 ] as const;
 /** 'info' = Para saber (o que não é de nenhuma categoria: população, idade) */
 export type CategoriaId = (typeof CATEGORIAS)[number]['id'] | 'info';
@@ -125,6 +125,7 @@ export const CATEGORIA_ANTIGA: Record<string, CategoriaId | null> = {
   dinamismo: null,
   crescimento: null,
   turismo: null,
+  futuro: null,
 };
 
 /** Categorias de cada grupo, na ordem. */
@@ -274,9 +275,17 @@ export const INDICADORES: Indicador[] = [
   ind('setoresConhecimento', 'Empregos em tecnologia e serviços avançados', 'trabalho', 'maior', '%', 1,
     'Parte de quem trabalha em informação e comunicação, finanças e atividades profissionais, científicas e técnicas: vaga para quem tem formação.',
     bruto('conhecimento')),
-  ind('salario', 'Salário formal', 'trabalho', 'maior', 'sal. mín.', 1,
-    'Salário médio mensal dos empregos com carteira e do setor público, em salários mínimos (Cadastro Central de Empresas). É uma segunda fonte de renda, independente do Censo; é puxado pelo setor público.', bruto('salarioSM')),
+  { ...ind('capag', 'Contas da prefeitura', 'trabalho', 'maior', '', 0,
+    'Capacidade de Pagamento (CAPAG) do Tesouro Nacional, de D a A+: olha a dívida, quanto do dinheiro que entra vai para o gasto do dia a dia e se há caixa para as contas de curto prazo. Prefeitura com as contas em dia consegue manter e investir nos próximos anos; a de nota C ou D tende a cortar. Na nota, D vale 1 e A+ vale 6.',
+    bruto('capag')), texto: (v: number) => ['', 'D', 'C', 'B', 'B+', 'A', 'A+'][Math.round(v)] ?? '' },
+  ind('royalties', 'Receita de petróleo e minério', 'trabalho', 'menor', '% da receita', 1,
+    'Parte das receitas correntes da prefeitura que vem de royalties do petróleo e da compensação pela mineração (SICONFI). É dinheiro que depende do preço e de a produção continuar: quanto maior, mais a cidade sente quando ele cai ou acaba. Até 2% conta como igual.',
+    bruto('royalties'), 2),
   // só informam
+  // o salário formal saiu da nota em 2026-12-05, a pedido do dono: o Cadastro Central de Empresas conta o
+  // emprego onde fica a empresa, não onde mora quem trabalha (os escritórios de Alphaville punham Barueri em 6º)
+  ind('salario', 'Salário formal', 'trabalho', 'info', 'sal. mín.', 1,
+    'Salário médio mensal dos empregos com carteira e do setor público, em salários mínimos (Cadastro Central de Empresas). Conta o emprego onde fica a empresa, não onde mora quem trabalha: num polo de escritórios entra o salário de quem vem de fora todo dia. Por isso fica fora da nota; a renda de quem mora conta pela renda mediana do Censo.', bruto('salarioSM')),
   ind('salarioR', 'Salário formal em reais', 'trabalho', 'info', 'R$', 0, 'Salário médio mensal dos trabalhadores formais.', bruto('salarioR')),
   ind('intelectuais', 'Profissões de conhecimento', 'trabalho', 'info', '%', 1,
     'Parte de quem trabalha em ocupações de nível superior: médicos, engenheiros, professores, programadores, advogados, cientistas.',
@@ -385,6 +394,20 @@ export const INDICADORES: Indicador[] = [
       const r = n(c, 'risco'), pop = n(c, 'pop2010');
       return r && pop ? { v: 100 - ((r.v as number) / (pop.v as number)) * 100, ano: r.ano, fonte: r.fonte, obs: r.obs } : null;
     }),
+  // só informam
+  ind('emRisco', 'Moradores em área de risco', 'seguranca', 'info', '%', 1,
+    'Parte da população que morava em área de risco de deslizamento, enchente ou enxurrada mapeada pelo Serviço Geológico e pelo Cemaden (IBGE, 2010). É o último levantamento nacional; o mesmo número, ao contrário, conta na nota.',
+    (c) => {
+      const r = n(c, 'risco'), pop = n(c, 'pop2010');
+      return r && pop ? { v: ((r.v as number) / (pop.v as number)) * 100, ano: r.ano, fonte: r.fonte, obs: r.obs } : null;
+    }),
+  ind('desastres', 'Desastres reconhecidos', 'seguranca', 'info', 'em 10 anos', 0,
+    'Vezes que o governo federal reconheceu situação de emergência ou calamidade pública no município em dez anos (chuva forte, enchente, deslizamento, seca, vendaval), pelo Atlas Digital de Desastres. Depende de a prefeitura pedir: cidades grandes pedem pouco. Doenças (a covid) ficam de fora.',
+    bruto('desastres')),
+  // só com o dado de quase todas (node tools/dados/baixar.mjs --terra-baixa)
+  ...(pronto('terraBaixa') ? [ind('terraBaixa', 'Moradores em terra baixa', 'seguranca', 'info', '%', 1,
+    'Nas cidades a até 30 km do mar, parte dos moradores a até 5 m de altitude, onde a subida do mar e as ressacas chegam primeiro (o nível médio do mar deve subir de 15 a 30 cm até 2050, conforme as emissões, pelo IPCC). Altitude do modelo Copernicus (90 m), que mede o topo de prédios e árvores: nos bairros densos o número fica por baixo. Longe do mar, zero.',
+    bruto('terraBaixa'))] : []),
 
   // ================================================ CIDADE
   // ------------------------------------------------ moradia
@@ -408,6 +431,9 @@ export const INDICADORES: Indicador[] = [
   ind('semBueiro', 'Sem bueiro', 'moradia', 'menor', '%', 1,
     'Domicílios urbanos sem bueiro ou boca de lobo na própria rua, por onde a chuva escoaria (Censo 2022, entorno dos domicílios). Até 15% conta como igual: nem toda rua precisa de um.',
     complemento('bueiro'), 15),
+  ind('segurancaAgua', 'Segurança da água', 'moradia', 'maior', 'de 5', 0,
+    'Índice de Segurança Hídrica do Abastecimento Urbano da ANA (Atlas Águas): se a água da torneira aguenta a seca e o crescimento. Junta o manancial (quanto aguenta seca e uso), o sistema produtor (se dá conta da demanda prevista até 2035) e a distribuição (perdas e cobertura). Não é sobre enchente. De 1 (mínima) a 5 (máxima): quanto maior, mais segura.',
+    bruto('segurancaAgua')),
   // só informam
   ind('ruaCompleta', 'Rua completa', 'moradia', 'info', '%', 1,
     'Média de três partes dos domicílios urbanos: em rua pavimentada, com iluminação pública e com calçada (Censo 2022, entorno dos domicílios). Na nota entram a falta de calçada e de pavimento, uma a uma; a iluminação passa de 94% em todas e não separa ninguém.',
@@ -498,7 +524,7 @@ export const INDICADORES: Indicador[] = [
   // ================================================ LUGAR
   // ------------------------------------------------ natureza e clima
   ind('semcalor', 'Dias sem calor forte', 'natureza', 'maior', 'dias/ano', 0,
-    'Dias por ano com máxima abaixo de 32 °C, média dos anos indicados. O mesmo número por volta de 2050 conta em Daqui a 25 anos.',
+    'Dias por ano com máxima abaixo de 32 °C, média dos anos indicados. O mesmo número por volta de 2050 está em Para saber.',
     complemento('diasCalor', 365.25)),
   ind('semfrio', 'Noites sem frio', 'natureza', 'maior', 'noites/ano', 0,
     'Noites por ano com mínima acima de 10 °C, média dos anos indicados.', complemento('noitesFrias', 365.25)),
@@ -509,6 +535,10 @@ export const INDICADORES: Indicador[] = [
     'Partículas finas no ar, média do ano (modelo CAMS). A OMS recomenda até 5.', bruto('pm25'), 5),
   ind('arborizacao', 'Ruas arborizadas', 'natureza', 'maior', '%', 1,
     'Domicílios em vias com árvores.', bruto('arborizacao')),
+  // só informam
+  ind('semcalor2050', 'Dias sem calor forte em 2050', 'natureza', 'info', 'dias/ano', 0,
+    'Dias por ano com máxima abaixo de 32 °C por volta de 2050. Modelos climáticos de alta resolução (CMIP6, cenário de emissões altas) dizem quanto a máxima de cada mês sobe até 2048–2050; isso se soma às máximas observadas de hoje. É projeção, não previsão: mostra para onde a cidade vai se as emissões seguirem altas. Fica fora da nota: separa pouco as cidades e anda junto com o número de hoje, que conta.',
+    complemento('diasCalor2050', 365.25)),
   ind('vegetacao', 'Vegetação nativa no município', 'natureza', 'info', '%', 1,
     'Parte da área de terra do município (sem rios e lagos) coberta por floresta, savana, campo, mangue ou banhado nativos, pelo mapeamento anual do MapBiomas. É o município inteiro, não o verde perto de quem mora: municípios grandes da Amazônia saem na frente.',
     bruto('vegetacaoNativa')),
@@ -552,43 +582,14 @@ export const INDICADORES: Indicador[] = [
     'Distância em linha reta até o porto organizado (público) em operação mais perto, pela ANTAQ.',
     bruto('portoKm')),
 
-  // ================================================ FUTURO
-  // ------------------------------------------------ daqui a 25 anos
-  ind('semcalor2050', 'Dias sem calor forte em 2050', 'futuro', 'maior', 'dias/ano', 0,
-    'Dias por ano com máxima abaixo de 32 °C por volta de 2050. Modelos climáticos de alta resolução (CMIP6, cenário de emissões altas) dizem quanto a máxima de cada mês sobe até 2048–2050; isso se soma às máximas observadas de hoje. É projeção, não previsão: mostra para onde a cidade vai se as emissões seguirem altas. O número de hoje conta em Natureza e clima.',
-    complemento('diasCalor2050', 365.25)),
-  ind('emRisco', 'Moradores em área de risco', 'futuro', 'info', '%', 1,
-    'Parte da população que morava em área de risco de deslizamento, enchente ou enxurrada mapeada pelo Serviço Geológico e pelo Cemaden (IBGE, 2010). É o último levantamento nacional; o mesmo número, ao contrário, conta na nota, em Segurança.',
-    (c) => {
-      const r = n(c, 'risco'), pop = n(c, 'pop2010');
-      return r && pop ? { v: ((r.v as number) / (pop.v as number)) * 100, ano: r.ano, fonte: r.fonte, obs: r.obs } : null;
-    }),
-  ind('segurancaAgua', 'Segurança da água', 'futuro', 'maior', 'de 5', 0,
-    'Índice de Segurança Hídrica do Abastecimento Urbano da ANA (Atlas Águas): junta o manancial (quanto aguenta seca e uso), o sistema produtor (se dá conta da demanda prevista até 2035) e a distribuição (perdas e cobertura). De 1 (mínima) a 5 (máxima): quanto maior, mais segura.',
-    bruto('segurancaAgua')),
-  ind('desastres', 'Desastres reconhecidos', 'futuro', 'info', 'em 10 anos', 0,
-    'Vezes que o governo federal reconheceu situação de emergência ou calamidade pública no município em dez anos (chuva forte, enchente, deslizamento, seca, vendaval), pelo Atlas Digital de Desastres. Depende de a prefeitura pedir: cidades grandes pedem pouco. Doenças (a covid) ficam de fora.',
-    bruto('desastres')),
-  { ...ind('capag', 'Contas da prefeitura', 'futuro', 'maior', '', 0,
-    'Capacidade de Pagamento (CAPAG) do Tesouro Nacional, de D a A+: olha a dívida, quanto do dinheiro que entra vai para o gasto do dia a dia e se há caixa para as contas de curto prazo. Prefeitura com as contas em dia consegue manter e investir nos próximos anos; a de nota C ou D tende a cortar. Na nota, D vale 1 e A+ vale 6.',
-    bruto('capag')), texto: (v: number) => ['', 'D', 'C', 'B', 'B+', 'A', 'A+'][Math.round(v)] ?? '' },
-  ind('royalties', 'Receita de petróleo e minério', 'futuro', 'menor', '% da receita', 1,
-    'Parte das receitas correntes da prefeitura que vem de royalties do petróleo e da compensação pela mineração (SICONFI). É dinheiro que depende do preço e de a produção continuar: quanto maior, mais a cidade sente quando ele cai ou acaba. Até 2% conta como igual.',
-    bruto('royalties'), 2),
-  // só informam
-  { ...ind('jovens', 'Saldo de jovens adultos', 'futuro', 'info', '%', 0,
-    'Quantos moram na cidade com 30 a 39 anos em 2022 diante de quantos tinham de 18 a 27 anos em 2010 (a mesma geração, nos dois Censos). Positivo: chegaram mais do que foram embora; negativo: a cidade perdeu gente dessa idade. Cidade universitária perde parte dos estudantes depois de formados.',
-    bruto('jovens')), texto: (v: number) => `${v > 0 ? '+' : ''}${formatar(v, 0)}` },
-  ind('envelhecimento', 'Idosos por 100 crianças', 'futuro', 'info', 'idosos', 0,
-    'Pessoas de 65 anos ou mais para cada 100 de até 14 anos (Censo 2022). Mais alto: a cidade vai precisar de mais cuidado, saúde e acessibilidade, e de menos vaga em escola.',
-    bruto('envelhecimento')),
-  // só com o dado de quase todas (node tools/dados/baixar.mjs --terra-baixa)
-  ...(pronto('terraBaixa') ? [ind('terraBaixa', 'Moradores em terra baixa', 'futuro', 'info', '%', 1,
-    'Nas cidades a até 30 km do mar, parte dos moradores a até 5 m de altitude, onde a subida do mar e as ressacas chegam primeiro (o nível médio do mar deve subir de 15 a 30 cm até 2050, conforme as emissões, pelo IPCC). Altitude do modelo Copernicus (90 m), que mede o topo de prédios e árvores: nos bairros densos o número fica por baixo. Longe do mar, zero.',
-    bruto('terraBaixa'))] : []),
-
   ind('pop', 'População', 'info', 'info', 'hab.', 0, 'Censo 2022.', bruto('pop')),
   ind('idade', 'Idade mediana', 'info', 'info', 'anos', 0, 'Metade da população tem menos que esta idade.', bruto('idadeMediana')),
+  { ...ind('jovens', 'Saldo de jovens adultos', 'info', 'info', '%', 0,
+    'Quantos moram na cidade com 30 a 39 anos em 2022 diante de quantos tinham de 18 a 27 anos em 2010 (a mesma geração, nos dois Censos). Positivo: chegaram mais do que foram embora; negativo: a cidade perdeu gente dessa idade. Cidade universitária perde parte dos estudantes depois de formados.',
+    bruto('jovens')), texto: (v: number) => `${v > 0 ? '+' : ''}${formatar(v, 0)}` },
+  ind('envelhecimento', 'Idosos por 100 crianças', 'info', 'info', 'idosos', 0,
+    'Pessoas de 65 anos ou mais para cada 100 de até 14 anos (Censo 2022). Mais alto: a cidade vai precisar de mais cuidado, saúde e acessibilidade, e de menos vaga em escola.',
+    bruto('envelhecimento')),
 ];
 
 /** Indicador de distância até um lugar que o usuário marcou (piso de 30 km). */

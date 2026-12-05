@@ -1,8 +1,8 @@
-// Os grupos de categorias (Bolso, Pessoas, Cidade, Lugar, Futuro) e o ícone de cada categoria. Os grupos só
+// Os grupos de categorias (Bolso, Pessoas, Cidade, Lugar) e o ícone de cada categoria. Os grupos só
 // organizam a leitura; a nota final continua a média das categorias.
 
 import {
-  Briefcase, Building2, Bus, CloudSun, Drama, GraduationCap, HeartPulse, Hourglass, House, Info, MapPin, PiggyBank, Plane, ShieldCheck,
+  Briefcase, Building2, Bus, CloudSun, Drama, GraduationCap, HeartPulse, House, Info, MapPin, PiggyBank, Plane, ShieldCheck,
   Trees, Users, Wallet,
   type LucideIcon,
 } from 'lucide-react';
@@ -30,7 +30,6 @@ export const ICONE_CATEGORIA: Record<string, LucideIcon> = {
   cultura: Drama,
   natureza: Trees,
   regiao: Plane,
-  futuro: Hourglass,
   clima: CloudSun,
   info: Info,
 };

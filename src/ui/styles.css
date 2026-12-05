@@ -299,7 +299,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 /* cidade colada numa maior: um elo pequeno depois da UF */
 .linha-nome .colada { align-self: center; display: inline-flex; }
 .linha-nota { font-weight: 900; font-size: var(--text-xl); text-align: right; }
-.faixa-cats { display: grid; grid-template-columns: repeat(11, 20px); gap: var(--space-xs); }
+.faixa-cats { display: grid; grid-template-columns: repeat(10, 20px); gap: var(--space-xs); }
 .faixa-cats i { width: 20px; height: 20px; border-radius: var(--raio-s); }
 .linha .faixa-cats i { border: 1px solid color-mix(in oklab, var(--color-ink) 25%, transparent); }
 .faixa-cats i.tom-sem { border: 1px dashed var(--color-muted); }
@@ -423,7 +423,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .painel-categoria h3 { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-lg); max-width: none; }
 .painel-cabeca > strong { font-weight: 900; font-size: var(--text-lg); }
 .pergunta { color: var(--color-muted); font-size: var(--text-sm); max-width: 60ch; }
-.painel-futuro, .painel-info { display: grid; gap: var(--space-lg); }
+.painel-info { display: grid; gap: var(--space-lg); }
 /* em colunas de jornal: as seções curtas e as longas se encaixam sem deixar buraco */
 .painel-info .painel-colunas { display: block; columns: 3 280px; column-gap: var(--space-2xl); margin-top: var(--space-md); }
 .painel-info .painel-categoria { break-inside: avoid; margin-bottom: var(--space-xl); }

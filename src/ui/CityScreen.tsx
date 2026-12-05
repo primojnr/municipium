@@ -1,6 +1,6 @@
 // Uma cidade em tela cheia. No alto: o nome, os fatos básicos (cada um com ícone), a nota com a posição e
-// a confiança, e o mapinha de onde ela fica (com o link para o OpenStreetMap). Depois as onze categorias,
-// os diferenciais e a região. O detalhe (cada indicador, o futuro, o clima mês a mês, o resto) fica em
+// a confiança, e o mapinha de onde ela fica (com o link para o OpenStreetMap). Depois as dez categorias,
+// os diferenciais e a região. O detalhe (cada indicador, o clima mês a mês, o resto) fica em
 // abas, para a tela não virar uma parede de números.
 
 import {
@@ -45,15 +45,15 @@ function turistica(cidade: Cidade, todas: Cidade[]): string | null {
     : null;
 }
 
-/** As abas do detalhe: os cinco grupos de categorias e duas que só informam. */
+/** As abas do detalhe: os quatro grupos de categorias e duas que só informam. */
 const ABAS = [
   ...GRUPOS.map((g) => ({ id: g.id as string, nome: g.nome })),
   { id: 'clima', nome: 'Clima' },
   { id: 'info', nome: 'Para saber' },
 ];
 
-/** As colunas das notas por categoria: o Futuro, com uma categoria só, fica embaixo de Lugar. */
-const COLUNAS: string[][] = [['bolso'], ['pessoas'], ['cidade'], ['lugar', 'futuro']];
+/** As colunas das notas por categoria, uma por grupo. */
+const COLUNAS: string[][] = [['bolso'], ['pessoas'], ['cidade'], ['lugar']];
 
 type Fato = { icone: typeof Users; rotulo: string; valor: string; dica: string };
 
@@ -317,13 +317,6 @@ export function CityScreen({ cmp, code, onBack }: {
             </div>
           )}
 
-          {aba === 'futuro' && (
-            <section className="painel-futuro">
-              <p className="pergunta">Também ajudam a pensar no futuro, mas não entram na nota.</p>
-              <Cartoes cmp={cmp} code={code} categoria="futuro" />
-            </section>
-          )}
-
           {aba === 'clima' && (
             <section className="painel-categoria largo">
               {clima && clima !== 'falhou' ? (
@@ -359,7 +352,7 @@ export function CityScreen({ cmp, code, onBack }: {
               <p className="pergunta">Números de cada área que ajudam a conhecer a cidade, mas não entram na nota. Passe o mouse para ver a fonte.</p>
               <Cartoes cmp={cmp} code={code} categoria="info" />
               <div className="painel-colunas">
-                {CATEGORIAS.filter((c) => c.id !== 'futuro' && temInfo(cmp, c.id)).map((c) => {
+                {CATEGORIAS.filter((c) => temInfo(cmp, c.id)).map((c) => {
                   const Icone = ICONE_CATEGORIA[c.id];
                   return (
                     <section key={c.id} className="painel-categoria">
