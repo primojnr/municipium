@@ -10,7 +10,7 @@ import { CATEGORIAS, GRUPOS, coladaEm, hierarquia, mostrar } from '../rank/indic
 import { DATA_DADOS, MAX_LADO_A_LADO, REGIOES, type Comparacao } from './compare';
 import { ICONE_CATEGORIA } from './grupos';
 import { ICON, ICON_SMALL } from './icons';
-import { faixaCidade, SEM_INFO, textoReferencia, tomDe } from './Ranking';
+import { faixaCidade, NAO_TEM, SEM_INFO, textoReferencia, tomDe } from './Ranking';
 
 /** A bandeja do canto: as cidades escolhidas, o botão de tirar cada uma e o de comparar. */
 export function Bandeja({ cmp, onComparar }: { cmp: Comparacao; onComparar: () => void }) {
@@ -188,13 +188,19 @@ export function ComparacaoModal({ cmp, onClose, onCity }: {
                           {cidades.map((c, k) => {
                             const v = i.valor(c);
                             const n = cmp.resultados[String(c.codigo)].indicadores[i.id];
+                            // a porta: a cidade não tem a coisa (vale zero) ou a tem longe (a nota encolhe)
+                            const p = i.porta?.(c);
+                            const naoTem = p?.fator === 0;
+                            const dica = v
+                              ? `${v.fonte}${v.ano && !v.fonte.includes(v.ano) ? `, ${v.ano}` : ''}${v.obs ? `\n${v.obs}` : ''}${n !== undefined ? `\nNota ${Math.round(n * 1000)}. ${textoReferencia(i, v.v, cmp.refs[i.id]) ?? ''}` : ''}`
+                              : naoTem ? '' : `Não há informação para ${c.nome}${i.direcao === 'info' ? '' : ': o item fica fora da conta dela'}`;
                             return (
                               <td
                                 key={c.codigo}
                                 className={win.has(k) ? 'win' : ''}
-                                title={v ? `${v.fonte}${v.ano && !v.fonte.includes(v.ano) ? `, ${v.ano}` : ''}${v.obs ? `\n${v.obs}` : ''}${n !== undefined ? `\nNota ${Math.round(n * 1000)}. ${textoReferencia(i, v.v, cmp.refs[i.id]) ?? ''}` : ''}` : (i.naoTem?.(c) ?? `Não há informação para ${c.nome}${i.direcao === 'info' ? '' : ': o item fica fora da conta dela'}`)}
+                                title={[dica, p?.texto].filter(Boolean).join('\n')}
                               >
-                                {v ? mostrar(i, v.v) : <span className="sem-info">{SEM_INFO}</span>}
+                                {naoTem ? <span className="nao-tem">{NAO_TEM}</span> : v ? mostrar(i, v.v) : <span className="sem-info">{SEM_INFO}</span>}
                                 {n !== undefined && <i className="barrinha"><b className={tomDe(n, cmp.cortes.indicadores[i.id])} style={{ width: `${n * 100}%` }} /></i>}
                               </td>
                             );

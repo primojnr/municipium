@@ -38,6 +38,14 @@ export interface Lugar {
   lon: number;
 }
 
+/** O fator da nota quando a cidade não tem a coisa medida, e o porquê (src/rank/score.ts). */
+export interface Porta {
+  fator: number;
+  texto: string;
+  /** nome curto do que falta, para o selo da cidade ("Sem aeroporto"); só quando fator é zero */
+  selo?: string;
+}
+
 export interface Valor {
   v: number;
   ano: string;
@@ -56,8 +64,11 @@ export interface Indicador extends Medida {
   valor: (c: Cidade) => Valor | null;
   /** como o número aparece, quando não é só o número (a nota da CAPAG em letra, o saldo com sinal) */
   texto?: (v: number) => string;
-  /** por que a cidade fica sem o número quando não tem a coisa medida (sem ônibus, sem aeroporto); null se tem */
-  naoTem?: (c: Cidade) => string | null;
+  /**
+   * a porta: quando a cidade não tem a coisa medida (sem aeroporto, sem ônibus urbano, sem UTI), o fator da nota
+   * (0 = não tem, o item vale zero; entre 0 e 1 = tem, mas longe) e o porquê, para a dica; null se tem
+   */
+  porta?: (c: Cidade) => Porta | null;
 }
 
 /**
@@ -198,23 +209,34 @@ function contasDaCasa(c: Cidade): Valor | null {
 }
 
 /**
- * O que não existe na cidade não entra na conta dela (desde 2026-12-05, a pedido do dono): a cidade sem ônibus
- * urbano ficava com nota quase zero em "ponto de ônibus na rua", e a sem aeroporto levava os destinos de um
- * aeroporto a 200 km. Como no preço do m², o item fica "sem informação" e a média da categoria usa só o resto.
- * Quem tem a coisa e a tem mal (ônibus com ponto em 2% das ruas) continua sendo medido.
+ * "Não sei" não é "não tenho" (desde 2026-12-05, a pedido do dono). O preço do m² que ninguém mediu fica sem
+ * informação e fora da conta; a cidade sem ônibus urbano, sem aeroporto ou sem UTI não tem a coisa, e isso pesa:
+ * os itens que dependem dela valem zero, e a tela mostra um selo. Quem tem a coisa e a tem mal (ônibus com ponto
+ * em 2% das ruas) continua medido pelo número. O questionário pode tirar o peso (quem quase não voa).
  */
-function soOndeExiste(i: Indicador, naoTem: (c: Cidade) => string | null): Indicador {
-  const valor = i.valor;
-  return { ...i, naoTem, valor: (c) => (naoTem(c) ? null : valor(c)) };
+function comPorta(i: Indicador, porta: (c: Cidade) => Porta | null): Indicador {
+  return { ...i, porta };
 }
-/** Até onde o aeroporto ainda é da cidade: uma hora de estrada, mais ou menos (o mesmo raio de tools/dados/baixar.mjs). */
+/** Até onde o aeroporto é da cidade: uma hora de estrada, mais ou menos (os mesmos raios de tools/dados/baixar.mjs). */
 export const RAIO_AEROPORTO_KM = 60;
-const SAIR_DA_CONTA = 'o item fica fora da conta dela.';
-function semAeroporto(c: Cidade): string | null {
-  const d = n(c, 'aeroportoKm');
-  return d && (d.v as number) > RAIO_AEROPORTO_KM
-    ? `Não há aeroporto com voo regular a até ${RAIO_AEROPORTO_KM} km (perto de uma hora de estrada): sem aeroporto, ${SAIR_DA_CONTA} A distância até o mais perto conta em "Aeroporto com voos".`
-    : null;
+/** Daí até aqui, o aeroporto mais perto ainda conta, cada vez menos; mais longe, a cidade não tem aeroporto. */
+export const ALCANCE_AEROPORTO_KM = 120;
+const VALE_ZERO = 'o item vale zero na nota.';
+function portaAeroporto(c: Cidade): Porta | null {
+  const d = n(c, 'aeroportoKm')?.v as number | undefined;
+  if (d === undefined || d <= RAIO_AEROPORTO_KM) return null;
+  if (d >= ALCANCE_AEROPORTO_KM) {
+    return {
+      fator: 0,
+      selo: 'Sem aeroporto',
+      texto: `Não há aeroporto com voo regular a até ${ALCANCE_AEROPORTO_KM} km (o mais perto fica a ${formatar(d, 0)} km): sem aeroporto, os destinos com voo direto e a passagem valem zero na nota.`,
+    };
+  }
+  const fator = (ALCANCE_AEROPORTO_KM - d) / (ALCANCE_AEROPORTO_KM - RAIO_AEROPORTO_KM);
+  return {
+    fator,
+    texto: `O aeroporto mais perto com voo regular fica a ${formatar(d, 0)} km, mais de uma hora de estrada: a nota deste item vale ${formatar(fator * 100, 0)}% (inteira até ${RAIO_AEROPORTO_KM} km, zero a partir de ${ALCANCE_AEROPORTO_KM} km).`,
+  };
 }
 
 /** Indicadores que já existem no código mas esperam o dado de quase todas as cidades para entrar. */
@@ -313,9 +335,9 @@ export const INDICADORES: Indicador[] = [
     'Entre quem tem faculdade, parte formada em ciências naturais, matemática, computação, engenharia e construção.', bruto('stem')),
 
   // ------------------------------------------------ saúde
-  soOndeExiste(ind('uti', 'UTI do SUS', 'saude', 'maior', 'por 100 mil', 1,
-    'Leitos de UTI do SUS por 100 mil habitantes (CNES, dezembro): o socorro grave. Na cidade colada em outras (arranjo populacional do IBGE), somam-se os leitos e os moradores da mancha urbana inteira, que usa os mesmos hospitais. A cidade sem nenhum leito de UTI, nem particular, fica sem informação.', bruto('utiSUS')),
-    (c) => (n(c, 'utiTotal')?.v === 0 ? `A cidade não tem leito de UTI, nem do SUS nem particular (CNES): quem precisa vai a outra cidade. Sem UTI, ${SAIR_DA_CONTA}` : null)),
+  comPorta(ind('uti', 'UTI do SUS', 'saude', 'maior', 'por 100 mil', 1,
+    'Leitos de UTI do SUS por 100 mil habitantes (CNES, dezembro): o socorro grave. Na cidade colada em outras (arranjo populacional do IBGE), somam-se os leitos e os moradores da mancha urbana inteira, que usa os mesmos hospitais. A cidade sem nenhum leito de UTI, nem particular, não tem UTI: o item vale zero.', bruto('utiSUS')),
+    (c) => (n(c, 'utiTotal')?.v === 0 ? { fator: 0, selo: 'Sem UTI', texto: `A cidade não tem leito de UTI, nem do SUS nem particular (CNES): quem precisa vai a outra cidade. Sem UTI, ${VALE_ZERO}` } : null)),
   ind('mortinf', 'Mortalidade infantil', 'saude', 'menor', 'por mil', 1,
     'Mortes de menores de 1 ano por mil nascidos vivos: um resultado real do cuidado com a saúde. Até 5 conta como igual.', bruto('mortalidadeInfantil'), 5),
   ind('aps', 'Posto e saúde da família', 'saude', 'maior', '%', 1,
@@ -327,10 +349,10 @@ export const INDICADORES: Indicador[] = [
   ind('expectativaVida', 'Expectativa de vida', 'saude', 'maior', 'anos', 1,
     'Quantos anos, em média, vive quem nasce na cidade, pelo Atlas do Desenvolvimento Humano (PNUD, Ipea e FJP) com o Censo 2010. É o resumo de tudo o que faz viver mais, da saúde à violência; é de 2010 porque é o último por município (o IBGE calcula hoje só para os estados), e a confiança da nota leva isso em conta.',
     bruto('expectativaVida')),
-  soOndeExiste(ind('caps', 'Atenção psicossocial (CAPS)', 'saude', 'maior', 'por 100 mil', 2,
-    'Centros de Atenção Psicossocial ativos (CNES) por 100 mil habitantes: o atendimento do SUS para sofrimento mental grave, álcool e drogas, sem internar. Na cidade colada em outras, conta a mancha urbana inteira. A cidade sem nenhum CAPS fica sem informação.',
+  comPorta(ind('caps', 'Atenção psicossocial (CAPS)', 'saude', 'maior', 'por 100 mil', 2,
+    'Centros de Atenção Psicossocial ativos (CNES) por 100 mil habitantes: o atendimento do SUS para sofrimento mental grave, álcool e drogas, sem internar. Na cidade colada em outras, conta a mancha urbana inteira. A cidade sem nenhum CAPS vale zero.',
     bruto('caps')),
-    (c) => (n(c, 'caps')?.v === 0 ? `A cidade não tem CAPS (CNES): quem precisa é atendido em outra cidade. Sem CAPS, ${SAIR_DA_CONTA}` : null)),
+    (c) => (n(c, 'caps')?.v === 0 ? { fator: 0, selo: 'Sem CAPS', texto: `A cidade não tem CAPS (CNES): quem precisa é atendido em outra cidade. Sem CAPS, ${VALE_ZERO}` } : null)),
   ind('suicidios', 'Suicídios', 'saude', 'info', 'por 100 mil', 1,
     'Mortes por suicídio de moradores por 100 mil habitantes (Atlas da Violência, com o SIM do DataSUS), média dos últimos anos com dado (sem 2020, que tem falhas). Parte dessas mortes é registrada como causa indeterminada, e onde isso acontece mais o número fica por baixo. Só informa.',
     bruto('suicidios')),
@@ -393,10 +415,10 @@ export const INDICADORES: Indicador[] = [
   ind('trabalhaAqui', 'Trabalha na própria cidade', 'diaadia', 'maior', '%', 1,
     'Parte de quem trabalha que trabalha no próprio município. Baixa na cidade dormitório, de onde muita gente sai todo dia para trabalhar na vizinha.',
     complemento('outroMunicipio')),
-  soOndeExiste(ind('pontoOnibus', 'Ponto de ônibus na rua', 'diaadia', 'maior', '%', 1,
-    'Domicílios urbanos com ponto de ônibus ou van na própria rua (Censo 2022, entorno). A cidade sem ônibus urbano fica sem informação: quando a prefeitura diz que não tem (MUNIC 2024) e o Censo achou ponto em menos de 3% das ruas.', bruto('pontoOnibus')),
+  comPorta(ind('pontoOnibus', 'Ponto de ônibus na rua', 'diaadia', 'maior', '%', 1,
+    'Domicílios urbanos com ponto de ônibus ou van na própria rua (Censo 2022, entorno). A cidade sem ônibus urbano vale zero: quando a prefeitura diz que não tem (MUNIC 2024) e o Censo achou ponto em menos de 3% das ruas.', bruto('pontoOnibus')),
     (c) => (n(c, 'onibusUrbano')?.v === 0 && ((n(c, 'pontoOnibus')?.v as number | undefined) ?? 0) < 3
-      ? `A prefeitura informa que a cidade não tem ônibus urbano (IBGE, MUNIC 2024), e o Censo achou ponto de ônibus em menos de 3% das ruas: sem ônibus, ${SAIR_DA_CONTA}`
+      ? { fator: 0, selo: 'Sem ônibus urbano', texto: `A prefeitura informa que a cidade não tem ônibus urbano (IBGE, MUNIC 2024), e o Censo achou ponto de ônibus em menos de 3% das ruas: sem ônibus, ${VALE_ZERO}` }
       : null)),
   ind('internetRapida', 'Internet rápida em casa', 'diaadia', 'maior', '%', 1,
     'Acessos de banda larga fixa residenciais de 100 Mbps ou mais (Anatel, mês mais recente) para cada 100 domicílios do Censo 2022, até 100. É o que permite trabalhar ou estudar de casa.',
@@ -492,12 +514,12 @@ export const INDICADORES: Indicador[] = [
   ind('aeroporto', 'Aeroporto com voos', 'regiao', 'menor', 'km', 0,
     'Distância em linha reta até o aeroporto mais perto com voo regular (pelo menos dois por semana nos últimos 12 meses), a qualquer distância. Até 30 km conta como igual. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
     bruto('aeroportoKm'), 30, 1 / 3),
-  soOndeExiste(ind('destinos', 'Destinos com voo direto', 'regiao', 'maior', 'cidades', 0,
-    'Cidades com voo direto pelo menos uma vez por semana, saindo do aeroporto de referência: o de mais voos a até 60 km (perto de uma hora de estrada). Sem aeroporto com voo a essa distância, fica sem informação. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
-    bruto('destinosDiretos'), undefined, 1 / 3), semAeroporto),
-  soOndeExiste(ind('passagem', 'Passagem para os grandes centros', 'regiao', 'menor', 'R$', 0,
-    'Preço médio das passagens vendidas nos últimos 6 meses saindo do aeroporto de referência (o de mais voos a até 60 km) para São Paulo, Rio ou Brasília (ida, com ou sem conexão), pesado pelos assentos. Sem informação quando o aeroporto vendeu poucas ou quando não há aeroporto com voo a até 60 km. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
-    bruto('passagemCentros'), undefined, 1 / 3), semAeroporto),
+  comPorta(ind('destinos', 'Destinos com voo direto', 'regiao', 'maior', 'cidades', 0,
+    'Cidades com voo direto pelo menos uma vez por semana, saindo do aeroporto de referência: o de mais voos a até 60 km (perto de uma hora de estrada). Sem nenhum a essa distância, vale o mais perto, e a nota cai com a distância até zerar em 120 km: mais longe, a cidade não tem aeroporto e o item vale zero. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
+    bruto('destinosDiretos'), undefined, 1 / 3), portaAeroporto),
+  comPorta(ind('passagem', 'Passagem para os grandes centros', 'regiao', 'menor', 'R$', 0,
+    'Preço médio das passagens vendidas nos últimos 6 meses saindo do aeroporto de referência (o de mais voos a até 60 km; sem nenhum, o mais perto, e a nota cai com a distância até zerar em 120 km) para São Paulo, Rio ou Brasília (ida, com ou sem conexão), pesado pelos assentos. Sem informação quando o aeroporto vendeu poucas; sem aeroporto a até 120 km, vale zero. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
+    bruto('passagemCentros'), undefined, 1 / 3), portaAeroporto),
   ind('metropole', 'Metrópole mais perto', 'regiao', 'menor', 'km', 0,
     'Distância em linha reta até a metrópole mais perto pelo REGIC do IBGE (São Paulo, Rio, Brasília, as capitais maiores e Campinas): onde estão os serviços raros, as sedes e os hospitais de referência. Até 100 km conta como igual.',
     bruto('metropoleKm'), 100),
@@ -574,12 +596,27 @@ export function hierarquia(c: Cidade): string | null {
   return d.v.split(' - ')[0].replace(/\s*\(.+\)$/, '');
 }
 
-/** Tabela de valores (cidade → indicador → número) pronta para a nota. */
+/** O que a cidade não tem (sem aeroporto, sem ônibus urbano, sem UTI), um selo por coisa, com o porquê. */
+export function selos(c: Cidade): { selo: string; texto: string }[] {
+  const vistos = new Map<string, string>();
+  for (const i of INDICADORES) {
+    const p = i.porta?.(c);
+    if (p?.selo && !vistos.has(p.selo)) vistos.set(p.selo, p.texto);
+  }
+  return [...vistos].map(([selo, texto]) => ({ selo, texto }));
+}
+
+/** Tabela de valores (cidade → indicador → número, e o fator da porta) pronta para a nota. */
 export function tabela(cidades: Cidade[], indicadores: Indicador[]) {
   const t: Record<string, Record<string, number | null>> = {};
   for (const c of cidades) {
     t[String(c.codigo)] = {};
-    for (const i of indicadores) t[String(c.codigo)][i.id] = i.valor(c)?.v ?? null;
+    for (const i of indicadores) {
+      t[String(c.codigo)][i.id] = i.valor(c)?.v ?? null;
+      // a porta (src/rank/score.ts): o fator da nota de quem não tem a coisa ou a tem longe
+      const p = i.porta?.(c);
+      if (p) t[String(c.codigo)]['porta:' + i.id] = p.fator;
+    }
   }
   return t;
 }

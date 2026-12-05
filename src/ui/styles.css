@@ -344,6 +344,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .cidade-titulo { display: grid; align-content: start; gap: var(--space-md); }
 .cidade-uf { color: var(--color-muted); font-weight: 700; }
 .cidade-nome { font-size: var(--text-nome); text-transform: uppercase; line-height: 0.95; max-width: none; }
+.selos { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.selo.falta { background: var(--color-tom-0); color: var(--color-ink); }
 .selo { display: inline-flex; align-items: center; gap: var(--space-xs); justify-self: start; padding: var(--space-2xs) var(--space-sm); border-radius: 999px; background: var(--color-accent); color: var(--color-accent-ink); font-weight: 700; font-size: var(--text-sm); }
 .fatos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-md) var(--space-lg); }
 .fatos li { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-sm); align-items: center; }
@@ -444,6 +446,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .ind-bar { grid-column: 1 / -1; display: block; height: 6px; border-radius: var(--raio-s); background: var(--color-paper-3); overflow: hidden; }
 .ind-bar b { display: block; height: 100%; }
 .sem-info { color: var(--color-muted); font-weight: 400; font-size: var(--text-sm); }
+/* "não tem" não é "sem informação": a cidade não tem a coisa, e o item vale zero */
+.nao-tem { color: var(--color-ink); font-weight: 700; font-size: var(--text-sm); }
 
 .clima-fatos { margin-bottom: var(--space-md); }
 .climate-charts { display: grid; gap: var(--space-md); }

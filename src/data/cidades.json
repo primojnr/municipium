@@ -7694,6 +7694,18 @@
      "v": 59.239535366613325,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Major Brigadeiro Trompowsky (SBVG), em Varginha, 3 voos por semana, a 115 km"
+    },
+    "voosSemana": {
+     "v": 2.576923076923077,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Major Brigadeiro Trompowsky (SBVG), em Varginha"
     }
    }
   },
@@ -23087,6 +23099,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Sorocaba (5 municípios, 945 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 77,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Viracopos (SBKP), em Campinas, 1.053 voos por semana, a 63 km"
+    },
+    "voosSemana": {
+     "v": 1053.0961538461538,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Viracopos (SBKP), em Campinas"
+    },
+    "passagemCentros": {
+     "v": 573.2641529141592,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Viracopos (SBKP); 108.950 assentos vendidos"
     }
    }
   },
@@ -27555,6 +27585,24 @@
      "v": 47.86847366098086,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 33,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "DEPUTADO LUÍS EDUARDO MAGALHÃES (SBSV), em Salvador, 559 voos por semana, a 100 km"
+    },
+    "voosSemana": {
+     "v": 558.9807692307693,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "DEPUTADO LUÍS EDUARDO MAGALHÃES (SBSV), em Salvador"
+    },
+    "passagemCentros": {
+     "v": 667.7602944939234,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de DEPUTADO LUÍS EDUARDO MAGALHÃES (SBSV); 344.727 assentos vendidos"
     }
    }
   },
@@ -38941,6 +38989,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Piracicaba (4 municípios, 478 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 77,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Viracopos (SBKP), em Campinas, 1.053 voos por semana, a 61 km"
+    },
+    "voosSemana": {
+     "v": 1053.0961538461538,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Viracopos (SBKP), em Campinas"
+    },
+    "passagemCentros": {
+     "v": 573.2641529141592,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Viracopos (SBKP); 108.950 assentos vendidos"
     }
    }
   },
@@ -45816,6 +45882,24 @@
      "v": 49.99365159979685,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 4,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Presidente João Suassuna (SBKG), em Campina Grande, 19 voos por semana, a 113 km"
+    },
+    "voosSemana": {
+     "v": 18.942307692307693,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Presidente João Suassuna (SBKG), em Campina Grande"
+    },
+    "passagemCentros": {
+     "v": 712.029075323372,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Presidente João Suassuna (SBKG); 19.715 assentos vendidos"
     }
    }
   },
@@ -48960,6 +49044,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Ponta Grossa (2 municípios, 382 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 20,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Afonso Pena (SBCT), em Curitiba, 484 voos por semana, a 111 km"
+    },
+    "voosSemana": {
+     "v": 484.38461538461536,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Afonso Pena (SBCT), em Curitiba"
+    },
+    "passagemCentros": {
+     "v": 480.16935633785187,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Afonso Pena (SBCT); 260.587 assentos vendidos"
     }
    }
   },
@@ -50845,6 +50947,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Franca (7 municípios, 398 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 8,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Leite Lopes (SBRP), em Ribeirão Preto, 77 voos por semana, a 77 km"
+    },
+    "voosSemana": {
+     "v": 76.9423076923077,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Leite Lopes (SBRP), em Ribeirão Preto"
+    },
+    "passagemCentros": {
+     "v": 629.9950837719273,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Leite Lopes (SBRP); 20.711 assentos vendidos"
     }
    }
   },
@@ -70980,6 +71100,18 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Volta Redonda (3 municípios, 456 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 2,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Jacarepaguá - Roberto Marinho (SBJR), em Rio de Janeiro, 9 voos por semana, a 91 km"
+    },
+    "voosSemana": {
+     "v": 9.115384615384615,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Jacarepaguá - Roberto Marinho (SBJR), em Rio de Janeiro"
     }
    }
   },
@@ -77224,6 +77356,24 @@
      "v": 46.869141357330335,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 13,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Zumbi dos Palmares (SBMO), em Maceió, 192 voos por semana, a 99 km"
+    },
+    "voosSemana": {
+     "v": 191.76923076923077,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Zumbi dos Palmares (SBMO), em Maceió"
+    },
+    "passagemCentros": {
+     "v": 888.8963237849395,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Zumbi dos Palmares (SBMO); 132.378 assentos vendidos"
     }
    }
   },
@@ -80955,6 +81105,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Cabo Frio (4 municípios, 397 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 7,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Santos Dumont (SBRJ), em Rio de Janeiro, 551 voos por semana, a 116 km"
+    },
+    "voosSemana": {
+     "v": 550.7307692307693,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Santos Dumont (SBRJ), em Rio de Janeiro"
+    },
+    "passagemCentros": {
+     "v": 601.2281704164808,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Santos Dumont (SBRJ); 364.777 assentos vendidos"
     }
    }
   },
@@ -82826,6 +82994,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Sobral (2 municípios, 227 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 2,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Comandante Ariston Pessoa (SBJE), em Cruz, 16 voos por semana, a 87 km"
+    },
+    "voosSemana": {
+     "v": 15.788461538461538,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Comandante Ariston Pessoa (SBJE), em Cruz"
+    },
+    "passagemCentros": {
+     "v": 1072.4771949593103,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Comandante Ariston Pessoa (SBJE); 21.743 assentos vendidos"
     }
    }
   },
@@ -83425,6 +83611,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Rio Claro (3 municípios, 232 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 77,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Viracopos (SBKP), em Campinas, 1.053 voos por semana, a 80 km"
+    },
+    "voosSemana": {
+     "v": 1053.0961538461538,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Viracopos (SBKP), em Campinas"
+    },
+    "passagemCentros": {
+     "v": 573.2641529141592,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Viracopos (SBKP); 108.950 assentos vendidos"
     }
    }
   },
@@ -85265,6 +85469,24 @@
      "v": 38.49034620505992,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 23,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "INTERNACIONAL DE BELÉM/VAL DE CANS/JÚLIO CEZAR RIBEIRO (SBBE), em Belém, 298 voos por semana, a 63 km"
+    },
+    "voosSemana": {
+     "v": 297.8269230769231,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "INTERNACIONAL DE BELÉM/VAL DE CANS/JÚLIO CEZAR RIBEIRO (SBBE), em Belém"
+    },
+    "passagemCentros": {
+     "v": 919.2685867857583,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de INTERNACIONAL DE BELÉM/VAL DE CANS/JÚLIO CEZAR RIBEIRO (SBBE); 104.372 assentos vendidos"
     }
    }
   },
@@ -86487,6 +86709,24 @@
      "v": 45.27769441768147,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 53,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "RIO DE JANEIRO/GALEÃO - ANTÔNIO CARLOS JOBIM (SBGL), em Rio de Janeiro, 1.147 voos por semana, a 93 km"
+    },
+    "voosSemana": {
+     "v": 1147.4423076923076,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "RIO DE JANEIRO/GALEÃO - ANTÔNIO CARLOS JOBIM (SBGL), em Rio de Janeiro"
+    },
+    "passagemCentros": {
+     "v": 553.8394703326068,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de RIO DE JANEIRO/GALEÃO - ANTÔNIO CARLOS JOBIM (SBGL); 116.677 assentos vendidos"
     }
    }
   },
@@ -87713,6 +87953,24 @@
      "v": 109.26549901499573,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 8,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Eurico de Aguiar Salles (SBVT), em Vitória, 254 voos por semana, a 109 km"
+    },
+    "voosSemana": {
+     "v": 254.03846153846155,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Eurico de Aguiar Salles (SBVT), em Vitória"
+    },
+    "passagemCentros": {
+     "v": 470.2125720557894,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Eurico de Aguiar Salles (SBVT); 210.913 assentos vendidos"
     }
    }
   },
@@ -96356,6 +96614,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Itapetininga (2 municípios, 164 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 77,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Viracopos (SBKP), em Campinas, 1.053 voos por semana, a 114 km"
+    },
+    "voosSemana": {
+     "v": 1053.0961538461538,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Viracopos (SBKP), em Campinas"
+    },
+    "passagemCentros": {
+     "v": 573.2641529141592,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Viracopos (SBKP); 108.950 assentos vendidos"
     }
    }
   },
@@ -96953,6 +97229,24 @@
      "v": 32.48966382753723,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 8,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "SENADOR PETRÔNIO PORTELLA (SBTE), em Teresina, 86 voos por semana, a 63 km"
+    },
+    "voosSemana": {
+     "v": 86.23076923076923,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "SENADOR PETRÔNIO PORTELLA (SBTE), em Teresina"
+    },
+    "passagemCentros": {
+     "v": 779.6963517091948,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de SENADOR PETRÔNIO PORTELLA (SBTE); 90.626 assentos vendidos"
     }
    }
   },
@@ -97570,6 +97864,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Mogi Guaçu (3 municípios, 258 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 77,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Viracopos (SBKP), em Campinas, 1.053 voos por semana, a 74 km"
+    },
+    "voosSemana": {
+     "v": 1053.0961538461538,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Viracopos (SBKP), em Campinas"
+    },
+    "passagemCentros": {
+     "v": 573.2641529141592,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Viracopos (SBKP); 108.950 assentos vendidos"
     }
    }
   },
@@ -98166,6 +98478,18 @@
      "v": 52.556547560390754,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Major Brigadeiro Trompowsky (SBVG), em Varginha, 3 voos por semana, a 86 km"
+    },
+    "voosSemana": {
+     "v": 2.576923076923077,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Major Brigadeiro Trompowsky (SBVG), em Varginha"
     }
    }
   },
@@ -98773,6 +99097,24 @@
      "v": 21.184336830955612,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 33,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "DEPUTADO LUÍS EDUARDO MAGALHÃES (SBSV), em Salvador, 559 voos por semana, a 87 km"
+    },
+    "voosSemana": {
+     "v": 558.9807692307693,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "DEPUTADO LUÍS EDUARDO MAGALHÃES (SBSV), em Salvador"
+    },
+    "passagemCentros": {
+     "v": 667.7602944939234,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de DEPUTADO LUÍS EDUARDO MAGALHÃES (SBSV); 344.727 assentos vendidos"
     }
    }
   },
@@ -99998,6 +100340,24 @@
      "v": 25.372182487708205,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 20,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Afonso Pena (SBCT), em Curitiba, 484 voos por semana, a 66 km"
+    },
+    "voosSemana": {
+     "v": 484.38461538461536,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Afonso Pena (SBCT), em Curitiba"
+    },
+    "passagemCentros": {
+     "v": 480.16935633785187,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Afonso Pena (SBCT); 260.587 assentos vendidos"
     }
    }
   },
@@ -101194,6 +101554,24 @@
      "v": 62.69160552512831,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 2,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Bauru/Arealva (SBAE), em Bauru, 8 voos por semana, a 103 km"
+    },
+    "voosSemana": {
+     "v": 7.961538461538462,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Bauru/Arealva (SBAE), em Bauru"
+    },
+    "passagemCentros": {
+     "v": 1068.2846362649311,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Bauru/Arealva (SBAE); 921 assentos vendidos"
     }
    }
   },
@@ -101800,6 +102178,24 @@
      "v": 32.27934262417021,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 13,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Zumbi dos Palmares (SBMO), em Maceió, 192 voos por semana, a 104 km"
+    },
+    "voosSemana": {
+     "v": 191.76923076923077,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Zumbi dos Palmares (SBMO), em Maceió"
+    },
+    "passagemCentros": {
+     "v": 888.8963237849395,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Zumbi dos Palmares (SBMO); 132.378 assentos vendidos"
     }
    }
   },
@@ -106111,6 +106507,24 @@
      "v": 32.0938975746183,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 77,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Viracopos (SBKP), em Campinas, 1.053 voos por semana, a 77 km"
+    },
+    "voosSemana": {
+     "v": 1053.0961538461538,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Viracopos (SBKP), em Campinas"
+    },
+    "passagemCentros": {
+     "v": 573.2641529141592,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Viracopos (SBKP); 108.950 assentos vendidos"
     }
    }
   },
@@ -109196,6 +109610,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Barbacena (3 municípios, 143 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 3,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Presidente Itamar Franco (SBZM), em Goianá, 16 voos por semana, a 70 km"
+    },
+    "voosSemana": {
+     "v": 16.192307692307693,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Presidente Itamar Franco (SBZM), em Goianá"
+    },
+    "passagemCentros": {
+     "v": 476.1465986075812,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Presidente Itamar Franco (SBZM); 14.938 assentos vendidos"
     }
    }
   },
@@ -110410,6 +110842,18 @@
      "v": 65.45348762040209,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Municipal de Linhares (SNLN), em Linhares, 3 voos por semana, a 74 km"
+    },
+    "voosSemana": {
+     "v": 2.6153846153846154,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Municipal de Linhares (SNLN), em Linhares"
     }
    }
   },
@@ -112271,6 +112715,18 @@
      "v": 112.46907100547348,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Municipal de Linhares (SNLN), em Linhares, 3 voos por semana, a 62 km"
+    },
+    "voosSemana": {
+     "v": 2.6153846153846154,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Municipal de Linhares (SNLN), em Linhares"
     }
    }
   },
@@ -113495,6 +113951,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Guaratinguetá (4 municípios, 182 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Professor Urbano Ernesto Stumpf (SBSJ), em São José dos Campos, 4 voos por semana, a 84 km"
+    },
+    "voosSemana": {
+     "v": 4.365384615384615,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Professor Urbano Ernesto Stumpf (SBSJ), em São José dos Campos"
+    },
+    "passagemCentros": {
+     "v": 288.8278359683806,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Professor Urbano Ernesto Stumpf (SBSJ); 4.048 assentos vendidos"
     }
    }
   },
@@ -119067,6 +119541,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Itumbiara (2 municípios, 116 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 2,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Nelson Rodrigues Guimarães (SBCN), em Caldas Novas, 5 voos por semana, a 100 km"
+    },
+    "voosSemana": {
+     "v": 4.826923076923077,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Nelson Rodrigues Guimarães (SBCN), em Caldas Novas"
+    },
+    "passagemCentros": {
+     "v": 484.0869537503685,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Nelson Rodrigues Guimarães (SBCN); 6.746 assentos vendidos"
     }
    }
   },
@@ -120272,6 +120764,24 @@
      "v": 52.977626413130885,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 4,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Serafin Enoss Bertaso (SBCH), em Chapecó, 51 voos por semana, a 68 km"
+    },
+    "voosSemana": {
+     "v": 51.48076923076923,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Serafin Enoss Bertaso (SBCH), em Chapecó"
+    },
+    "passagemCentros": {
+     "v": 511.4714224814348,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Serafin Enoss Bertaso (SBCH); 38.236 assentos vendidos"
     }
    }
   },
@@ -120889,6 +121399,18 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Lavras (4 municípios, 122 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Major Brigadeiro Trompowsky (SBVG), em Varginha, 3 voos por semana, a 62 km"
+    },
+    "voosSemana": {
+     "v": 2.576923076923077,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Major Brigadeiro Trompowsky (SBVG), em Varginha"
     }
    }
   },
@@ -121478,6 +122000,24 @@
      "v": 98.9357205978407,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 3,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Presidente Itamar Franco (SBZM), em Goianá, 16 voos por semana, a 94 km"
+    },
+    "voosSemana": {
+     "v": 16.192307692307693,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Presidente Itamar Franco (SBZM), em Goianá"
+    },
+    "passagemCentros": {
+     "v": 476.1465986075812,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Presidente Itamar Franco (SBZM); 14.938 assentos vendidos"
     }
    }
   },
@@ -122095,6 +122635,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Ourinhos (2 municípios, 110 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Frank Miloye Milenkovich (SBML), em Marília, 7 voos por semana, a 87 km"
+    },
+    "voosSemana": {
+     "v": 6.846153846153846,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Frank Miloye Milenkovich (SBML), em Marília"
+    },
+    "passagemCentros": {
+     "v": 710.070151860291,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Frank Miloye Milenkovich (SBML); 1.317 assentos vendidos"
     }
    }
   },
@@ -125169,6 +125727,24 @@
      "v": 56.280626849740436,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 33,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "DEPUTADO LUÍS EDUARDO MAGALHÃES (SBSV), em Salvador, 559 voos por semana, a 102 km"
+    },
+    "voosSemana": {
+     "v": 558.9807692307693,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "DEPUTADO LUÍS EDUARDO MAGALHÃES (SBSV), em Salvador"
+    },
+    "passagemCentros": {
+     "v": 667.7602944939234,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de DEPUTADO LUÍS EDUARDO MAGALHÃES (SBSV); 344.727 assentos vendidos"
     }
    }
   },
@@ -125776,6 +126352,24 @@
      "v": 48.319182715538076,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Frank Miloye Milenkovich (SBML), em Marília, 7 voos por semana, a 72 km"
+    },
+    "voosSemana": {
+     "v": 6.846153846153846,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Frank Miloye Milenkovich (SBML), em Marília"
+    },
+    "passagemCentros": {
+     "v": 710.070151860291,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Frank Miloye Milenkovich (SBML); 1.317 assentos vendidos"
     }
    }
   },
@@ -126383,6 +126977,18 @@
      "v": 108.86669767718054,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Regional de Santo Amaro de Minas (SNJM), em Manhuaçu, 2 voos por semana, a 109 km"
+    },
+    "voosSemana": {
+     "v": 2.2884615384615383,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Regional de Santo Amaro de Minas (SNJM), em Manhuaçu"
     }
    }
   },
@@ -126990,6 +127596,24 @@
      "v": 53.30275967495374,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 4,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Sílvio Name Júnior (SBMG), em Maringá, 70 voos por semana, a 73 km"
+    },
+    "voosSemana": {
+     "v": 69.5,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Sílvio Name Júnior (SBMG), em Maringá"
+    },
+    "passagemCentros": {
+     "v": 531.4705703272017,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Sílvio Name Júnior (SBMG); 43.063 assentos vendidos"
     }
    }
   },
@@ -127597,6 +128221,18 @@
      "v": 36.710719530102786,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Pedro Vieira Moreira (SJZA), em Cajazeiras, 3 voos por semana, a 94 km"
+    },
+    "voosSemana": {
+     "v": 2.5,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Pedro Vieira Moreira (SJZA), em Cajazeiras"
     }
    }
   },
@@ -130029,6 +130665,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Lajeado (8 municípios, 185 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 3,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Hugo Cantergiani (SBCX), em Caxias do Sul, 19 voos por semana, a 81 km"
+    },
+    "voosSemana": {
+     "v": 19.384615384615383,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Hugo Cantergiani (SBCX), em Caxias do Sul"
+    },
+    "passagemCentros": {
+     "v": 583.3766683131722,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Hugo Cantergiani (SBCX); 20.245 assentos vendidos"
     }
    }
   },
@@ -130636,6 +131290,24 @@
      "v": 15.072725902479464,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 53,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "RIO DE JANEIRO/GALEÃO - ANTÔNIO CARLOS JOBIM (SBGL), em Rio de Janeiro, 1.147 voos por semana, a 70 km"
+    },
+    "voosSemana": {
+     "v": 1147.4423076923076,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "RIO DE JANEIRO/GALEÃO - ANTÔNIO CARLOS JOBIM (SBGL), em Rio de Janeiro"
+    },
+    "passagemCentros": {
+     "v": 553.8394703326068,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de RIO DE JANEIRO/GALEÃO - ANTÔNIO CARLOS JOBIM (SBGL); 116.677 assentos vendidos"
     }
    }
   },
@@ -132470,6 +133142,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Paranavaí (2 municípios, 93 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 4,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Sílvio Name Júnior (SBMG), em Maringá, 70 voos por semana, a 63 km"
+    },
+    "voosSemana": {
+     "v": 69.5,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Sílvio Name Júnior (SBMG), em Maringá"
+    },
+    "passagemCentros": {
+     "v": 531.4705703272017,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Sílvio Name Júnior (SBMG); 43.063 assentos vendidos"
     }
    }
   },
@@ -134311,6 +135001,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de São João del Rei (4 municípios, 110 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 3,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Presidente Itamar Franco (SBZM), em Goianá, 16 voos por semana, a 120 km"
+    },
+    "voosSemana": {
+     "v": 16.192307692307693,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Presidente Itamar Franco (SBZM), em Goianá"
+    },
+    "passagemCentros": {
+     "v": 476.1465986075812,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Presidente Itamar Franco (SBZM); 14.938 assentos vendidos"
     }
    }
   },
@@ -138571,6 +139279,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Lorena (2 municípios, 90 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Professor Urbano Ernesto Stumpf (SBSJ), em São José dos Campos, 4 voos por semana, a 95 km"
+    },
+    "voosSemana": {
+     "v": 4.365384615384615,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Professor Urbano Ernesto Stumpf (SBSJ), em São José dos Campos"
+    },
+    "passagemCentros": {
+     "v": 288.8278359683806,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Professor Urbano Ernesto Stumpf (SBSJ); 4.048 assentos vendidos"
     }
    }
   },
@@ -139796,6 +140522,18 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Picos (2 municípios, 89 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Araripina (SNAB), em Araripina, 2 voos por semana, a 117 km"
+    },
+    "voosSemana": {
+     "v": 2.4615384615384617,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Araripina (SNAB), em Araripina"
     }
    }
   },
@@ -140385,6 +141123,24 @@
      "v": 25.14869163931747,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 4,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Sílvio Name Júnior (SBMG), em Maringá, 70 voos por semana, a 63 km"
+    },
+    "voosSemana": {
+     "v": 69.5,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Sílvio Name Júnior (SBMG), em Maringá"
+    },
+    "passagemCentros": {
+     "v": 531.4705703272017,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Sílvio Name Júnior (SBMG); 43.063 assentos vendidos"
     }
    }
   },
@@ -144670,6 +145426,24 @@
      "v": 39.33803581117743,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Aeroporto Ricardo Sell Wagner - Regional da Serra Catarinense (SNCP), em Correia Pinto, 3 voos por semana, a 115 km"
+    },
+    "voosSemana": {
+     "v": 2.769230769230769,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Aeroporto Ricardo Sell Wagner - Regional da Serra Catarinense (SNCP), em Correia Pinto"
+    },
+    "passagemCentros": {
+     "v": 554.3752863617644,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Aeroporto Ricardo Sell Wagner - Regional da Serra Catarinense (SNCP); 2.427 assentos vendidos"
     }
    }
   },
@@ -145271,6 +146045,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Rio do Sul (3 municípios, 92 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Aeroporto Ricardo Sell Wagner - Regional da Serra Catarinense (SNCP), em Correia Pinto, 3 voos por semana, a 85 km"
+    },
+    "voosSemana": {
+     "v": 2.769230769230769,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Aeroporto Ricardo Sell Wagner - Regional da Serra Catarinense (SNCP), em Correia Pinto"
+    },
+    "passagemCentros": {
+     "v": 554.3752863617644,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Aeroporto Ricardo Sell Wagner - Regional da Serra Catarinense (SNCP); 2.427 assentos vendidos"
     }
    }
   },
@@ -146513,6 +147305,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Fernandópolis (3 municípios, 78 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 2,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Araçatuba (SBAU), em Araçatuba, 12 voos por semana, a 98 km"
+    },
+    "voosSemana": {
+     "v": 11.73076923076923,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Araçatuba (SBAU), em Araçatuba"
+    },
+    "passagemCentros": {
+     "v": 602.8570258029033,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Araçatuba (SBAU); 7.286 assentos vendidos"
     }
    }
   },
@@ -150735,6 +151545,24 @@
      "v": 50.9225468063076,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 2,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Santo Ângelo (SBNM), em Santo Ângelo, 6 voos por semana, a 68 km"
+    },
+    "voosSemana": {
+     "v": 6.3076923076923075,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Santo Ângelo (SBNM), em Santo Ângelo"
+    },
+    "passagemCentros": {
+     "v": 951.9435992779721,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Santo Ângelo (SBNM); 2.770 assentos vendidos"
     }
    }
   },
@@ -151324,6 +152152,24 @@
      "v": 32.452313128763564,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Aeroporto Ricardo Sell Wagner - Regional da Serra Catarinense (SNCP), em Correia Pinto, 3 voos por semana, a 105 km"
+    },
+    "voosSemana": {
+     "v": 2.769230769230769,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Aeroporto Ricardo Sell Wagner - Regional da Serra Catarinense (SNCP), em Correia Pinto"
+    },
+    "passagemCentros": {
+     "v": 554.3752863617644,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Aeroporto Ricardo Sell Wagner - Regional da Serra Catarinense (SNCP); 2.427 assentos vendidos"
     }
    }
   },
@@ -152529,6 +153375,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Tramandaí (3 municípios, 129 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 19,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Salgado Filho (SBPA), em Porto Alegre, 564 voos por semana, a 100 km"
+    },
+    "voosSemana": {
+     "v": 564.1730769230769,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Salgado Filho (SBPA), em Porto Alegre"
+    },
+    "passagemCentros": {
+     "v": 584.8442745606908,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Salgado Filho (SBPA); 387.958 assentos vendidos"
     }
    }
   },
@@ -153136,6 +154000,18 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de São Lourenço (2 municípios, 50 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Major Brigadeiro Trompowsky (SBVG), em Varginha, 3 voos por semana, a 73 km"
+    },
+    "voosSemana": {
+     "v": 2.576923076923077,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Major Brigadeiro Trompowsky (SBVG), em Varginha"
     }
    }
   },
@@ -153716,6 +154592,24 @@
      "v": 22.558087074216104,
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS"
+    },
+    "destinosDiretos": {
+     "v": 4,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Serafin Enoss Bertaso (SBCH), em Chapecó, 51 voos por semana, a 96 km"
+    },
+    "voosSemana": {
+     "v": 51.48076923076923,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Serafin Enoss Bertaso (SBCH), em Chapecó"
+    },
+    "passagemCentros": {
+     "v": 511.4714224814348,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Serafin Enoss Bertaso (SBCH); 38.236 assentos vendidos"
     }
    }
   },
@@ -154323,6 +155217,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Além Paraíba (2 municípios, 48 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 3,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Presidente Itamar Franco (SBZM), em Goianá, 16 voos por semana, a 62 km"
+    },
+    "voosSemana": {
+     "v": 16.192307692307693,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Presidente Itamar Franco (SBZM), em Goianá"
+    },
+    "passagemCentros": {
+     "v": 476.1465986075812,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Presidente Itamar Franco (SBZM); 14.938 assentos vendidos"
     }
    }
   },
@@ -154925,6 +155837,24 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Joaçaba (3 municípios, 58 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 4,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Serafin Enoss Bertaso (SBCH), em Chapecó, 51 voos por semana, a 114 km"
+    },
+    "voosSemana": {
+     "v": 51.48076923076923,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Serafin Enoss Bertaso (SBCH), em Chapecó"
+    },
+    "passagemCentros": {
+     "v": 511.4714224814348,
+     "ano": "05/2026 a 10/2026",
+     "fonte": "ANAC, Tarifas aéreas domésticas",
+     "obs": "Saindo de Serafin Enoss Bertaso (SBCH); 38.236 assentos vendidos"
     }
    }
   },
@@ -155510,6 +156440,18 @@
      "ano": "12/2024",
      "fonte": "CNES/DataSUS, OpenDataSUS",
      "obs": "Somados no arranjo populacional de Santa Adélia (3 municípios, 31 mil moradores): a mancha urbana usa os mesmos hospitais."
+    },
+    "destinosDiretos": {
+     "v": 1,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Chafei Amsei (SNBA), em Barretos, 2 voos por semana, a 76 km"
+    },
+    "voosSemana": {
+     "v": 2.1153846153846154,
+     "ano": "11/2025 a 10/2026",
+     "fonte": "ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)",
+     "obs": "Chafei Amsei (SNBA), em Barretos"
     }
    }
   }

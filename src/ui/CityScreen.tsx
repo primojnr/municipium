@@ -4,13 +4,13 @@
 // abas, para a tela não virar uma parede de números.
 
 import {
-  Check, ExternalLink, Landmark, Link2, LoaderCircle, Luggage, MapPinned, Mountain, Navigation2, Plus, ShieldQuestion,
+  Ban, Check, ExternalLink, Landmark, Link2, LoaderCircle, Luggage, MapPinned, Mountain, Navigation2, Plus, ShieldQuestion,
   Thermometer, Umbrella, Users, Waves, Wind,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { compass, fetchClimate, type Climate } from '../data/climate';
 import { explicarConfianca } from '../rank/confidence';
-import { CATEGORIAS, coladaEm, formatar, GRUPOS, hierarquia, INDICADORES, mostrar, type Cidade } from '../rank/indicators';
+import { CATEGORIAS, coladaEm, formatar, GRUPOS, hierarquia, INDICADORES, mostrar, selos, type Cidade } from '../rank/indicators';
 import { ClimateCharts } from './ClimateCharts';
 import { Creditos, Topo } from './Comum';
 import { MAX_LADO_A_LADO, REGIOES, type Comparacao } from './compare';
@@ -90,6 +90,7 @@ export function CityScreen({ cmp, code, onBack }: {
   const k = cmp.confiancas[code];
   const pos = cmp.ordem.indexOf(code) + 1;
   const turismo = turistica(cidade, cmp.cidades);
+  const faltas = selos(cidade);
   const regiao = cidade.regiao ? REGIOES[String(cidade.regiao)] : undefined;
   const v = (id: string) => {
     const d = cidade.valores[id];
@@ -180,10 +181,20 @@ export function CityScreen({ cmp, code, onBack }: {
         <div className="cidade-titulo">
           <p className="cidade-uf">{cidade.uf}</p>
           <h1 className="cidade-nome">{cidade.nome}</h1>
-          {turismo && (
-            <p className="selo" title={turismo}>
-              <Luggage {...ICON_SMALL} /> Cidade turística
-            </p>
+          {(turismo || faltas.length > 0) && (
+            <div className="selos">
+              {turismo && (
+                <p className="selo" title={turismo}>
+                  <Luggage {...ICON_SMALL} /> Cidade turística
+                </p>
+              )}
+              {/* o que a cidade não tem pesa na nota: selo laranja, a cor da nota fraca */}
+              {faltas.map((f) => (
+                <p key={f.selo} className="selo falta" title={f.texto}>
+                  <Ban {...ICON_SMALL} /> {f.selo}
+                </p>
+              ))}
+            </div>
           )}
           <ul className="fatos">
             {fatos.map((f) => (

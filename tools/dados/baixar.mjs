@@ -1489,13 +1489,18 @@ try {
 const comVoo = [...aeroportos.values()].filter((a) => a.voos >= 104);
 const internacionais = comVoo.filter((a) => a.intl >= 52);
 const FONTE_VOOS = 'ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)';
-/** Até onde o aeroporto ainda é da cidade: uma hora de estrada, mais ou menos. */
+/**
+ * Até onde o aeroporto ainda é da cidade: uma hora de estrada, mais ou menos. Sem nenhum a essa distância, vale o
+ * mais perto até ALCANCE_AEROPORTO, e a nota dos destinos e da passagem cai com a distância (src/rank/indicators.ts);
+ * mais longe, a cidade não tem aeroporto e esses itens valem zero.
+ */
 const RAIO_AEROPORTO = 60;
+const ALCANCE_AEROPORTO = 120;
 const referencia = new Map(); // código da cidade → aeroporto
 for (const c of cities) {
   if (!comVoo.length) break;
   const perto = comVoo.map((a) => ({ a, d: km(c, a) })).sort((x, y) => x.d - y.d);
-  const ref = perto.filter((x) => x.d <= RAIO_AEROPORTO).sort((x, y) => y.a.voos - x.a.voos)[0];
+  const ref = perto.filter((x) => x.d <= RAIO_AEROPORTO).sort((x, y) => y.a.voos - x.a.voos)[0] ?? (perto[0].d <= ALCANCE_AEROPORTO ? perto[0] : undefined);
   const nomeA = (a) => `${a.nome} (${a.oaci}), em ${a.cidade}`;
   set(c, 'aeroportoKm', perto[0].d, periodoVoos, FONTE_VOOS);
   c.valores.aeroportoKm && (c.valores.aeroportoKm.obs = nomeA(perto[0].a));
@@ -1503,7 +1508,7 @@ for (const c of cities) {
     referencia.set(c.codigo, ref.a);
     const destinos = [...ref.a.destinos.values()].filter((v) => v >= 52).length;
     set(c, 'destinosDiretos', destinos, periodoVoos, FONTE_VOOS);
-    c.valores.destinosDiretos && (c.valores.destinosDiretos.obs = `${nomeA(ref.a)}, ${formatoBR(ref.a.voos / 52)} voos por semana`);
+    c.valores.destinosDiretos && (c.valores.destinosDiretos.obs = `${nomeA(ref.a)}, ${formatoBR(ref.a.voos / 52)} voos por semana${ref.d > RAIO_AEROPORTO ? `, a ${formatoBR(ref.d)} km` : ''}`);
     set(c, 'voosSemana', ref.a.voos / 52, periodoVoos, FONTE_VOOS);
     c.valores.voosSemana && (c.valores.voosSemana.obs = nomeA(ref.a));
   }

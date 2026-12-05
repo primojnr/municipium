@@ -16,6 +16,12 @@
 // - piso: em "quanto menor, melhor", valores abaixo do piso contam como o piso. Sem isso, uma cidade
 //   com quase zero (5 pessoas em área de risco, 0,1 dia de calor) achata todas as outras perto de zero.
 // - dado que falta não entra na média daquela cidade (nem como zero, nem como um).
+//
+// "Não sei" não é "não tenho" (desde 2026-12-05, a pedido do dono): o preço do m² que ninguém mediu fica fora
+// da conta, mas a cidade sem aeroporto, sem ônibus urbano ou sem UTI não tem a coisa, e isso pesa. Essa é a
+// porta: na tabela, a chave 'porta:<indicador>' traz o fator da nota daquela cidade. Zero = não tem, e o item
+// vale zero mesmo sem número; entre 0 e 1 = tem, mas longe (o aeroporto a 90 km), e a nota encolhe nessa
+// proporção. Sem a chave, a cidade tem a coisa inteira. Quem tem só em parte não entra na referência.
 
 export type Direcao = 'maior' | 'menor' | 'info';
 
@@ -54,8 +60,11 @@ export interface Opcoes {
 /** piso de cada categoria na média geométrica: uma categoria perto de zero não zera a cidade inteira */
 const PISO_CATEGORIA = 0.02;
 
-/** valores[cidade][indicador] */
+/** valores[cidade][indicador], e o fator da porta em valores[cidade]['porta:' + indicador] */
 export type Tabela = Record<string, Record<string, number | null | undefined>>;
+
+/** Fator da porta de um indicador numa cidade: 1 = tem a coisa (ou não há porta), 0 = não tem. */
+export const porta = (vals: Tabela[string], id: string): number => vals['porta:' + id] ?? 1;
 
 const ok = (v: number | null | undefined): v is number => typeof v === 'number' && Number.isFinite(v);
 
@@ -72,7 +81,8 @@ export function referencias(medidas: Medida[], tabela: Tabela, parte = PARTE_REF
   const ref: Record<string, number> = {};
   for (const m of medidas) {
     if (m.direcao === 'info') continue;
-    const vs = Object.values(tabela).map((t) => t[m.id]).filter(ok);
+    // só quem tem a coisa inteira: o aeroporto a 90 km não é a referência de ninguém
+    const vs = Object.values(tabela).filter((t) => porta(t, m.id) === 1).map((t) => t[m.id]).filter(ok);
     if (!vs.length) continue;
     const n = Math.max(1, Math.round(vs.length * parte));
     if (m.direcao === 'maior') {
@@ -106,8 +116,10 @@ export function pontuar(medidas: Medida[], tabela: Tabela, op: Opcoes = {}): Rec
     const somas: Record<string, { s: number; n: number }> = {};
     for (const m of ativas) {
       const v = vals[m.id];
-      if (!ok(v) || !(m.id in ref)) continue;
-      const n = notaIndicador(m, v, ref[m.id]);
+      const f = porta(vals, m.id);
+      if (!(m.id in ref) || (f > 0 && !ok(v))) continue;
+      // não tem a coisa: vale zero; tem longe: a nota encolhe
+      const n = f > 0 ? notaIndicador(m, v as number, ref[m.id]) * f : 0;
       indicadores[m.id] = n;
       const c = (somas[m.categoria] ??= { s: 0, n: 0 });
       const w = pesoInd(m);

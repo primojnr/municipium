@@ -5,8 +5,10 @@ import { faixaNota, type Cortes } from '../rank/cores';
 import { formatar, mostrar, type Indicador } from '../rank/indicators';
 import type { Comparacao } from './compare';
 
-/** Texto de quando falta o dado de um indicador para a cidade. */
+/** Texto de quando falta o dado de um indicador para a cidade (não se sabe). */
 export const SEM_INFO = 'sem informação';
+/** Texto de quando a cidade não tem a coisa medida (sem aeroporto, sem ônibus): o item vale zero. */
+export const NAO_TEM = 'não tem';
 
 /**
  * Tom de uma nota de 0 a 1 diante dos cortes do grupo (src/rank/cores.ts): quatro degraus, do verde-azulado
@@ -52,13 +54,19 @@ export function IndicatorRows({ cmp, code, categoria, parte }: { cmp: Comparacao
         const v = i.valor(c);
         const n = r.indicadores[i.id];
         const off = cmp.prefs.desligados.includes(i.id) || cmp.prefs.pesosInd[i.id] === 0;
+        // a porta: a cidade não tem a coisa (vale zero) ou a tem longe (a nota encolhe)
+        const p = i.porta?.(c);
+        const naoTem = p?.fator === 0;
+        const dica = v
+          ? dicaIndicador(i, v.ano, v.fonte, v.obs, textoReferencia(i, v.v, cmp.refs[i.id]))
+          : `${i.dica}${naoTem ? '' : `\nNão há informação para esta cidade${i.direcao === 'info' ? '' : ': o item fica fora da conta dela'}.`}`;
         return (
-          <li key={i.id} className={off ? 'off' : ''} title={v ? dicaIndicador(i, v.ano, v.fonte, v.obs, textoReferencia(i, v.v, cmp.refs[i.id])) : `${i.dica}\n${i.naoTem?.(c) ?? `Não há informação para esta cidade${i.direcao === 'info' ? '' : ': o item fica fora da conta dela'}.`}`}>
+          <li key={i.id} className={off ? 'off' : ''} title={p ? `${dica}\n${p.texto}` : dica}>
             <span className="ind-name">{i.nome}</span>
             <span className="ind-val">
-              {v ? <>{mostrar(i, v.v)}<small>{i.unidade}</small></> : <span className="sem-info">{SEM_INFO}</span>}
+              {naoTem ? <span className="nao-tem">{NAO_TEM}</span> : v ? <>{mostrar(i, v.v)}<small>{i.unidade}</small></> : <span className="sem-info">{SEM_INFO}</span>}
             </span>
-            {i.direcao !== 'info' && v && (
+            {i.direcao !== 'info' && (v || naoTem) && (
               <i className="ind-bar" aria-label={n === undefined ? 'sem nota' : `nota ${Math.round(n * 1000)}`}>
                 <b style={{ width: `${(n ?? 0) * 100}%` }} className={tomDe(n, cmp.cortes.indicadores[i.id])} />
               </i>
