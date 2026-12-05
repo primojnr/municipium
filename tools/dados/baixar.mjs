@@ -128,9 +128,20 @@ for (const m of municipios) {
   arranjoDe.set(m.codigo, a);
   (membros.get(a) ?? membros.set(a, []).get(a)).push(m.codigo);
 }
-const nucleoDe = new Map(); // nome do arranjo → código do núcleo
-for (const [a, l] of membros) nucleoDe.set(a, l.reduce((x, y) => ((popDe.get(String(y)) ?? 0) > (popDe.get(String(x)) ?? 0) ? y : x)));
 const municipioDe = new Map(municipios.map((m) => [m.codigo, m]));
+// O núcleo é a cidade que dá nome ao arranjo ("Arranjo Populacional de Vitória/ES"), desde 2026-12-05: pelo
+// mais populoso, a Grande Vitória tinha Serra no centro e a capital como "colada". Arranjo com dois nomes
+// ("de Petrolina/PE - Juazeiro/BA") ou nome que não bate com um município fica com o mais populoso.
+const nucleoDe = new Map(); // nome do arranjo → código do núcleo
+const nucleoMudou = [];
+for (const [a, l] of membros) {
+  const populoso = l.reduce((x, y) => ((popDe.get(String(y)) ?? 0) > (popDe.get(String(x)) ?? 0) ? y : x));
+  const m = /^Arranjo Populacional de (.+)\/([A-Z]{2})$/.exec(a);
+  const nomeado = m && !m[1].includes(' - ') ? l.find((c) => norm(municipioDe.get(c).nome) === norm(m[1]) && municipioDe.get(c).uf === m[2]) : undefined;
+  nucleoDe.set(a, nomeado ?? populoso);
+  if (nomeado && nomeado !== populoso) nucleoMudou.push(`${municipioDe.get(nomeado).nome} (no lugar de ${municipioDe.get(populoso).nome})`);
+}
+if (nucleoMudou.length) log(`  núcleo pelo nome do arranjo: ${nucleoMudou.join(', ')}`);
 /** Os municípios da mancha urbana da cidade (o arranjo populacional dela) e o núcleo; cidade fora de arranjo é só ela. */
 function mancha(codigo) {
   const a = arranjoDe.get(codigo);
@@ -585,6 +596,10 @@ log('Vida urbana (CEMPRE)…');
   //   parecia ter restaurante e cultura de sobra, quando eles servem a quem vem trabalhar;
   // - pela mancha: na cidade que faz parte de um arranjo populacional, somam-se as empresas, os moradores e
   //   os empregos de todos os municípios do arranjo: quem mora em Osasco janta e vai ao teatro em São Paulo.
+  // Mais tarde no mesmo dia, também a pedido do dono, a mancha ficou só para o núcleo: a cidade colada conta
+  // o que existe dentro da divisa dela. O dia a dia acontece perto de casa, e somar a metrópole fazia
+  // Carapicuíba e Canoas parecerem cheias de restaurante e cultura que são da vizinha. Hospital, UTI e CAPS
+  // continuam pela mancha: para uma internação, atravessar a divisa é normal.
   const todos = [...new Set(cities.flatMap((c) => mancha(c.codigo).membros))];
   const soma = new Map(); // código → { e, k, a, ano }
   for (let i = 0; i < todos.length; i += 150) {
@@ -616,8 +631,10 @@ log('Vida urbana (CEMPRE)…');
   const fonte = 'IBGE, Cadastro Central de Empresas';
   for (const c of cities) {
     const mc = mancha(c.codigo);
+    const colada = mc.arranjo && mc.nucleo !== c.codigo;
+    const quem = colada ? [c.codigo] : mc.membros;
     let e = 0, k = 0, a = 0, mor = 0, emp = 0, ano = null;
-    for (const m of mc.membros) {
+    for (const m of quem) {
       const o = soma.get(String(m)), p = popDe.get(String(m)) ?? 0;
       if (o) { e += o.e; k += o.k; a += o.a; ano ??= o.ano; }
       mor += p;
@@ -625,7 +642,9 @@ log('Vida urbana (CEMPRE)…');
     }
     if (!ano || !mor) continue;
     const pessoas = mor + emp;
-    const onde = mc.arranjo
+    const onde = colada
+      ? `Contadas só dentro da divisa: a cidade é colada em ${municipioDe.get(mc.nucleo).nome}, e o que é de lá não conta como dela (há ${Math.round((emp / mor) * 100)} empregos formais para cada 100 moradores).`
+      : mc.arranjo
       ? `Somadas no arranjo populacional de ${municipioDe.get(mc.nucleo).nome} (${mc.membros.length} municípios), sobre os ${quantos(mor, 'moradores')} e os ${quantos(emp, 'empregos formais')} dele.`
       : `Contadas sobre os moradores e os empregos da cidade: há ${Math.round((emp / mor) * 100)} empregos formais para cada 100 moradores.`;
     set(c, 'encontro', (e / pessoas) * 1e4, ano, fonte);

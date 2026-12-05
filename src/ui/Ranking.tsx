@@ -57,16 +57,19 @@ export function IndicatorRows({ cmp, code, categoria, parte }: { cmp: Comparacao
         // a porta: a cidade não tem a coisa (vale zero) ou a tem longe (a nota encolhe)
         const p = i.porta?.(c);
         const naoTem = p?.fator === 0;
+        // o item que não se aplica à cidade (a colada e a metrópole): o número aparece, fora da conta
+        const fora = i.fora?.(c);
         const dica = v
           ? dicaIndicador(i, v.ano, v.fonte, v.obs, textoReferencia(i, v.v, cmp.refs[i.id]))
           : `${i.dica}${naoTem ? '' : `\nNão há informação para esta cidade${i.direcao === 'info' ? '' : ': o item fica fora da conta dela'}.`}`;
         return (
-          <li key={i.id} className={off ? 'off' : ''} title={p ? `${dica}\n${p.texto}` : dica}>
+          <li key={i.id} className={off ? 'off' : ''} title={fora ? `${dica}\n${fora}` : p ? `${dica}\n${p.texto}` : dica}>
             <span className="ind-name">{i.nome}</span>
             <span className="ind-val">
               {naoTem ? <span className="nao-tem">{NAO_TEM}</span> : v ? <>{mostrar(i, v.v)}<small>{i.unidade}</small></> : <span className="sem-info">{SEM_INFO}</span>}
             </span>
-            {i.direcao !== 'info' && (v || naoTem) && (
+            {fora && <span className="ind-fora sem-info">Fora da conta</span>}
+            {i.direcao !== 'info' && !fora && (v || naoTem) && (
               <i className="ind-bar" aria-label={n === undefined ? 'sem nota' : `nota ${Math.round(n * 1000)}`}>
                 <b style={{ width: `${(n ?? 0) * 100}%` }} className={tomDe(n, cmp.cortes.indicadores[i.id])} />
               </i>

@@ -214,3 +214,20 @@ describe('indicadores com os dados públicos', () => {
     expect(p.A.final!).toBeCloseTo(p.B.final!);
   });
 });
+
+describe('cidade colada numa metrópole', () => {
+  const cidades = dados.cidades as unknown as Cidade[];
+  const t = tabela(cidades, INDICADORES);
+  const achar = (nome: string) => cidades.find((c) => c.nome === nome)!;
+
+  it('a metrópole mais perto fica fora da conta da colada, e não da própria metrópole', () => {
+    // Carapicuíba é colada em São Paulo: faz parte da metrópole, não fica perto dela
+    expect(achar('Carapicuíba').valores.metropoleKm?.v).toBe(0);
+    expect(t[String(achar('Carapicuíba').codigo)].metropole).toBeNull();
+    expect(t[String(achar('São Paulo').codigo)].metropole).toBe(0);
+  });
+
+  it('o núcleo do arranjo é a cidade que dá nome a ele (Vitória, não Serra)', () => {
+    expect(achar('Vitória').arranjo?.nucleo).toBe(achar('Vitória').codigo);
+  });
+});

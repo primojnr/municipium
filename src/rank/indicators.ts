@@ -69,6 +69,9 @@ export interface Indicador extends Medida {
    * (0 = não tem, o item vale zero; entre 0 e 1 = tem, mas longe) e o porquê, para a dica; null se tem
    */
   porta?: (c: Cidade) => Porta | null;
+  /** quando o item não se aplica à cidade (a colada não fica perto da metrópole: está dentro dela), o porquê;
+   * o número aparece, mas fica fora da conta dela */
+  fora?: (c: Cidade) => string | null;
 }
 
 /**
@@ -217,6 +220,17 @@ function contasDaCasa(c: Cidade): Valor | null {
 function comPorta(i: Indicador, porta: (c: Cidade) => Porta | null): Indicador {
   return { ...i, porta };
 }
+/**
+ * A cidade colada (do arranjo populacional, sem ser o núcleo) não fica perto da metrópole: faz parte dela. Desde
+ * 2026-12-05, a pedido do dono, o item fica fora da conta dela, para não premiar quem só está do lado de lá da
+ * divisa (Carapicuíba, Canoas, Contagem); a cidade que fica a 50 km de uma metrópole continua ganhando.
+ */
+export const colada = (c: Cidade) => !!c.arranjo && c.arranjo.nucleo !== c.codigo;
+function foraDaMetropole(c: Cidade): string | null {
+  if (!colada(c) || n(c, 'metropoleKm')?.v !== 0) return null;
+  return `Colada em ${c.arranjo!.nome}: a cidade faz parte da metrópole, não fica perto dela. O item fica fora da conta dela.`;
+}
+
 /** Até onde o aeroporto é da cidade: uma hora de estrada, mais ou menos (os mesmos raios de tools/dados/baixar.mjs). */
 export const RAIO_AEROPORTO_KM = 60;
 /** Daí até aqui, o aeroporto mais perto ainda conta, cada vez menos; mais longe, a cidade não tem aeroporto. */
@@ -520,9 +534,9 @@ export const INDICADORES: Indicador[] = [
   comPorta(ind('passagem', 'Passagem para os grandes centros', 'regiao', 'menor', 'R$', 0,
     'Preço médio das passagens vendidas nos últimos 6 meses saindo do aeroporto de referência (o de mais voos a até 60 km; sem nenhum, o mais perto, e a nota cai com a distância até zerar em 120 km) para São Paulo, Rio ou Brasília (ida, com ou sem conexão), pesado pelos assentos. Sem informação quando o aeroporto vendeu poucas; sem aeroporto a até 120 km, vale zero. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
     bruto('passagemCentros'), undefined, 1 / 3), portaAeroporto),
-  ind('metropole', 'Metrópole mais perto', 'regiao', 'menor', 'km', 0,
-    'Distância em linha reta até a metrópole mais perto pelo REGIC do IBGE (São Paulo, Rio, Brasília, as capitais maiores e Campinas): onde estão os serviços raros, as sedes e os hospitais de referência. Até 100 km conta como igual.',
-    bruto('metropoleKm'), 100),
+  { ...ind('metropole', 'Metrópole mais perto', 'regiao', 'menor', 'km', 0,
+    'Distância em linha reta até a metrópole mais perto pelo REGIC do IBGE (São Paulo, Rio, Brasília, as capitais maiores e Campinas): onde estão os serviços raros, as sedes e os hospitais de referência. Até 100 km conta como igual. Na cidade colada numa metrópole, fica fora da conta: ela não fica perto da metrópole, faz parte dela.',
+    bruto('metropoleKm'), 100), fora: foraDaMetropole },
   ind('gente', 'Gente a até 150 km', 'regiao', 'info', 'mi hab.', 1,
     'Moradores dos outros municípios com a sede a até 150 km (cerca de duas horas de estrada), sem contar a própria cidade. Fica fora da nota: põe no topo o subúrbio colado numa metrópole.',
     bruto('genteEmVolta')),
@@ -612,7 +626,8 @@ export function tabela(cidades: Cidade[], indicadores: Indicador[]) {
   for (const c of cidades) {
     t[String(c.codigo)] = {};
     for (const i of indicadores) {
-      t[String(c.codigo)][i.id] = i.valor(c)?.v ?? null;
+      // o item que não se aplica à cidade fica fora da conta dela (a colada e a metrópole)
+      t[String(c.codigo)][i.id] = i.fora?.(c) ? null : (i.valor(c)?.v ?? null);
       // a porta (src/rank/score.ts): o fator da nota de quem não tem a coisa ou a tem longe
       const p = i.porta?.(c);
       if (p) t[String(c.codigo)]['porta:' + i.id] = p.fator;

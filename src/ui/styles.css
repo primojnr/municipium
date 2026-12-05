@@ -446,6 +446,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .ind-bar { grid-column: 1 / -1; display: block; height: 6px; border-radius: var(--raio-s); background: var(--color-paper-3); overflow: hidden; }
 .ind-bar b { display: block; height: 100%; }
 .sem-info { color: var(--color-muted); font-weight: 400; font-size: var(--text-sm); }
+.ind-fora { grid-column: 1 / -1; }
 /* "não tem" não é "sem informação": a cidade não tem a coisa, e o item vale zero */
 .nao-tem { color: var(--color-ink); font-weight: 700; font-size: var(--text-sm); }
 

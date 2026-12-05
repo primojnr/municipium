@@ -188,11 +188,12 @@ export function ComparacaoModal({ cmp, onClose, onCity }: {
                           {cidades.map((c, k) => {
                             const v = i.valor(c);
                             const n = cmp.resultados[String(c.codigo)].indicadores[i.id];
+                            const fora = i.fora?.(c);
                             // a porta: a cidade não tem a coisa (vale zero) ou a tem longe (a nota encolhe)
                             const p = i.porta?.(c);
                             const naoTem = p?.fator === 0;
                             const dica = v
-                              ? `${v.fonte}${v.ano && !v.fonte.includes(v.ano) ? `, ${v.ano}` : ''}${v.obs ? `\n${v.obs}` : ''}${n !== undefined ? `\nNota ${Math.round(n * 1000)}. ${textoReferencia(i, v.v, cmp.refs[i.id]) ?? ''}` : ''}`
+                              ? `${v.fonte}${v.ano && !v.fonte.includes(v.ano) ? `, ${v.ano}` : ''}${v.obs ? `\n${v.obs}` : ''}${fora ? `\n${fora}` : ''}${n !== undefined ? `\nNota ${Math.round(n * 1000)}. ${textoReferencia(i, v.v, cmp.refs[i.id]) ?? ''}` : ''}`
                               : naoTem ? '' : `Não há informação para ${c.nome}${i.direcao === 'info' ? '' : ': o item fica fora da conta dela'}`;
                             return (
                               <td
