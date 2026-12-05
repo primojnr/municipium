@@ -10,6 +10,7 @@ import { Bandeja, ComparacaoModal } from './Comparar';
 import { Home } from './Home';
 import { Questionario } from './Questionario';
 import { RankingScreen } from './RankingScreen';
+import { trocarDeTela } from './transicao';
 
 type Rota = { tela: 'inicio' } | { tela: 'ranking' } | { tela: 'teste' } | { tela: 'cidade'; code: string };
 
@@ -21,6 +22,9 @@ function lerRota(): Rota {
   if (m) return { tela: 'cidade', code: m[1] };
   return { tela: 'inicio' };
 }
+
+/** Quão fundo a tela está no caminho: ir para uma mais rasa é voltar. */
+const FUNDO: Record<Rota['tela'], number> = { inicio: 0, teste: 1, ranking: 2, cidade: 3 };
 
 const endereco = (r: Rota) => (r.tela === 'inicio' ? '#/' : r.tela === 'cidade' ? `#/cidade/${r.code}` : `#/${r.tela}`);
 
@@ -37,13 +41,23 @@ export function App() {
   const rolagem = useRef(new Map<string, number>());
   const atual = useRef(endereco(rota));
   const indo = useRef(false);
+  const tela = useRef(rota.tela);
 
   useEffect(() => {
     const mudou = () => {
       rolagem.current.set(atual.current, window.scrollY);
-      atual.current = endereco(lerRota());
-      setRota(lerRota());
-      setComparando(false);
+      const antes = tela.current;
+      const nova = lerRota();
+      atual.current = endereco(nova);
+      tela.current = nova.tela;
+      trocarDeTela(
+        () => {
+          setRota(nova);
+          setComparando(false);
+        },
+        FUNDO[nova.tela] < FUNDO[antes],
+        nova.tela === 'cidade',
+      );
     };
     window.addEventListener('hashchange', mudou);
     return () => window.removeEventListener('hashchange', mudou);

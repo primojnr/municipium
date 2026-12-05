@@ -10,6 +10,7 @@ import { Minus, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import brasil from '../data/brasil.json';
 import { enquadrar, espalhar, projetar } from '../rank/mapa';
+import { abrirExpandindo } from './abrir';
 import type { Comparacao } from './compare';
 import { Divisas } from './Divisas';
 import { ICON } from './icons';
@@ -139,6 +140,14 @@ export function MapaCidades({ cmp, onCity }: { cmp: Comparacao; onCity: (code: s
     return melhor;
   };
 
+  /** Abre a cidade a partir da etiqueta dela (ou do quadradinho, se a etiqueta ainda não apareceu). */
+  const abrir = (id: string) => {
+    const etiqueta = svg.current?.parentElement?.querySelector(`.etiqueta[data-cidade="${id}"] .etiqueta-corpo`);
+    const quadro = etiqueta ?? svg.current?.querySelector(`[data-cidade="${id}"]`);
+    if (!quadro) return onCity(id);
+    abrirExpandindo(quadro.getBoundingClientRect(), () => onCity(id));
+  };
+
   const f = foco ? pontos.find((p) => p.id === foco) : undefined;
   const naVista = f && f.x >= vx && f.x <= vx + vw && f.y >= vy && f.y <= vy + vh;
 
@@ -158,7 +167,7 @@ export function MapaCidades({ cmp, onCity }: { cmp: Comparacao; onCity: (code: s
         onClick={(e) => {
           if (arrastou.current) return;
           const id = maisPerto(e);
-          if (id) onCity(id);
+          if (id) abrir(id);
         }}
       >
         <path className="mapa-pais" d={QUADRO.d} />
@@ -175,11 +184,13 @@ export function MapaCidades({ cmp, onCity }: { cmp: Comparacao; onCity: (code: s
           return (
             <rect
               key={p.id}
+              data-cidade={p.id}
               className={`cidade-q faixa-${faixaCidade(cmp, p.id)}${foco === p.id ? ' foco' : ''}`}
               x={p.x - (LADO * escala) / 2}
               y={p.y - (LADO * escala) / 2}
               width={LADO * escala}
               height={LADO * escala}
+              rx={LADO * escala * 0.32}
               role="link"
               tabIndex={0}
               aria-label={`${i + 1}º, ${p.c.nome}, ${p.c.uf}: nota ${nota === null ? 'sem nota' : Math.round(nota)}`}
@@ -193,7 +204,7 @@ export function MapaCidades({ cmp, onCity }: { cmp: Comparacao; onCity: (code: s
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  onCity(p.id);
+                  abrir(p.id);
                 }
               }}
             />
@@ -220,6 +231,7 @@ function Etiqueta({ cmp, id, x, y, i }: { cmp: Comparacao; id: string; x: number
   return (
     <div
       key={id}
+      data-cidade={id}
       className={`etiqueta faixa-${faixaCidade(cmp, id)}${x > 0.58 ? ' esq' : ''}${y > 0.8 ? ' cima' : ''}`}
       style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
       aria-hidden="true"
@@ -247,7 +259,7 @@ export function MapaLocal({ lat, lon, nome, faixa }: { lat: number; lon: number;
         <line x1={px} y1={-1} x2={px} y2={h + 1} />
         <line x1={-1} y1={py} x2={w + 1} y2={py} />
       </g>
-      <rect className={`cidade-q faixa-${faixa}`} x={px - 0.9} y={py - 0.9} width={1.8} height={1.8} />
+      <rect className={`cidade-q faixa-${faixa}`} x={px - 0.9} y={py - 0.9} width={1.8} height={1.8} rx={0.55} />
     </svg>
   );
 }

@@ -28,6 +28,7 @@
   --controle: 44px;
   --marcar: 56px;
   --etiqueta: 52px;
+  --raio-etiqueta: 16px;
 }
 
 /* cada faixa do ranking leva a sua cor e a tinta que se lê em cima dela */
@@ -182,7 +183,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .mapa-divisas .meso { opacity: 0.55; }
 .mapa-mira line { stroke: var(--color-ink); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-dasharray: 3 4; opacity: 0.45; }
 .cidade-q { fill: var(--cor); stroke: var(--color-ink); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.cidade-q:focus-visible { outline: none; stroke-width: 3px; }
+.mapa svg, .mapa svg * { -webkit-tap-highlight-color: transparent; }
+.mapa .cidade-q:focus, .mapa .cidade-q:focus-visible { outline: none; }
+.cidade-q:focus-visible { stroke-width: 3px; }
 .cidade-q.foco { stroke-width: 2px; }
 
 /* o quadradinho que cresce: a posição na cor da faixa, com o nome e a nota ao lado */
@@ -201,20 +204,46 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .etiqueta.esq .etiqueta-corpo { flex-direction: row-reverse; transform-origin: calc(100% - var(--etiqueta) / 2) calc(var(--etiqueta) / 2); }
 .etiqueta-pos {
   width: var(--etiqueta); flex: none; display: grid; place-items: center;
-  background: var(--cor); color: var(--cor-tinta); border: var(--rule-bar) solid var(--color-ink); border-radius: var(--raio-p);
+  background: var(--cor); color: var(--cor-tinta); border: var(--rule-bar) solid var(--color-ink); border-radius: var(--raio-etiqueta);
   font-weight: 900; font-size: var(--text-lg); letter-spacing: -0.03em;
 }
 .etiqueta-texto {
-  display: grid; align-content: center; padding: 0 var(--space-md); margin-left: calc(var(--rule-bar) * -1);
-  background: var(--color-paper); border: var(--rule-bar) solid var(--color-ink); border-radius: 0 var(--raio-p) var(--raio-p) 0;
+  display: grid; align-content: center; padding: 0 var(--space-md); margin-left: calc(var(--raio-etiqueta) * -1); padding-left: calc(var(--space-md) + var(--raio-etiqueta));
+  background: var(--color-paper); border: var(--rule-bar) solid var(--color-ink); border-radius: 0 var(--raio-etiqueta) var(--raio-etiqueta) 0;
   white-space: nowrap; line-height: 1.2;
 }
-.etiqueta.esq .etiqueta-texto { margin: 0 calc(var(--rule-bar) * -1) 0 0; border-radius: var(--raio-p) 0 0 var(--raio-p); }
+.etiqueta.esq .etiqueta-texto { margin: 0 calc(var(--raio-etiqueta) * -1) 0 0; padding: 0 calc(var(--space-md) + var(--raio-etiqueta)) 0 var(--space-md); border-radius: var(--raio-etiqueta) 0 0 var(--raio-etiqueta); }
 .etiqueta-pos { position: relative; z-index: 1; }
 .etiqueta-texto strong { font-weight: 900; font-size: var(--text-md); }
 .etiqueta-texto span { color: var(--color-muted); font-size: var(--text-sm); }
 .etiqueta-texto b { color: var(--color-ink); }
 @keyframes cresce { from { transform: scale(0.2); opacity: 0.3; } }
+
+/* ao abrir uma cidade pelo mapa, a tela nova cresce da etiqueta por cima da antiga (abrir.ts) */
+.abrindo-cidade::view-transition-old(root), .abrindo-cidade::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* enquanto a tela cresce, os blocos dela entram em sequência */
+.montando .cidade :is(.cidade-titulo, .cidade-nota, .cidade-mapa, .categorias-grupo, .dupla) {
+  animation: monta 320ms var(--ease-out) backwards; animation-delay: calc(var(--passo, 0) * 50ms + 120ms);
+}
+.montando .cidade-nota { --passo: 1; }
+.montando .cidade-mapa { --passo: 2; }
+.montando .categorias-coluna:nth-child(1) .categorias-grupo { --passo: 3; }
+.montando .categorias-coluna:nth-child(2) .categorias-grupo { --passo: 4; }
+.montando .categorias-coluna:nth-child(3) .categorias-grupo { --passo: 5; }
+.montando .categorias-coluna:nth-child(4) .categorias-grupo { --passo: 6; }
+.montando .dupla { --passo: 7; }
+.montando .categoria .barra b { animation: enche 450ms var(--ease-out) 380ms backwards; }
+@keyframes monta { from { transform: translateY(32px); } }
+@keyframes enche { from { transform: scaleX(0); } }
+
+/* a troca de tela (transicao.ts): adiante a nova empurra a antiga para a esquerda, voltando para a direita;
+   nada de esmaecer: o dono achou que escurecia */
+.vai { --lado: 100%; }
+.volta { --lado: -100%; }
+:is(.vai, .volta)::view-transition-old(root) { mix-blend-mode: normal; animation: sai 320ms var(--ease-in-out) both; }
+:is(.vai, .volta)::view-transition-new(root) { mix-blend-mode: normal; animation: entra 320ms var(--ease-in-out) both; }
+@keyframes sai { to { transform: translateX(calc(var(--lado) * -1)); } }
+@keyframes entra { from { transform: translateX(var(--lado)); } }
 
 /* ------------------------------------------------------------------ ranking */
 .ranking-corpo { display: grid; grid-template-columns: minmax(270px, 330px) minmax(0, 1fr); gap: var(--space-2xl); align-items: start; }
@@ -330,7 +359,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .bandeja-nome { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bandeja-nome small { color: var(--color-muted); font-weight: 400; }
 .bandeja-ir { width: 100%; }
-@keyframes sobe { from { transform: translateY(16px); opacity: 0; } }
+@keyframes sobe { from { transform: translateY(16px); } }
 @keyframes pisca { from { background: var(--color-accent); } to { background: transparent; } }
 
 /* ------------------------------------------------------------------ cidade */
