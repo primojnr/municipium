@@ -12,6 +12,7 @@ O dono do projeto não programa: ele dirige e testa no navegador. Toda a interfa
 - `npm test`: testes (Vitest, sem navegador)
 - `npm run typecheck`: verificação de tipos
 - `npm run build`: versão final em `dist/`
+- Site público: https://primojnr.github.io/municipium/ (GitHub Pages; o repositório primojnr/municipium ficou público em 2026-12-05 para isso, a pedido do dono). Cada envio para a main testa, monta e publica sozinho (`.github/workflows/pages.yml`)
 - `node tools/dados/baixar.mjs`: baixa de novo os dados do grupo (abaixo) e grava `src/data/cidades.json` e `public/municipios.json` (cache grande em `tools/dados/cache/`, fora do git). Com `--esperar-cota`, quando a cota diária do Open-Meteo acaba ele grava o que tem, espera 3 horas e continua até completar o clima (com 247 cidades, dois ou três dias); rodado em segundo plano, o registro fica em `tools/dados/cache/baixar.log`. Com `--pracas`, consulta também as praças no OpenStreetMap (horas na primeira vez; sem a opção, fica o número da rodada anterior); com `--terra-baixa`, a altitude dos bairros perto do mar
 
 ## O método da nota (o da planilha do dono)
