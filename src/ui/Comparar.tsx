@@ -192,7 +192,7 @@ export function ComparacaoModal({ cmp, onClose, onCity }: {
                               <td
                                 key={c.codigo}
                                 className={win.has(k) ? 'win' : ''}
-                                title={v ? `${v.fonte}${v.ano && !v.fonte.includes(v.ano) ? `, ${v.ano}` : ''}${v.obs ? `\n${v.obs}` : ''}${n !== undefined ? `\nNota ${Math.round(n * 1000)}. ${textoReferencia(i, v.v, cmp.refs[i.id]) ?? ''}` : ''}` : `Não há informação para ${c.nome}${i.direcao === 'info' ? '' : ': o item fica fora da conta dela'}`}
+                                title={v ? `${v.fonte}${v.ano && !v.fonte.includes(v.ano) ? `, ${v.ano}` : ''}${v.obs ? `\n${v.obs}` : ''}${n !== undefined ? `\nNota ${Math.round(n * 1000)}. ${textoReferencia(i, v.v, cmp.refs[i.id]) ?? ''}` : ''}` : (i.naoTem?.(c) ?? `Não há informação para ${c.nome}${i.direcao === 'info' ? '' : ': o item fica fora da conta dela'}`)}
                               >
                                 {v ? mostrar(i, v.v) : <span className="sem-info">{SEM_INFO}</span>}
                                 {n !== undefined && <i className="barrinha"><b className={tomDe(n, cmp.cortes.indicadores[i.id])} style={{ width: `${n * 100}%` }} /></i>}

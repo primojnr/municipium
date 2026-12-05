@@ -56,6 +56,8 @@ export interface Indicador extends Medida {
   valor: (c: Cidade) => Valor | null;
   /** como o número aparece, quando não é só o número (a nota da CAPAG em letra, o saldo com sinal) */
   texto?: (v: number) => string;
+  /** por que a cidade fica sem o número quando não tem a coisa medida (sem ônibus, sem aeroporto); null se tem */
+  naoTem?: (c: Cidade) => string | null;
 }
 
 /**
@@ -195,6 +197,26 @@ function contasDaCasa(c: Cidade): Valor | null {
   };
 }
 
+/**
+ * O que não existe na cidade não entra na conta dela (desde 2026-12-05, a pedido do dono): a cidade sem ônibus
+ * urbano ficava com nota quase zero em "ponto de ônibus na rua", e a sem aeroporto levava os destinos de um
+ * aeroporto a 200 km. Como no preço do m², o item fica "sem informação" e a média da categoria usa só o resto.
+ * Quem tem a coisa e a tem mal (ônibus com ponto em 2% das ruas) continua sendo medido.
+ */
+function soOndeExiste(i: Indicador, naoTem: (c: Cidade) => string | null): Indicador {
+  const valor = i.valor;
+  return { ...i, naoTem, valor: (c) => (naoTem(c) ? null : valor(c)) };
+}
+/** Até onde o aeroporto ainda é da cidade: uma hora de estrada, mais ou menos (o mesmo raio de tools/dados/baixar.mjs). */
+export const RAIO_AEROPORTO_KM = 60;
+const SAIR_DA_CONTA = 'o item fica fora da conta dela.';
+function semAeroporto(c: Cidade): string | null {
+  const d = n(c, 'aeroportoKm');
+  return d && (d.v as number) > RAIO_AEROPORTO_KM
+    ? `Não há aeroporto com voo regular a até ${RAIO_AEROPORTO_KM} km (perto de uma hora de estrada): sem aeroporto, ${SAIR_DA_CONTA} A distância até o mais perto conta em "Aeroporto com voos".`
+    : null;
+}
+
 /** Indicadores que já existem no código mas esperam o dado de quase todas as cidades para entrar. */
 export const EM_ESPERA = new Set(['pracaPerto', 'terraBaixa']);
 /** Um indicador que espera dado só entra com o número de 90% das cidades. */
@@ -291,8 +313,9 @@ export const INDICADORES: Indicador[] = [
     'Entre quem tem faculdade, parte formada em ciências naturais, matemática, computação, engenharia e construção.', bruto('stem')),
 
   // ------------------------------------------------ saúde
-  ind('uti', 'UTI do SUS', 'saude', 'maior', 'por 100 mil', 1,
-    'Leitos de UTI do SUS por 100 mil habitantes (CNES, dezembro): o socorro grave. Na cidade colada em outras (arranjo populacional do IBGE), somam-se os leitos e os moradores da mancha urbana inteira, que usa os mesmos hospitais.', bruto('utiSUS')),
+  soOndeExiste(ind('uti', 'UTI do SUS', 'saude', 'maior', 'por 100 mil', 1,
+    'Leitos de UTI do SUS por 100 mil habitantes (CNES, dezembro): o socorro grave. Na cidade colada em outras (arranjo populacional do IBGE), somam-se os leitos e os moradores da mancha urbana inteira, que usa os mesmos hospitais. A cidade sem nenhum leito de UTI, nem particular, fica sem informação.', bruto('utiSUS')),
+    (c) => (n(c, 'utiTotal')?.v === 0 ? `A cidade não tem leito de UTI, nem do SUS nem particular (CNES): quem precisa vai a outra cidade. Sem UTI, ${SAIR_DA_CONTA}` : null)),
   ind('mortinf', 'Mortalidade infantil', 'saude', 'menor', 'por mil', 1,
     'Mortes de menores de 1 ano por mil nascidos vivos: um resultado real do cuidado com a saúde. Até 5 conta como igual.', bruto('mortalidadeInfantil'), 5),
   ind('aps', 'Posto e saúde da família', 'saude', 'maior', '%', 1,
@@ -304,9 +327,10 @@ export const INDICADORES: Indicador[] = [
   ind('expectativaVida', 'Expectativa de vida', 'saude', 'maior', 'anos', 1,
     'Quantos anos, em média, vive quem nasce na cidade, pelo Atlas do Desenvolvimento Humano (PNUD, Ipea e FJP) com o Censo 2010. É o resumo de tudo o que faz viver mais, da saúde à violência; é de 2010 porque é o último por município (o IBGE calcula hoje só para os estados), e a confiança da nota leva isso em conta.',
     bruto('expectativaVida')),
-  ind('caps', 'Atenção psicossocial (CAPS)', 'saude', 'maior', 'por 100 mil', 2,
-    'Centros de Atenção Psicossocial ativos (CNES) por 100 mil habitantes: o atendimento do SUS para sofrimento mental grave, álcool e drogas, sem internar. Na cidade colada em outras, conta a mancha urbana inteira.',
+  soOndeExiste(ind('caps', 'Atenção psicossocial (CAPS)', 'saude', 'maior', 'por 100 mil', 2,
+    'Centros de Atenção Psicossocial ativos (CNES) por 100 mil habitantes: o atendimento do SUS para sofrimento mental grave, álcool e drogas, sem internar. Na cidade colada em outras, conta a mancha urbana inteira. A cidade sem nenhum CAPS fica sem informação.',
     bruto('caps')),
+    (c) => (n(c, 'caps')?.v === 0 ? `A cidade não tem CAPS (CNES): quem precisa é atendido em outra cidade. Sem CAPS, ${SAIR_DA_CONTA}` : null)),
   ind('suicidios', 'Suicídios', 'saude', 'info', 'por 100 mil', 1,
     'Mortes por suicídio de moradores por 100 mil habitantes (Atlas da Violência, com o SIM do DataSUS), média dos últimos anos com dado (sem 2020, que tem falhas). Parte dessas mortes é registrada como causa indeterminada, e onde isso acontece mais o número fica por baixo. Só informa.',
     bruto('suicidios')),
@@ -333,7 +357,7 @@ export const INDICADORES: Indicador[] = [
   // e 1000 a quem tinha 97%, escondendo a diferença. Contando a parte de fora, como nos homicídios, 23% das
   // casas sem calçada pesa de verdade contra 6%. O piso é o nível a partir do qual a cidade já é ótima.
   ind('semEsgoto', 'Sem esgoto adequado', 'moradia', 'menor', '%', 1,
-    'Domicílios que não estão ligados à rede de esgoto nem têm fossa séptica. Até 5% conta como igual.', complemento('esgoto'), 5),
+    'Domicílios que não estão ligados à rede de esgoto nem têm fossa séptica: usam fossa rudimentar (buraco), vala, rio ou não têm banheiro (Censo 2022). A fossa séptica conta como adequada, como no Plano Nacional de Saneamento; o tipo de fossa é o que o morador declara. Até 5% conta como igual.', complemento('esgoto'), 5),
   ind('emFavela', 'Em favela', 'moradia', 'menor', '%', 1,
     'Parte da população que mora em favela ou comunidade urbana, como o IBGE delimita (Censo 2022). Até 2% conta como igual.', bruto('favela'), 2),
   ind('semCalcada', 'Sem calçada', 'moradia', 'menor', '%', 1,
@@ -369,8 +393,11 @@ export const INDICADORES: Indicador[] = [
   ind('trabalhaAqui', 'Trabalha na própria cidade', 'diaadia', 'maior', '%', 1,
     'Parte de quem trabalha que trabalha no próprio município. Baixa na cidade dormitório, de onde muita gente sai todo dia para trabalhar na vizinha.',
     complemento('outroMunicipio')),
-  ind('pontoOnibus', 'Ponto de ônibus na rua', 'diaadia', 'maior', '%', 1,
-    'Domicílios urbanos com ponto de ônibus ou van na própria rua (Censo 2022, entorno).', bruto('pontoOnibus')),
+  soOndeExiste(ind('pontoOnibus', 'Ponto de ônibus na rua', 'diaadia', 'maior', '%', 1,
+    'Domicílios urbanos com ponto de ônibus ou van na própria rua (Censo 2022, entorno). A cidade sem ônibus urbano fica sem informação: quando a prefeitura diz que não tem (MUNIC 2024) e o Censo achou ponto em menos de 3% das ruas.', bruto('pontoOnibus')),
+    (c) => (n(c, 'onibusUrbano')?.v === 0 && ((n(c, 'pontoOnibus')?.v as number | undefined) ?? 0) < 3
+      ? `A prefeitura informa que a cidade não tem ônibus urbano (IBGE, MUNIC 2024), e o Censo achou ponto de ônibus em menos de 3% das ruas: sem ônibus, ${SAIR_DA_CONTA}`
+      : null)),
   ind('internetRapida', 'Internet rápida em casa', 'diaadia', 'maior', '%', 1,
     'Acessos de banda larga fixa residenciais de 100 Mbps ou mais (Anatel, mês mais recente) para cada 100 domicílios do Censo 2022, até 100. É o que permite trabalhar ou estudar de casa.',
     bruto('internetRapida')),
@@ -463,14 +490,14 @@ export const INDICADORES: Indicador[] = [
 
   // ------------------------------------------------ região e conexões
   ind('aeroporto', 'Aeroporto com voos', 'regiao', 'menor', 'km', 0,
-    'Distância em linha reta até o aeroporto mais perto com voo regular (pelo menos dois por semana nos últimos 12 meses). Até 30 km conta como igual. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
+    'Distância em linha reta até o aeroporto mais perto com voo regular (pelo menos dois por semana nos últimos 12 meses), a qualquer distância. Até 30 km conta como igual. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
     bruto('aeroportoKm'), 30, 1 / 3),
-  ind('destinos', 'Destinos com voo direto', 'regiao', 'maior', 'cidades', 0,
-    'Cidades com voo direto pelo menos uma vez por semana, saindo do aeroporto de referência: o de mais voos a até 100 km, ou o mais perto quando não há nenhum. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
-    bruto('destinosDiretos'), undefined, 1 / 3),
-  ind('passagem', 'Passagem para os grandes centros', 'regiao', 'menor', 'R$', 0,
-    'Preço médio das passagens vendidas nos últimos 6 meses saindo do aeroporto de referência para São Paulo, Rio ou Brasília (ida, com ou sem conexão), pesado pelos assentos. Sem informação quando o aeroporto vendeu poucas. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
-    bruto('passagemCentros'), undefined, 1 / 3),
+  soOndeExiste(ind('destinos', 'Destinos com voo direto', 'regiao', 'maior', 'cidades', 0,
+    'Cidades com voo direto pelo menos uma vez por semana, saindo do aeroporto de referência: o de mais voos a até 60 km (perto de uma hora de estrada). Sem aeroporto com voo a essa distância, fica sem informação. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
+    bruto('destinosDiretos'), undefined, 1 / 3), semAeroporto),
+  soOndeExiste(ind('passagem', 'Passagem para os grandes centros', 'regiao', 'menor', 'R$', 0,
+    'Preço médio das passagens vendidas nos últimos 6 meses saindo do aeroporto de referência (o de mais voos a até 60 km) para São Paulo, Rio ou Brasília (ida, com ou sem conexão), pesado pelos assentos. Sem informação quando o aeroporto vendeu poucas ou quando não há aeroporto com voo a até 60 km. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
+    bruto('passagemCentros'), undefined, 1 / 3), semAeroporto),
   ind('metropole', 'Metrópole mais perto', 'regiao', 'menor', 'km', 0,
     'Distância em linha reta até a metrópole mais perto pelo REGIC do IBGE (São Paulo, Rio, Brasília, as capitais maiores e Campinas): onde estão os serviços raros, as sedes e os hospitais de referência. Até 100 km conta como igual.',
     bruto('metropoleKm'), 100),
@@ -478,7 +505,7 @@ export const INDICADORES: Indicador[] = [
     'Moradores dos outros municípios com a sede a até 150 km (cerca de duas horas de estrada), sem contar a própria cidade. Fica fora da nota: põe no topo o subúrbio colado numa metrópole.',
     bruto('genteEmVolta')),
   ind('voos', 'Voos por semana', 'regiao', 'info', 'voos', 0,
-    'Decolagens regulares por semana no aeroporto de referência, média dos últimos 12 meses.', bruto('voosSemana')),
+    'Decolagens regulares por semana no aeroporto de referência (o de mais voos a até 60 km), média dos últimos 12 meses.', bruto('voosSemana')),
   ind('aeroportoIntl', 'Aeroporto internacional', 'regiao', 'info', 'km', 0,
     'Distância em linha reta até o aeroporto mais perto com voo internacional regular toda semana.',
     bruto('aeroportoIntlKm')),

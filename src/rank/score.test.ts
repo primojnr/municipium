@@ -107,9 +107,27 @@ describe('indicadores com os dados públicos', () => {
     // capitais, o aluguel do FipeZAP só nas cidades do índice e a água do SINISA (nas contas da casa) perde valores impossíveis e falta em algumas cidades (até 8% do grupo); a passagem só existe onde o aeroporto vende 300 assentos ou mais para os grandes centros (até 10%); a CAPAG do Tesouro não sai para o DF nem para quem não mandou as contas a tempo (até 3%); o resto precisa estar completo
     const parciais: Record<string, number> = { custoCesta: cidades.filter((c) => !c.capital).length, custoAluguel: cidades.length - 30, custoCompra: cidades.length - 36, custoContas: Math.ceil(cidades.length * 0.08), passagem: Math.ceil(cidades.length * 0.1), capag: Math.ceil(cidades.length * 0.03) };
     for (const i of INDICADORES.filter((x) => x.direcao !== 'info')) {
-      const faltam = cidades.filter((c) => !i.valor(c)).map((c) => c.nome);
+      // quem não tem a coisa medida (sem ônibus, sem aeroporto, sem UTI) fica sem o número de propósito
+      const faltam = cidades.filter((c) => !i.valor(c) && !i.naoTem?.(c)).map((c) => c.nome);
       expect(faltam.length, `${i.id}: ${faltam.join(', ')}`).toBeLessThanOrEqual(parciais[i.id] ?? 0);
     }
+  });
+
+  it('o que não existe na cidade fica sem informação, com o motivo; quem tem continua contando', () => {
+    const cidade = (nome: string) => cidades.find((c) => c.nome === nome)!;
+    const ind = (id: string) => INDICADORES.find((i) => i.id === id)!;
+    // Patos não tem ônibus urbano (MUNIC 2024) e quase não tem ponto; Mossoró tem ônibus e ponto em 2% das ruas
+    expect(ind('pontoOnibus').valor(cidade('Patos'))).toBeNull();
+    expect(ind('pontoOnibus').naoTem?.(cidade('Patos'))).toMatch(/não tem ônibus urbano/);
+    expect(ind('pontoOnibus').valor(cidade('Mossoró'))?.v).toBeLessThan(3);
+    // Irecê fica a mais de 60 km de um aeroporto com voo; Uberlândia tem o dela
+    expect(ind('destinos').valor(cidade('Irecê'))).toBeNull();
+    expect(ind('passagem').naoTem?.(cidade('Irecê'))).toMatch(/60 km/);
+    expect(ind('destinos').valor(cidade('Uberlândia'))?.v).toBeGreaterThan(0);
+    // Santa Adélia não tem UTI nenhuma; Tangará tem UTI, só que fora do SUS, e continua com zero
+    expect(ind('uti').valor(cidade('Santa Adélia'))).toBeNull();
+    expect(ind('caps').valor(cidade('Santa Adélia'))).toBeNull();
+    expect(ind('uti').valor(cidade('Tangará da Serra'))?.v).toBe(0);
   });
 
   it('a cesta existe em toda capital e os custos em reais ficam em faixas plausíveis', () => {

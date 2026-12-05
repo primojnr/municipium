@@ -252,6 +252,11 @@ log('Censo 2022: trabalho, formação, deslocamento e moradia…');
   const dom = await sidraC(9936, 381, { 2072: [77584, 77585], 63: [95826, 1055], 125: [2932, 3247] });
   const dorm = await sidraC(9933, 381, { 1975: [73086, 73090], 63: [95826], 125: [2932] });
   const fav = await sidraC(9900, 9612, { 2: [6794], 58: [95253] });
+  // esgoto por tipo: adequado = rede geral ou pluvial (com ou sem fossa ligada a ela) e fossa séptica fora da
+  // rede, como no Censo 2010 e no Plano Nacional de Saneamento. Até 2026-12-05 vinha do Panorama do IBGE, que no
+  // Censo 2022 conta só a rede: São Miguel do Oeste, com 77% das casas em fossa séptica, aparecia com 90% "sem
+  // esgoto adequado", e o Sul inteiro caía em Moradia. Corrigido a pedido do dono.
+  const esg = await sidraC(6805, 381, { 11558: [46292, 46290, 72112, 72113, 92858, 72114, 72115, 92861] });
   for (const c of cities) {
     const k = c.codigo, pop = c.valores.pop?.v ?? null;
     set(c, 'rendaMediana', renda.val(k, 6794, 96165), 2022, CENSO);
@@ -282,6 +287,12 @@ log('Censo 2022: trabalho, formação, deslocamento e moradia…');
     set(c, 'apertados', pct(dorm.val(k, 73090), dorm.val(k, 73086)), 2022, CENSO);
     // município sem favela mapeada não aparece na tabela: é zero, não falta de dado
     if (pop) set(c, 'favela', ((fav.val(k, 6794, 95253) ?? 0) / pop) * 100, 2022, CENSO);
+    const totEsg = esg.val(k, 46292);
+    set(c, 'esgoto', pct(soma(esg.val(k, 46290), esg.val(k, 72112)), totEsg), 2022, CENSO);
+    if (c.valores.esgoto) {
+      const p = (...ids) => pct(ids.reduce((s, i) => s + (esg.val(k, i) ?? 0), 0), totEsg).toFixed(1).replace('.', ',');
+      c.valores.esgoto.obs = `Rede de esgoto ${p(46290)}%, fossa séptica ${p(72112)}%, fossa rudimentar ou buraco ${p(72113)}%, vala, rio ou outra forma ${p(92858, 72114, 72115)}%, sem banheiro ${p(92861)}%.`;
+    }
   }
 }
 
@@ -320,7 +331,6 @@ log('Censo 2022: trajeto, creche e entorno…');
 // ---------------------------------------------------------------- Panorama (IBGE Cidades)
 const PANORAMA = {
   60029: ['arborizacao', 'IBGE, Censo 2022'],
-  60030: ['esgoto', 'IBGE, Censo 2022'],
   60045: ['escolarizacao', 'IBGE, Censo 2022'],
   93371: ['risco', 'IBGE e Cemaden, População em áreas de risco'],
   60032: ['diarreia', 'DataSUS, via IBGE Cidades'],
@@ -449,6 +459,7 @@ log('Leitos (CNES)…');
   const head = lines[0].split(',').map((h) => h.replace(/"/g, ''));
   const iComp = head.indexOf('COMP'), iUf = head.indexOf('UF'), iMun = head.indexOf('MUNICIPIO');
   const iSus = head.indexOf('LEITOS_SUS'), iTot = head.indexOf('LEITOS_EXISTENTES'), iUti = head.indexOf('UTI_TOTAL_SUS');
+  const iUtiT = head.indexOf('UTI_TOTAL_EXIST');
   // as linhas não têm vírgula dentro das aspas nas colunas que usamos? Por segurança, separa respeitando aspas.
   const split = (l) => {
     const out = [];
@@ -468,10 +479,11 @@ log('Leitos (CNES)…');
   for (const r of rowsL) {
     if (r[iComp] !== comp) continue;
     const k = `${norm(r[iMun])}/${r[iUf]}`;
-    const s = soma.get(k) ?? { sus: 0, tot: 0, uti: 0 };
+    const s = soma.get(k) ?? { sus: 0, tot: 0, uti: 0, utiT: 0 };
     s.sus += Number(r[iSus]) || 0;
     s.tot += Number(r[iTot]) || 0;
     s.uti += Number(r[iUti]) || 0;
+    s.utiT += Number(r[iUtiT]) || 0;
     soma.set(k, s);
   }
   const mes = `${comp.slice(4)}/${comp.slice(0, 4)}`;
@@ -480,20 +492,23 @@ log('Leitos (CNES)…');
   // de todos os municípios do arranjo (desde 2026-12-05, a pedido do dono)
   for (const c of cities) {
     const mc = mancha(c.codigo);
-    let sus = 0, tot = 0, uti = 0, pop = 0, achou = false;
+    let sus = 0, tot = 0, uti = 0, utiT = 0, pop = 0, achou = false;
     for (const k of mc.membros) {
       const m = municipioDe.get(k);
       const s = m && soma.get(`${norm(m.nome)}/${m.uf}`);
-      if (s) { sus += s.sus; tot += s.tot; uti += s.uti; achou = true; }
+      if (s) { sus += s.sus; tot += s.tot; uti += s.uti; utiT += s.utiT; achou = true; }
       pop += popDe.get(String(k)) ?? 0;
     }
     if (!achou || !pop) continue;
     set(c, 'leitosSUS', (sus / pop) * 1000, mes, 'CNES/DataSUS, OpenDataSUS');
     set(c, 'leitosTotal', (tot / pop) * 1000, mes, 'CNES/DataSUS, OpenDataSUS');
     set(c, 'utiSUS', (uti / pop) * 100000, mes, 'CNES/DataSUS, OpenDataSUS');
+    // todos os leitos de UTI, do SUS ou não: zero quer dizer que a cidade não tem UTI nenhuma (aí a UTI do SUS
+    // fica sem informação, em src/rank/indicators.ts), e não que a UTI dela é só particular
+    set(c, 'utiTotal', (utiT / pop) * 100000, mes, 'CNES/DataSUS, OpenDataSUS');
     if (mc.arranjo) {
       const obs = `Somados no arranjo populacional de ${municipioDe.get(mc.nucleo).nome} (${mc.membros.length} municípios, ${quantos(pop, 'moradores')}): a mancha urbana usa os mesmos hospitais.`;
-      for (const id of ['leitosSUS', 'leitosTotal', 'utiSUS']) c.valores[id].obs = obs;
+      for (const id of ['leitosSUS', 'leitosTotal', 'utiSUS', 'utiTotal']) c.valores[id].obs = obs;
     }
   }
 }
@@ -813,6 +828,31 @@ log('MUNIC 2021 (equipamentos culturais)…');
     c.valores.equipCultura.obs = `Da prefeitura: bibliotecas ${bib}, museus ${mus}, teatros ou salas de espetáculo ${tea}, centros culturais ${cen}.`;
     set(c, 'equipEsporte', (qtd(r[cods.est]) / pop) * 1e5, 2021, FONTE);
     c.valores.equipEsporte.obs = `Estádios ou ginásios da prefeitura: ${qtd(r[cods.est])}.`;
+  }
+}
+
+// ---------------------------------------------------------------- ônibus urbano (MUNIC 2024)
+// Se a cidade tem ônibus urbano, pela própria prefeitura (pergunta "Transporte coletivo por ônibus
+// intramunicipal - existência", MTRA19): 1 tem, 0 não tem; quem recusou ou não informou fica sem o dado.
+// Serve para tirar da conta o ponto de ônibus na rua de quem não tem ônibus (src/rank/indicators.ts), desde
+// 2026-12-05, a pedido do dono: Patos e Bacabal ficavam com nota quase zero num item que não existe lá.
+log('MUNIC 2024 (ônibus urbano)…');
+{
+  const f = path.join(CACHE, 'munic', 'munic2024.xlsx');
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  if (!fs.existsSync(f)) {
+    const res = await fetch('https://ftp.ibge.gov.br/Perfil_Municipios/2024/Base_de_Dados/Base_MUNIC_2024_20251107.xlsx');
+    if (!res.ok) throw new Error(`MUNIC 2024: HTTP ${res.status}`);
+    fs.writeFileSync(f, Buffer.from(await res.arrayBuffer()));
+  }
+  const linhas = xlsx(fs.readFileSync(f)).linhas('Transporte e mobilidade urbana');
+  const cab = linhas[0];
+  const col = (nome) => Object.keys(cab).find((k) => String(cab[k]).toLowerCase() === nome.toLowerCase());
+  const cCod = col('Cod Munic'), cOnibus = col('Mtra19');
+  const porCodigo = new Map(linhas.slice(1).map((r) => [String(r[cCod]).slice(0, 6), r]));
+  for (const c of cities) {
+    const v = porCodigo.get(String(c.codigo).slice(0, 6))?.[cOnibus];
+    if (v === 'Sim' || v === 'Não') set(c, 'onibusUrbano', v === 'Sim' ? 1 : 0, 2024, 'IBGE, Pesquisa de Informações Básicas Municipais (MUNIC)');
   }
 }
 
@@ -1363,7 +1403,9 @@ try {
 // Como se sai da cidade e se chega nela, tudo de fonte pública:
 // - aeroportos (ANAC): voos regulares dos últimos 12 meses (Dados Estatísticos do Transporte Aéreo) e a
 //   posição de cada aeroporto (lista de aeródromos públicos). Aeroporto de referência da cidade = o de mais
-//   voos a até 100 km; sem nenhum, o mais perto com voo regular.
+//   voos a até 60 km (perto de uma hora de estrada); sem nenhum, a cidade não tem aeroporto de referência e
+//   fica sem destinos, voos e passagem (desde 2026-12-05, a pedido do dono: antes valia o mais perto a qualquer
+//   distância, e Irecê levava os destinos de Petrolina, a 257 km). A distância até o mais perto continua.
 // - passagem (ANAC, tarifas aéreas domésticas): média do que foi vendido nos últimos 6 meses saindo do
 //   aeroporto de referência para São Paulo, Rio ou Brasília, pesada pelos assentos.
 // - portos (ANTAQ): portos organizados (públicos) em operação.
@@ -1447,20 +1489,24 @@ try {
 const comVoo = [...aeroportos.values()].filter((a) => a.voos >= 104);
 const internacionais = comVoo.filter((a) => a.intl >= 52);
 const FONTE_VOOS = 'ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)';
+/** Até onde o aeroporto ainda é da cidade: uma hora de estrada, mais ou menos. */
+const RAIO_AEROPORTO = 60;
 const referencia = new Map(); // código da cidade → aeroporto
 for (const c of cities) {
   if (!comVoo.length) break;
   const perto = comVoo.map((a) => ({ a, d: km(c, a) })).sort((x, y) => x.d - y.d);
-  const ref = perto.filter((x) => x.d <= 100).sort((x, y) => y.a.voos - x.a.voos)[0] ?? perto[0];
-  referencia.set(c.codigo, ref.a);
+  const ref = perto.filter((x) => x.d <= RAIO_AEROPORTO).sort((x, y) => y.a.voos - x.a.voos)[0];
   const nomeA = (a) => `${a.nome} (${a.oaci}), em ${a.cidade}`;
   set(c, 'aeroportoKm', perto[0].d, periodoVoos, FONTE_VOOS);
   c.valores.aeroportoKm && (c.valores.aeroportoKm.obs = nomeA(perto[0].a));
-  const destinos = [...ref.a.destinos.values()].filter((v) => v >= 52).length;
-  set(c, 'destinosDiretos', destinos, periodoVoos, FONTE_VOOS);
-  c.valores.destinosDiretos && (c.valores.destinosDiretos.obs = `${nomeA(ref.a)}, ${formatoBR(ref.a.voos / 52)} voos por semana`);
-  set(c, 'voosSemana', ref.a.voos / 52, periodoVoos, FONTE_VOOS);
-  c.valores.voosSemana && (c.valores.voosSemana.obs = nomeA(ref.a));
+  if (ref) {
+    referencia.set(c.codigo, ref.a);
+    const destinos = [...ref.a.destinos.values()].filter((v) => v >= 52).length;
+    set(c, 'destinosDiretos', destinos, periodoVoos, FONTE_VOOS);
+    c.valores.destinosDiretos && (c.valores.destinosDiretos.obs = `${nomeA(ref.a)}, ${formatoBR(ref.a.voos / 52)} voos por semana`);
+    set(c, 'voosSemana', ref.a.voos / 52, periodoVoos, FONTE_VOOS);
+    c.valores.voosSemana && (c.valores.voosSemana.obs = nomeA(ref.a));
+  }
   if (internacionais.length) {
     const i = internacionais.map((a) => ({ a, d: km(c, a) })).sort((x, y) => x.d - y.d)[0];
     set(c, 'aeroportoIntlKm', i.d, periodoVoos, `${FONTE_VOOS}, com voo internacional toda semana`);

@@ -53,7 +53,7 @@ export function IndicatorRows({ cmp, code, categoria, parte }: { cmp: Comparacao
         const n = r.indicadores[i.id];
         const off = cmp.prefs.desligados.includes(i.id) || cmp.prefs.pesosInd[i.id] === 0;
         return (
-          <li key={i.id} className={off ? 'off' : ''} title={v ? dicaIndicador(i, v.ano, v.fonte, v.obs, textoReferencia(i, v.v, cmp.refs[i.id])) : `${i.dica}\nNão há informação para esta cidade${i.direcao === 'info' ? '' : ': o item fica fora da conta dela'}.`}>
+          <li key={i.id} className={off ? 'off' : ''} title={v ? dicaIndicador(i, v.ano, v.fonte, v.obs, textoReferencia(i, v.v, cmp.refs[i.id])) : `${i.dica}\n${i.naoTem?.(c) ?? `Não há informação para esta cidade${i.direcao === 'info' ? '' : ': o item fica fora da conta dela'}.`}`}>
             <span className="ind-name">{i.nome}</span>
             <span className="ind-val">
               {v ? <>{mostrar(i, v.v)}<small>{i.unidade}</small></> : <span className="sem-info">{SEM_INFO}</span>}
