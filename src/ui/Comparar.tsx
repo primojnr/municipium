@@ -10,7 +10,8 @@ import { CATEGORIAS, GRUPOS, coladaEm, hierarquia, mostrar } from '../rank/indic
 import { DATA_DADOS, MAX_LADO_A_LADO, REGIOES, type Comparacao } from './compare';
 import { ICONE_CATEGORIA } from './grupos';
 import { ICON, ICON_SMALL } from './icons';
-import { faixaCidade, NAO_TEM, SEM_INFO, textoReferencia, tomDe } from './Ranking';
+import { pontos, pontosFinal } from '../rank/cores';
+import { faixaCidade, NAO_TEM, notaFinal, notaParcial, SEM_INFO, textoReferencia, tomDe } from './Ranking';
 
 /** A bandeja do canto: as cidades escolhidas, o botão de tirar cada uma e o de comparar. */
 export function Bandeja({ cmp, onComparar }: { cmp: Comparacao; onComparar: () => void }) {
@@ -56,7 +57,7 @@ export function Bandeja({ cmp, onComparar }: { cmp: Comparacao; onComparar: () =
             {codes.map((code) => {
               const c = cmp.cidades.find((x) => String(x.codigo) === code);
               if (!c) return null;
-              const i = cmp.ordem.indexOf(code);
+              const i = cmp.posicao[code] - 1;
               return (
                 <li key={code} className={nova === code ? 'nova' : ''}>
                   <span className={`selo-pos faixa-${faixaCidade(cmp, code)} num`}>{i + 1}º</span>
@@ -77,8 +78,12 @@ export function Bandeja({ cmp, onComparar }: { cmp: Comparacao; onComparar: () =
   );
 }
 
-/** Entre as cidades mostradas, as que têm a maior nota (empate de todas não marca nenhuma). */
-function vencedoras(notas: (number | undefined)[]): Set<number> {
+/**
+ * Entre as cidades mostradas, as que têm a maior nota na tela (de 0 a 100, cortada para baixo; empate de
+ * todas não marca nenhuma). `final`: a nota final, que chega de 0 a 1000.
+ */
+function vencedoras(brutas: (number | null | undefined)[], final = false): Set<number> {
+  const notas = brutas.map((n) => (n === null || n === undefined ? undefined : final ? pontosFinal(n) : pontos(n)));
   const vs = notas.filter((n): n is number => n !== undefined);
   if (vs.length < 2) return new Set();
   const top = Math.max(...vs);
@@ -98,7 +103,7 @@ export function ComparacaoModal({ cmp, onClose, onCity }: {
     ...CATEGORIAS.map((k, j) => ({ id: k.id as string, nome: k.nome, grupo: j === 0 || CATEGORIAS[j - 1].grupo !== k.grupo ? GRUPOS.find((g) => g.id === k.grupo)!.nome : null })),
     { id: 'info', nome: 'A cidade', grupo: null },
   ];
-  const totais = vencedoras(cidades.map((c) => cmp.resultados[String(c.codigo)].final ?? undefined));
+  const totais = vencedoras(cidades.map((c) => cmp.resultados[String(c.codigo)].final), true);
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -123,7 +128,7 @@ export function ComparacaoModal({ cmp, onClose, onCity }: {
                   Posição entre {cmp.ordem.length}
                 </th>
                 {cidades.map((c) => {
-                  const i = cmp.ordem.indexOf(String(c.codigo));
+                  const i = cmp.posicao[String(c.codigo)] - 1;
                   return (
                     <th key={c.codigo}>
                       <button type="button" className="city-head" title={`Abrir ${c.nome}`} onClick={() => onCity(String(c.codigo))}>
@@ -138,7 +143,7 @@ export function ComparacaoModal({ cmp, onClose, onCity }: {
               <tr className="total">
                 <th>Nota</th>
                 {cidades.map((c, k) => (
-                  <td key={c.codigo} className={totais.has(k) ? 'win' : ''}>{Math.round(cmp.resultados[String(c.codigo)].final ?? 0)}</td>
+                  <td key={c.codigo} className={totais.has(k) ? 'win' : ''}>{notaFinal(cmp.resultados[String(c.codigo)].final)}</td>
                 ))}
               </tr>
               <tr className="conf">
@@ -171,7 +176,7 @@ export function ComparacaoModal({ cmp, onClose, onCity }: {
                         const v = cmp.resultados[String(c.codigo)].categorias[g.id];
                         return (
                           <td key={c.codigo} className={catWin.has(k) ? 'win' : ''}>
-                            {daNota && v !== undefined && <span className={`tom-num ${tomDe(v, cmp.cortes.categorias[g.id])}`}>{Math.round(v * 1000)}</span>}
+                            {daNota && v !== undefined && <span className={`tom-num ${tomDe(v, cmp.cortes.categorias[g.id])}`}>{notaParcial(v)}</span>}
                           </td>
                         );
                       })}
@@ -193,7 +198,7 @@ export function ComparacaoModal({ cmp, onClose, onCity }: {
                             const p = i.porta?.(c);
                             const naoTem = p?.fator === 0;
                             const dica = v
-                              ? `${v.fonte}${v.ano && !v.fonte.includes(v.ano) ? `, ${v.ano}` : ''}${v.obs ? `\n${v.obs}` : ''}${fora ? `\n${fora}` : ''}${n !== undefined ? `\nNota ${Math.round(n * 1000)}. ${textoReferencia(i, v.v, cmp.refs[i.id]) ?? ''}` : ''}`
+                              ? `${v.fonte}${v.ano && !v.fonte.includes(v.ano) ? `, ${v.ano}` : ''}${v.obs ? `\n${v.obs}` : ''}${fora ? `\n${fora}` : ''}${n !== undefined ? `\nNota ${notaParcial(n)}. ${textoReferencia(i, v.v, cmp.refs[i.id]) ?? ''}` : ''}`
                               : naoTem ? '' : `Não há informação para ${c.nome}${i.direcao === 'info' ? '' : ': o item fica fora da conta dela'}`;
                             return (
                               <td

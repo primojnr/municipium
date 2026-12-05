@@ -1,7 +1,7 @@
 // Indicadores de uma cidade numa categoria: valor, unidade, a nota em barra (na cor da faixa) e a dica
 // com a fonte. E o tom de uma nota de 0 a 1, usado em todas as telas.
 
-import { faixaNota, type Cortes } from '../rank/cores';
+import { faixaNota, pontos, pontosFinal, type Cortes } from '../rank/cores';
 import { formatar, mostrar, type Indicador } from '../rank/indicators';
 import type { Comparacao } from './compare';
 
@@ -20,15 +20,20 @@ export const tomDe = (v: number | undefined, c: Cortes | undefined) => {
 };
 
 /** Faixa da nota final de uma cidade (0 = até 3% abaixo da maior nota); sem nota, a de baixo. */
-export const faixaCidade = (cmp: Comparacao, code: string) => faixaNota(cmp.resultados[code]?.final, cmp.cortes.final, 1) ?? 3;
+export const faixaCidade = (cmp: Comparacao, code: string) => faixaNota(cmp.resultados[code]?.final, cmp.cortes.final, true) ?? 3;
+
+/** A nota final como aparece na tela: de 0 a 100, cortada para baixo; sem nota, um traço. */
+export const notaFinal = (f: number | null | undefined) => (f === null || f === undefined ? '–' : String(pontosFinal(f)));
+/** A nota de uma categoria ou indicador (de 0 a 1) como aparece na tela: de 0 a 100, cortada para baixo. */
+export const notaParcial = (v: number | undefined) => (v === undefined ? '–' : String(pontos(v)));
 
 /**
- * A referência do indicador (a média das 10% melhores do grupo, que vale 1000) e, quando a cidade passa dela,
- * quantas vezes: a nota trava em 1000, e a dica mostra a diferença.
+ * A referência do indicador (a média das 10% melhores do grupo, que vale 100) e, quando a cidade passa dela,
+ * quantas vezes: a nota trava em 100, e a dica mostra a diferença.
  */
 export function textoReferencia(i: Indicador, v: number, ref: number | undefined): string | null {
   if (i.direcao === 'info' || ref === undefined || ref <= 0) return null;
-  const base = `Referência: ${formatar(ref, i.casas)} ${i.unidade} (média das 10% melhores do grupo, vale 1000).`;
+  const base = `Referência: ${formatar(ref, i.casas)} ${i.unidade} (média das 10% melhores do grupo, vale 100).`;
   const vezes = i.direcao === 'maior' ? v / ref : ref / Math.max(v, i.piso ?? 0);
   return vezes > 1.05 ? `${base} Esta cidade passa dela: ${formatar(vezes, 1)} vez a referência.` : base;
 }
@@ -70,7 +75,7 @@ export function IndicatorRows({ cmp, code, categoria, parte }: { cmp: Comparacao
             </span>
             {fora && <span className="ind-fora sem-info">Fora da conta</span>}
             {i.direcao !== 'info' && !fora && (v || naoTem) && (
-              <i className="ind-bar" aria-label={n === undefined ? 'sem nota' : `nota ${Math.round(n * 1000)}`}>
+              <i className="ind-bar" aria-label={n === undefined ? 'sem nota' : `nota ${notaParcial(n)}`}>
                 <b style={{ width: `${(n ?? 0) * 100}%` }} className={tomDe(n, cmp.cortes.indicadores[i.id])} />
               </i>
             )}

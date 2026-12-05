@@ -16,6 +16,7 @@ import { Creditos, Lugares, Topo } from './Comum';
 import { MAX_LADO_A_LADO, type Comparacao } from './compare';
 import { ICONE_CATEGORIA } from './grupos';
 import { ICON_SMALL } from './icons';
+import { notaFinal } from './Ranking';
 
 const ICONES: Record<string, LucideIcon> = {
   'trabalho/presencial': Building2, 'trabalho/hibrido': House, 'trabalho/remoto': Laptop, 'trabalho/buscando': Search, 'trabalho/parado': Armchair,
@@ -152,15 +153,15 @@ export function Questionario({ cmp, onBack, onLadoALado, onRanking, onMapa }: {
             <section>
               <h3>Combinam agora</h3>
               <ol className="vivo-cidades">
-                {sim.ordem.slice(0, AO_VIVO).map((code, i) => {
+                {sim.ordem.slice(0, AO_VIVO).map((code) => {
                   const c = cmp.cidades.find((x) => String(x.codigo) === code)!;
                   const f = sim.resultados[code].final;
                   return (
                     <li key={code}>
-                      <span className="num">{i + 1}</span>
+                      <span className="num">{sim.posicao[code]}</span>
                       <strong>{c.nome}</strong>
                       <span className="uf">{c.uf}</span>
-                      <em className="num">{f === null ? '–' : Math.round(f)}</em>
+                      <em className="num">{notaFinal(f)}</em>
                     </li>
                   );
                 })}
@@ -207,12 +208,12 @@ function Resultado({ cmp, resp, onRefazer, onRanking, onMapa, onLadoALado }: {
   return (
     <>
       <ol className="combinam">
-        {topo.map((code, i) => {
+        {topo.map((code) => {
           const c = cmp.cidades.find((x) => String(x.codigo) === code)!;
           const f = cmp.resultados[code].final;
           return (
             <li key={code}>
-              <span className="combinam-pos num">{i + 1}</span>
+              <span className="combinam-pos num">{cmp.posicao[code]}</span>
               <div className="combinam-texto">
                 <h3>{c.nome} <span className="uf">{c.uf}</span></h3>
                 <ul className="motivos">
@@ -225,7 +226,7 @@ function Resultado({ cmp, resp, onRefazer, onRanking, onMapa, onLadoALado }: {
                   ))}
                 </ul>
               </div>
-              <span className="combinam-nota num" title="Nota de 0 a 1000 com os pesos do seu perfil">{f === null ? '–' : Math.round(f)}</span>
+              <span className="combinam-nota num" title="Nota de 0 a 100 com os pesos do seu perfil">{notaFinal(f)}</span>
             </li>
           );
         })}

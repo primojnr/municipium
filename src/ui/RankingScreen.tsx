@@ -10,7 +10,7 @@ import { Creditos, Lugares, Topo } from './Comum';
 import { MAX_LADO_A_LADO, type Comparacao } from './compare';
 import { ICONE_CATEGORIA } from './grupos';
 import { ICON, ICON_SMALL } from './icons';
-import { faixaCidade, tomDe } from './Ranking';
+import { faixaCidade, notaFinal, notaParcial, tomDe } from './Ranking';
 
 const PESO_MAX = 3;
 
@@ -66,9 +66,19 @@ export function RankingScreen({ cmp, onBack, onCity, onQuiz }: {
   const linhas = useMemo(() => {
     const t = semAcento(busca.trim());
     return cmp.ordem
-      .map((code, i) => ({ code, pos: i + 1, c: cmp.cidades.find((x) => String(x.codigo) === code)! }))
+      .map((code) => ({ code, pos: cmp.posicao[code], c: cmp.cidades.find((x) => String(x.codigo) === code)! }))
       .filter(({ c }) => (!t || semAcento(c.nome).includes(t)) && (!regiao || REGIAO_UF[c.uf] === regiao) && !(semColadas && coladaEm(c)));
-  }, [cmp.ordem, cmp.cidades, busca, regiao, semColadas]);
+  }, [cmp.ordem, cmp.posicao, cmp.cidades, busca, regiao, semColadas]);
+  // as cidades com a mesma nota na tela ficam juntas, com uma posição só (quatro com 78 são todas 1ª)
+  const grupos = useMemo(() => {
+    const gs: (typeof linhas)[] = [];
+    for (const l of linhas) {
+      const ult = gs[gs.length - 1];
+      if (ult && ult[0].pos === l.pos) ult.push(l);
+      else gs.push([l]);
+    }
+    return gs;
+  }, [linhas]);
 
   return (
     <div className="tela ranking">
@@ -163,14 +173,23 @@ export function RankingScreen({ cmp, onBack, onCity, onQuiz }: {
 
           {linhas.length ? (
             <ol className="linhas">
-              {linhas.map(({ code, pos, c }) => {
+              {grupos.map((g) => (
+              <li key={g[0].code} className={`grupo${g.length > 1 ? ' empate' : ''}`}>
+                <span className={`grupo-pos faixa-${faixaCidade(cmp, g[0].code)}`} aria-hidden="true">
+                  <span
+                    className={`linha-pos selo-pos faixa-${faixaCidade(cmp, g[0].code)} num`}
+                    title={g.length > 1 ? `${g.length} cidades com a mesma nota na tela: todas em ${g[0].pos}º. A diferença entre elas é de décimos.` : undefined}
+                  >{g[0].pos}</span>
+                </span>
+                <ol className="grupo-linhas">
+              {g.map(({ code, pos, c }) => {
                 const r = cmp.resultados[code];
                 const marcada = cmp.prefs.escolhidas.includes(code);
                 const cheio = !marcada && cmp.prefs.escolhidas.length >= MAX_LADO_A_LADO;
                 return (
                   <li key={code}>
                     <button type="button" className="linha" onClick={() => onCity(code)}>
-                      <span className={`linha-pos selo-pos faixa-${faixaCidade(cmp, code)} num`}>{pos}</span>
+                      <span className="linha-pos"><span className="visually-hidden">{pos}º</span></span>
                       <span className="linha-nome">
                         <strong>{c.nome}</strong>
                         <span>{c.uf}</span>
@@ -183,10 +202,10 @@ export function RankingScreen({ cmp, onBack, onCity, onQuiz }: {
                       <span className="faixa-cats">
                         {CATEGORIAS.map((k) => {
                           const v = r.categorias[k.id];
-                          return <i key={k.id} className={tomDe(v, cmp.cortes.categorias[k.id])} title={`${k.nome}: ${v === undefined ? 'sem nota' : Math.round(v * 1000)}`} />;
+                          return <i key={k.id} className={tomDe(v, cmp.cortes.categorias[k.id])} title={`${k.nome}: ${notaParcial(v)}`} />;
                         })}
                       </span>
-                      <span className="linha-nota num">{r.final === null ? '–' : Math.round(r.final)}</span>
+                      <span className="linha-nota num">{notaFinal(r.final)}</span>
                     </button>
                     <button
                       type="button"
@@ -202,6 +221,9 @@ export function RankingScreen({ cmp, onBack, onCity, onQuiz }: {
                   </li>
                 );
               })}
+                </ol>
+              </li>
+              ))}
             </ol>
           ) : (
             <p className="vazio">

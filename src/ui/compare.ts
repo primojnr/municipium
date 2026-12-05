@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import dados from '../data/cidades.json';
 import { confianca, type Confianca } from '../rank/confidence';
-import { cortesDoGrupo, type CortesGrupo } from '../rank/cores';
+import { cortesDoGrupo, posicoes, type CortesGrupo } from '../rank/cores';
 import { CATEGORIA_ANTIGA, CATEGORIAS, INDICADOR_ANTIGO, INDICADORES, indicadorLugar, tabela, type Cidade, type Indicador, type Lugar } from '../rank/indicators';
 import { pesosDoPerfil, type PesosPerfil, type Respostas } from '../rank/lifestyle';
 import type { ResumoRegiao } from '../rank/profile';
@@ -74,10 +74,12 @@ export interface Comparacao {
   cidades: Cidade[];
   indicadores: Indicador[];
   resultados: Record<string, Resultado>;
-  /** referência de cada indicador que dá nota: a média das 10% melhores do grupo (vale 1000) */
+  /** referência de cada indicador que dá nota: a média das 10% melhores do grupo (vale 100) */
   refs: Record<string, number>;
   /** códigos das cidades, da melhor para a pior */
   ordem: string[];
+  /** posição de cada cidade, dividida por quem tem a mesma nota na tela (quatro com 78 são todas 1ª) */
+  posicao: Record<string, number>;
   /** cortes das cores (acima ou abaixo do comum no grupo) da nota final, de cada categoria e de cada indicador */
   cortes: CortesGrupo;
   prefs: Preferencias;
@@ -94,7 +96,7 @@ export interface Comparacao {
   /** aplica as respostas do questionário (troca os pesos) */
   aplicarPerfil: (r: Respostas) => void;
   /** notas e ordem com outros pesos, sem mudar os do usuário (o questionário mostra ao vivo) */
-  simular: (pp: PesosPerfil) => { resultados: Record<string, Resultado>; ordem: string[] };
+  simular: (pp: PesosPerfil) => { resultados: Record<string, Resultado>; ordem: string[]; posicao: Record<string, number> };
 }
 
 // a confiança olha só os indicadores do comparador (os lugares do usuário são distâncias calculadas agora)
@@ -117,12 +119,14 @@ export function useComparacao(): Comparacao {
     [indicadores, t, prefs.pesos, prefs.pesosInd, prefs.desligados],
   );
   const ordem = useMemo(() => ranking(resultados), [resultados]);
+  const posicao = useMemo(() => posicoes(ordem, resultados), [ordem, resultados]);
   const refs = useMemo(() => referencias(indicadores, t), [indicadores, t]);
   const cortes = useMemo(() => cortesDoGrupo(resultados), [resultados]);
   const simular = useCallback(
     (pp: PesosPerfil) => {
       const r = pontuar(indicadores, t, { pesos: pp.pesos, pesosIndicador: pp.pesosInd });
-      return { resultados: r, ordem: ranking(r) };
+      const o = ranking(r);
+      return { resultados: r, ordem: o, posicao: posicoes(o, r) };
     },
     [indicadores, t],
   );
@@ -163,7 +167,7 @@ export function useComparacao(): Comparacao {
     [],
   );
 
-  return { cidades: CIDADES, indicadores, resultados, refs, ordem, cortes, prefs, confiancas: CONFIANCAS, setPeso, alternar, addLugar, removerLugar, restaurar, escolher, setEscolhidas, aplicarPerfil, simular };
+  return { cidades: CIDADES, indicadores, resultados, refs, ordem, posicao, cortes, prefs, confiancas: CONFIANCAS, setPeso, alternar, addLugar, removerLugar, restaurar, escolher, setEscolhidas, aplicarPerfil, simular };
 }
 
 /** Todos os municípios do Brasil (código, nome, UF, lat, lon), para achar o lugar clicado no globo. */

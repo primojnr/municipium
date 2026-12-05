@@ -18,7 +18,7 @@ import { ICONE_CATEGORIA } from './grupos';
 import { ICON, ICON_SMALL } from './icons';
 import { MapaLocal } from './Mapa';
 import { Diferenciais, Regiao } from './Profile';
-import { faixaCidade, IndicatorRows, SEM_INFO, temInfo, tomDe } from './Ranking';
+import { faixaCidade, IndicatorRows, notaFinal, notaParcial, SEM_INFO, temInfo, tomDe } from './Ranking';
 
 const n0 = (v: number) => Math.round(v).toLocaleString('pt-BR').replace('-', '−');
 
@@ -88,7 +88,9 @@ export function CityScreen({ cmp, code, onBack }: {
   const cidade = cmp.cidades.find((x) => String(x.codigo) === code)!;
   const r = cmp.resultados[code];
   const k = cmp.confiancas[code];
-  const pos = cmp.ordem.indexOf(code) + 1;
+  const pos = cmp.posicao[code];
+  // quantas dividem a posição com ela (mesma nota na tela)
+  const empate = cmp.ordem.filter((x) => cmp.posicao[x] === pos).length;
   const turismo = turistica(cidade, cmp.cidades);
   const faltas = selos(cidade);
   const regiao = cidade.regiao ? REGIOES[String(cidade.regiao)] : undefined;
@@ -161,7 +163,7 @@ export function CityScreen({ cmp, code, onBack }: {
             <span className={`selo-pos faixa-${faixaCidade(cmp, code)} num`}>{pos}º</span>
             <strong>{cidade.nome}</strong>
             <small>{cidade.uf}</small>
-            <span className="topo-nota">nota <b className="num">{r.final === null ? '–' : Math.round(r.final)}</b></span>
+            <span className="topo-nota">nota <b className="num">{notaFinal(r.final)}</b></span>
           </div>
         ) : undefined}
       >
@@ -208,15 +210,15 @@ export function CityScreen({ cmp, code, onBack }: {
         </div>
 
         <div className={`cidade-nota faixa-${faixaCidade(cmp, code)}`}>
-          <div className="nota-grande" title={`Nota ${r.final?.toFixed(1).replace('.', ',') ?? '–'} de 1000: média geométrica das categorias (uma categoria fraca puxa a nota para baixo de verdade), cada indicador comparado com a média das 10% melhores cidades do grupo (quem passa dela fica com 1000).`}>
+          <div className="nota-grande" title={`Nota ${notaFinal(r.final)} de 100 (${r.final === null ? '–' : (Math.floor(r.final) / 10).toFixed(1).replace('.', ',')}, cortada para baixo): média geométrica das categorias (uma categoria fraca puxa a nota para baixo de verdade), cada indicador comparado com a média das 10% melhores cidades do grupo (quem passa dela fica com 100).`}>
             <span className="rotulo">Nota</span>
-            <strong className="num">{r.final === null ? '–' : Math.round(r.final)}</strong>
-            <span className="rotulo">de 1000</span>
+            <strong className="num">{notaFinal(r.final)}</strong>
+            <span className="rotulo">de 100</span>
           </div>
-          <div className="nota-pos">
+          <div className="nota-pos" title={empate > 1 ? `Divide a posição com mais ${empate - 1}: a mesma nota na tela. A diferença entre elas é de décimos.` : undefined}>
             <span className="rotulo">Posição</span>
             <strong className="num">{pos}º</strong>
-            <span className="rotulo">de {cmp.ordem.length}</span>
+            <span className="rotulo">{empate > 1 ? `empatada com ${empate - 1}` : `de ${cmp.ordem.length}`}</span>
           </div>
           {k && (
             <div className="nota-conf" title={`Quanto dá para confiar na nota: os dados existem e são recentes?\n${explicarConfianca(k)}`}>
@@ -252,7 +254,7 @@ export function CityScreen({ cmp, code, onBack }: {
                         <button
                           type="button"
                           className={`categoria${peso === 0 ? ' fora' : ''}`}
-                          title={`${c.pergunta}\n${peso === 0 ? 'Fora da nota (peso zero).' : '1000 = estar entre as melhores do grupo (na média das 10% melhores ou acima) em todos os indicadores.'} Clique para ver os indicadores.`}
+                          title={`${c.pergunta}\n${peso === 0 ? 'Fora da nota (peso zero).' : '100 = estar entre as melhores do grupo (na média das 10% melhores ou acima) em todos os indicadores.'} Clique para ver os indicadores.`}
                           onClick={() => {
                             setAba(g.id);
                             document.getElementById('detalhe')?.scrollIntoView({ block: 'start' });
@@ -260,7 +262,7 @@ export function CityScreen({ cmp, code, onBack }: {
                         >
                           <Icone {...ICON} />
                           <span className="categoria-nome">{c.nome}</span>
-                          <strong className={`num tom-num ${tomDe(nota, cmp.cortes.categorias[c.id])}`}>{nota === undefined ? '–' : Math.round(nota * 1000)}</strong>
+                          <strong className={`num tom-num ${tomDe(nota, cmp.cortes.categorias[c.id])}`}>{notaParcial(nota)}</strong>
                           <i className="barra"><b className={tomDe(nota, cmp.cortes.categorias[c.id])} style={{ transform: `scaleX(${nota ?? 0})` }} /></i>
                         </button>
                       </li>
@@ -307,7 +309,7 @@ export function CityScreen({ cmp, code, onBack }: {
                   <section key={c.id} className="painel-categoria">
                     <div className="painel-cabeca">
                       <h3><Icone {...ICON} /> <span>{c.nome}</span></h3>
-                      <strong className={`num tom-num ${tomDe(nota, cmp.cortes.categorias[c.id])}`}>{nota === undefined ? '–' : Math.round(nota * 1000)}</strong>
+                      <strong className={`num tom-num ${tomDe(nota, cmp.cortes.categorias[c.id])}`}>{notaParcial(nota)}</strong>
                     </div>
                     <p className="pergunta">{c.pergunta}</p>
                     <IndicatorRows cmp={cmp} code={code} categoria={c.id} parte="nota" />

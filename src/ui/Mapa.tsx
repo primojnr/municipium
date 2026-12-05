@@ -14,7 +14,7 @@ import { abrirExpandindo } from './abrir';
 import type { Comparacao } from './compare';
 import { Divisas } from './Divisas';
 import { ICON } from './icons';
-import { faixaCidade } from './Ranking';
+import { faixaCidade, notaFinal } from './Ranking';
 
 const QUADRO = enquadrar(brasil.anel as [number, number][]);
 /** Lado do quadradinho e a distância mínima entre dois, em graus (o país tem uns 38 de largura). */
@@ -179,7 +179,7 @@ export function MapaCidades({ cmp, onCity }: { cmp: Comparacao; onCity: (code: s
           </g>
         )}
         {desenho.map((p) => {
-          const i = pos.get(p.id) ?? 0;
+          const i = cmp.posicao[p.id] - 1;
           const nota = cmp.resultados[p.id].final;
           return (
             <rect
@@ -193,7 +193,7 @@ export function MapaCidades({ cmp, onCity }: { cmp: Comparacao; onCity: (code: s
               rx={LADO * escala * 0.32}
               role="link"
               tabIndex={0}
-              aria-label={`${i + 1}º, ${p.c.nome}, ${p.c.uf}: nota ${nota === null ? 'sem nota' : Math.round(nota)}`}
+              aria-label={`${i + 1}º, ${p.c.nome}, ${p.c.uf}: nota ${nota === null ? 'sem nota' : notaFinal(nota)}`}
               onFocus={(e) => {
                 setFoco(p.id);
                 // pelo teclado, o mapa vai até a cidade que ficou fora da vista
@@ -211,7 +211,7 @@ export function MapaCidades({ cmp, onCity }: { cmp: Comparacao; onCity: (code: s
           );
         })}
       </svg>
-      {f && naVista && <Etiqueta cmp={cmp} id={f.id} x={(f.x - vx) / vw} y={(f.y - vy) / vh} i={pos.get(f.id) ?? 0} />}
+      {f && naVista && <Etiqueta cmp={cmp} id={f.id} x={(f.x - vx) / vw} y={(f.y - vy) / vh} i={cmp.posicao[f.id] - 1} />}
       <div className="mapa-zoom" role="group" aria-label="Aproximação do mapa">
         <button type="button" className="btn-icone" aria-label="Aproximar" title="Aproximar (ou Ctrl + rodinha do mouse)" disabled={z === ZOOMS[ZOOMS.length - 1]} onClick={() => aproximar(1)}>
           <Plus {...ICON} />
@@ -240,7 +240,7 @@ function Etiqueta({ cmp, id, x, y, i }: { cmp: Comparacao; id: string; x: number
         <span className="etiqueta-pos num">{i + 1}º</span>
         <span className="etiqueta-texto">
           <strong>{c.nome}</strong>
-          <span>{c.uf}, nota <b className="num">{nota === null ? '–' : Math.round(nota)}</b></span>
+          <span>{c.uf}, nota <b className="num">{notaFinal(nota)}</b></span>
         </span>
       </div>
     </div>
