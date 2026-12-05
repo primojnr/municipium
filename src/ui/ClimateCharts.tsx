@@ -6,12 +6,11 @@ import { useState } from 'react';
 import type { Climate } from '../data/climate';
 
 export const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const W = 304;
 const H = 78;
 const PAD_L = 26;
 const COL = (W - PAD_L) / 12;
-const WARM = '#c8553d';
-const RAIN = '#3b7fb6';
 
 const n0 = (v: number) => Math.round(v).toLocaleString('pt-BR').replace('-', '−');
 
@@ -25,7 +24,7 @@ function Columns({ selected, hover, onHover, onPick }: { selected: number; hover
           y={0}
           width={COL}
           height={H}
-          fill={m === selected ? 'rgba(17,19,18,0.07)' : m === hover ? 'rgba(17,19,18,0.035)' : 'transparent'}
+          className={m === selected ? 'mes-escolhido' : m === hover ? 'mes-sob' : 'mes'}
           style={{ cursor: 'pointer' }}
           onMouseEnter={() => onHover(m)}
           onMouseLeave={() => onHover(null)}
@@ -55,25 +54,25 @@ export function ClimateCharts({ c, month, onMonth }: { c: Climate; month: number
 
   return (
     <div className="climate-charts">
-      <div className="readout mono">
-        <strong>{MONTHS[show]}</strong> {n0(m.tmin)}° a {n0(m.tmax)}° · {n0(m.rain)} mm em {n0(m.rainDays)} dias
+      <div className="readout">
+        <strong>{MESES[show]}</strong> de {n0(m.tmin)}° a {n0(m.tmax)}°, {n0(m.rain)} mm de chuva em {n0(m.rainDays)} dias
       </div>
       <figure>
-        <figcaption className="label">Temperatura °C</figcaption>
+        <figcaption>Temperatura, °C</figcaption>
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Temperatura mínima e máxima de cada mês">
           <Columns selected={month} hover={hover} onHover={setHover} onPick={onMonth} />
-          {lo < 0 && hi > 0 && <line x1={PAD_L} x2={W} y1={ty(0)} y2={ty(0)} stroke="rgba(17,19,18,0.25)" strokeDasharray="2 3" />}
-          <path d={band} fill={WARM} opacity={0.14} pointerEvents="none" />
-          <path d={maxLine} fill="none" stroke={WARM} strokeWidth={2} strokeLinejoin="round" pointerEvents="none" />
-          <path d={minLine} fill="none" stroke={WARM} strokeWidth={2} strokeLinejoin="round" opacity={0.55} pointerEvents="none" />
-          <circle cx={cx(show)} cy={ty(m.tmax)} r={4} fill={WARM} stroke="#fff" strokeWidth={2} pointerEvents="none" />
-          <circle cx={cx(show)} cy={ty(m.tmin)} r={4} fill={WARM} stroke="#fff" strokeWidth={2} pointerEvents="none" />
+          {lo < 0 && hi > 0 && <line x1={PAD_L} x2={W} y1={ty(0)} y2={ty(0)} className="eixo-zero" />}
+          <path d={band} className="temp-faixa" pointerEvents="none" />
+          <path d={maxLine} className="temp-max" pointerEvents="none" />
+          <path d={minLine} className="temp-min" pointerEvents="none" />
+          <circle cx={cx(show)} cy={ty(m.tmax)} r={4} className="temp-ponto" pointerEvents="none" />
+          <circle cx={cx(show)} cy={ty(m.tmin)} r={4} className="temp-ponto" pointerEvents="none" />
           <text x={0} y={ty(hi - 2) + 4} className="axis">{n0(hi - 2)}°</text>
           <text x={0} y={ty(lo + 2) + 4} className="axis">{n0(lo + 2)}°</text>
         </svg>
       </figure>
       <figure>
-        <figcaption className="label">Chuva mm por mês</figcaption>
+        <figcaption>Chuva, mm por mês</figcaption>
         <svg viewBox={`0 0 ${W} ${H + 14}`} width="100%" role="img" aria-label="Chuva média de cada mês">
           <Columns selected={month} hover={hover} onHover={setHover} onPick={onMonth} />
           {c.months.map((x, i) => {
@@ -82,13 +81,12 @@ export function ClimateCharts({ c, month, onMonth }: { c: Climate; month: number
               <path
                 key={i}
                 pointerEvents="none"
-                fill={RAIN}
-                opacity={i === show ? 1 : 0.7}
-                d={`M${cx(i) - bw / 2},${H - 2} V${y + Math.min(4, h)} Q${cx(i) - bw / 2},${y} ${cx(i) - bw / 2 + Math.min(4, h)},${y} H${cx(i) + bw / 2 - Math.min(4, h)} Q${cx(i) + bw / 2},${y} ${cx(i) + bw / 2},${y + Math.min(4, h)} V${H - 2} Z`}
+                className={i === show ? 'chuva-barra on' : 'chuva-barra'}
+                d={`M${cx(i) - bw / 2},${H - 2} V${y} H${cx(i) + bw / 2} V${H - 2} Z`}
               />
             ) : null;
           })}
-          <line x1={PAD_L} x2={W} y1={H - 1.5} y2={H - 1.5} stroke="rgba(17,19,18,0.25)" />
+          <line x1={PAD_L} x2={W} y1={H - 1.5} y2={H - 1.5} className="eixo-base" />
           <text x={0} y={ry(rmax) + 4} className="axis">{n0(rmax)}</text>
           {MONTHS.map((name, i) => (
             <text key={name} x={cx(i)} y={H + 12} textAnchor="middle" className={`axis${i === month ? ' on' : ''}`}>

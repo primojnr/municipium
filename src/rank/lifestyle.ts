@@ -1,0 +1,237 @@
+// Questionário de estilo de vida: perguntas sobre o dia a dia da pessoa (como trabalha, o orçamento,
+// alugar ou comprar, com quem mora, como se locomove, se viaja, o tempo livre, quanto tempo vai ficar)
+// que viram pesos na nota. Algumas só aparecem quando fazem sentido (a escola, para quem tem filhos).
+// Cada resposta multiplica o peso de categorias e indicadores (1 de início). O resultado fica entre
+// 0 e 3, como os pesos da tabela. Nenhuma resposta inventa dado: só muda o que importa mais.
+
+import type { Indicador } from './indicators';
+import type { Resultado } from './score';
+
+export interface Opcao {
+  id: string;
+  rotulo: string;
+  /** multiplicadores de peso por categoria */
+  cat?: Record<string, number>;
+  /** multiplicadores de peso por indicador */
+  ind?: Record<string, number>;
+}
+
+export interface Pergunta {
+  id: string;
+  titulo: string;
+  /** dica: por que a pergunta importa */
+  dica: string;
+  /** quantas opções dá para marcar (1 = escolha única) */
+  max: number;
+  opcoes: Opcao[];
+  /** só aparece quando faz sentido pelas respostas anteriores (ausente = sempre) */
+  quando?: (r: Respostas) => boolean;
+}
+
+const marcou = (r: Respostas, pergunta: string, ...opcoes: string[]) => (r[pergunta] ?? []).some((x) => opcoes.includes(x));
+
+// Refeito em 2026-12-05, a pedido do dono, para cobrir o que a nota mede hoje: comprar ou alugar (e o
+// IPTU), o orçamento, quem precisa de escola pública, o calor de 2050 para quem vai ficar muitos anos.
+export const PERGUNTAS: Pergunta[] = [
+  {
+    id: 'trabalho', titulo: 'Como você trabalha?', max: 1,
+    dica: 'Quem sai todo dia sente o trajeto. Quem trabalha de casa ou já parou traz a renda junto: o mercado de trabalho da cidade pesa menos e o preço das coisas pesa mais.',
+    opcoes: [
+      { id: 'presencial', rotulo: 'Presencial, todo dia', ind: { ate30: 3, distCentro: 2, trabalhaAqui: 2 } },
+      { id: 'hibrido', rotulo: 'Alguns dias em casa', ind: { ate30: 2, internetRapida: 2 } },
+      { id: 'remoto', rotulo: 'De casa, remoto', cat: { trabalho: 0, custo: 2 }, ind: { ate30: 0, trabalhaAqui: 0, internetRapida: 3 } },
+      { id: 'buscando', rotulo: 'Procurando trabalho', cat: { trabalho: 3 } },
+      { id: 'parado', rotulo: 'Não trabalho mais', cat: { trabalho: 0, custo: 2, saude: 2 }, ind: { ate30: 0, trabalhaAqui: 0 } },
+    ],
+  },
+  {
+    id: 'area', titulo: 'Em que área?', max: 1,
+    dica: 'O mercado de trabalho da cidade conta mais para quem depende dele.',
+    quando: (r) => marcou(r, 'trabalho', 'presencial', 'hibrido', 'buscando'),
+    opcoes: [
+      { id: 'tecnologia', rotulo: 'Tecnologia, ciência ou finanças', ind: { setoresConhecimento: 3, salario: 2 } },
+      { id: 'profissional', rotulo: 'Saúde, educação ou serviço público', ind: { formalidade: 2, setoresConhecimento: 0 } },
+      { id: 'negocio', rotulo: 'Comércio, serviços ou negócio próprio', ind: { renda: 2, nivelOcupacao: 2, setoresConhecimento: 0 } },
+      { id: 'industria', rotulo: 'Indústria, agro ou construção', ind: { formalidade: 2, nivelOcupacao: 2, metropole: 2, setoresConhecimento: 0 } },
+      { id: 'nenhuma', rotulo: 'Outra' },
+    ],
+  },
+  {
+    id: 'orcamento', titulo: 'Como fica o orçamento?', max: 1,
+    dica: 'Quanto mais apertado, mais pesam aluguel, compra, cesta, contas e IPTU, em reais.',
+    opcoes: [
+      { id: 'sobra', rotulo: 'Sobra no fim do mês' },
+      { id: 'certo', rotulo: 'Dá certinho', cat: { custo: 2 } },
+      { id: 'aperta', rotulo: 'Aperta', cat: { custo: 3 }, ind: { custoCesta: 2, custoContas: 2 } },
+    ],
+  },
+  {
+    id: 'morar', titulo: 'Vai alugar ou comprar?', max: 1,
+    dica: 'Quem aluga sente o aluguel; quem compra sente o preço do metro quadrado e o IPTU todo ano.',
+    opcoes: [
+      { id: 'alugar', rotulo: 'Alugar', ind: { custoAluguel: 2, custoCompra: 0 } },
+      { id: 'comprar', rotulo: 'Comprar', ind: { custoCompra: 2, custoAluguel: 0, iptu: 2 } },
+      { id: 'tenho', rotulo: 'Já tenho onde morar', ind: { custoAluguel: 0, custoCompra: 0, iptu: 2 } },
+      { id: 'naosei', rotulo: 'Ainda não sei' },
+    ],
+  },
+  {
+    id: 'casa', titulo: 'Quem mora com você?', max: 1,
+    dica: 'Com crianças, escola, creche, saúde e segurança pesam mais. Com alguém idoso, o hospital e o posto de saúde.',
+    opcoes: [
+      { id: 'so', rotulo: 'Moro só' },
+      { id: 'casal', rotulo: 'Casal, sem filhos' },
+      { id: 'escola', rotulo: 'Filhos na escola', cat: { educacao: 2, seguranca: 2 }, ind: { creche: 0, superior: 0, pracaPerto: 2 } },
+      { id: 'pequenos', rotulo: 'Filhos pequenos ou a caminho', cat: { saude: 2, educacao: 2 }, ind: { creche: 3, mortinf: 3, aps: 2, superior: 0, pracaPerto: 3 } },
+      { id: 'idosos', rotulo: 'Alguém idoso', cat: { saude: 3 }, ind: { leitos: 2, uti: 2, aps: 2, expectativaVida: 2 } },
+    ],
+  },
+  {
+    id: 'escola', titulo: 'Escola pública ou particular?', max: 1,
+    dica: 'O IDEB mede a escola pública. Para quem vai pagar escola, ele pesa pouco e o custo pesa mais.',
+    quando: (r) => marcou(r, 'casa', 'escola', 'pequenos'),
+    opcoes: [
+      { id: 'publica', rotulo: 'Pública', ind: { idebIniciais: 3, idebFinais: 3, idebMedio: 3 } },
+      { id: 'particular', rotulo: 'Particular', cat: { custo: 2 }, ind: { idebIniciais: 0, idebFinais: 0, idebMedio: 0 } },
+      { id: 'naosei', rotulo: 'Ainda não sei', ind: { idebIniciais: 2, idebFinais: 2, idebMedio: 2 } },
+    ],
+  },
+  {
+    id: 'locomocao', titulo: 'Como você se locomove?', max: 1,
+    dica: 'Sem carro, a forma da cidade decide o dia: tudo perto e junto, ou bairros soltos e longe.',
+    opcoes: [
+      { id: 'carro', rotulo: 'De carro', ind: { transito: 2, cidadeContinua: 0, pontoOnibus: 0 } },
+      { id: 'coletivo', rotulo: 'Ônibus, metrô ou trem', ind: { cidadeContinua: 3, pontoOnibus: 3, distCentro: 2, ate30: 2 } },
+      { id: 'ativo', rotulo: 'A pé ou de bicicleta', ind: { distCentro: 3, cidadeContinua: 2, arborizacao: 2, semCalcada: 3, semcalor: 2, semcalor2050: 2, pracaPerto: 2 } },
+      { id: 'misto', rotulo: 'Um pouco de tudo' },
+    ],
+  },
+  {
+    id: 'viagem', titulo: 'Você viaja de avião?', max: 1,
+    dica: 'Para quem voa sempre, aeroporto perto, muitos destinos diretos e passagem barata economizam horas e dinheiro.',
+    opcoes: [
+      { id: 'nunca', rotulo: 'Quase nunca', ind: { aeroporto: 0, destinos: 0, passagem: 0 } },
+      { id: 'ano', rotulo: 'Algumas vezes por ano', ind: { passagem: 2 } },
+      { id: 'mes', rotulo: 'Todo mês', ind: { aeroporto: 3, destinos: 3, passagem: 3 }, cat: { regiao: 2 } },
+    ],
+  },
+  {
+    id: 'perto', titulo: 'Precisa ficar perto de algum lugar?', max: 1,
+    dica: 'Família, trabalho, uma cidade que você visita sempre. A distância até os lugares que você escolher entra na nota, em Região e conexões.',
+    opcoes: [
+      { id: 'sim', rotulo: 'Sim', cat: { regiao: 3 } },
+      { id: 'nao', rotulo: 'Não' },
+    ],
+  },
+  {
+    id: 'livre', titulo: 'E no tempo livre?', max: 3,
+    dica: 'Marque até três. O que você faz fora do trabalho diz que cidade vai te fazer bem.',
+    opcoes: [
+      { id: 'sair', rotulo: 'Sair, bares e cafés', cat: { diaadia: 2 }, ind: { cidadeContinua: 2, distCentro: 2, encontro: 3 } },
+      { id: 'cultura', rotulo: 'Shows, teatro e museus', cat: { cultura: 2 }, ind: { cultura: 3, artes: 2 } },
+      { id: 'esporte', rotulo: 'Esporte e exercício', ind: { artes: 2, arborizacao: 2, semcalor: 2, pm25: 2 } },
+      { id: 'natureza', rotulo: 'Natureza e ar livre', cat: { natureza: 2 }, ind: { arborizacao: 3, pm25: 2, pracaPerto: 2 } },
+      { id: 'casa', rotulo: 'Em casa, com calma', cat: { seguranca: 2, moradia: 2 } },
+    ],
+  },
+  {
+    id: 'clima', titulo: 'O que te incomoda no clima?', max: 1,
+    dica: 'O clima é de todo dia: vale escolher bem.',
+    opcoes: [
+      { id: 'calor', rotulo: 'Calor e abafado', cat: { natureza: 2 }, ind: { semcalor: 3, semcalor2050: 3, semabafado: 3 } },
+      { id: 'frio', rotulo: 'Frio', cat: { natureza: 2 }, ind: { semfrio: 3 } },
+      { id: 'ar', rotulo: 'Ar poluído', ind: { pm25: 3 } },
+      { id: 'nada', rotulo: 'Tanto faz' },
+    ],
+  },
+  {
+    id: 'tempo', titulo: 'Quanto tempo pretende ficar?', max: 1,
+    dica: 'Para quem vai ficar muitos anos, pesa o que vem pela frente: o calor de 2050, a água, as contas da prefeitura e morar fora de área de risco.',
+    opcoes: [
+      { id: 'pouco', rotulo: 'Uns poucos anos', ind: { semcalor2050: 0 } },
+      { id: 'muito', rotulo: 'Muitos anos', cat: { futuro: 2 }, ind: { forarisco: 2 } },
+      { id: 'naosei', rotulo: 'Não sei' },
+    ],
+  },
+  {
+    id: 'prioridade', titulo: 'O que mais pesa?', max: 2,
+    dica: 'Marque até duas.',
+    opcoes: [
+      { id: 'seguranca', rotulo: 'Segurança', cat: { seguranca: 3 }, ind: { homicidios: 2 } },
+      { id: 'custo', rotulo: 'Custo de vida', cat: { custo: 3 } },
+      { id: 'perto', rotulo: 'Ter tudo perto', cat: { diaadia: 3 } },
+      { id: 'oportunidade', rotulo: 'Oportunidade de trabalho', cat: { trabalho: 3 } },
+      { id: 'saude', rotulo: 'Ser bem atendido na saúde', cat: { saude: 2 }, ind: { aps: 2, uti: 2 } },
+      { id: 'educacao', rotulo: 'Boa educação', cat: { educacao: 3 } },
+      { id: 'cuidada', rotulo: 'Cidade cuidada por igual', cat: { moradia: 2 }, ind: { semCalcada: 2, semPavimento: 2, semEsgoto: 2, desigualdade: 3 } },
+    ],
+  },
+];
+
+/** As perguntas que valem com estas respostas (as condicionais só quando fazem sentido). */
+export const perguntasAtivas = (r: Respostas) => PERGUNTAS.filter((p) => !p.quando || p.quando(r));
+
+/** Respostas: pergunta → opções marcadas. */
+export type Respostas = Record<string, string[]>;
+
+export interface PesosPerfil {
+  pesos: Record<string, number>;
+  pesosInd: Record<string, number>;
+}
+
+const PESO_MAX = 3;
+
+/** Junta as respostas em pesos: multiplica, arredonda e limita de 0 a 3. Só guarda o que não é 1. */
+export function pesosDoPerfil(r: Respostas): PesosPerfil {
+  const cat: Record<string, number> = {}, ind: Record<string, number> = {};
+  for (const p of perguntasAtivas(r)) {
+    for (const id of r[p.id] ?? []) {
+      const o = p.opcoes.find((x) => x.id === id);
+      if (!o) continue;
+      for (const [k, v] of Object.entries(o.cat ?? {})) cat[k] = (cat[k] ?? 1) * v;
+      for (const [k, v] of Object.entries(o.ind ?? {})) ind[k] = (ind[k] ?? 1) * v;
+    }
+  }
+  const limpa = (o: Record<string, number>) =>
+    Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.min(PESO_MAX, Math.max(0, Math.round(v)))]).filter(([, v]) => v !== 1));
+  return { pesos: limpa(cat), pesosInd: limpa(ind) };
+}
+
+/** A pergunta foi respondida (pelo menos uma opção). */
+export const respondida = (r: Respostas, p: Pergunta) => (r[p.id]?.length ?? 0) > 0;
+
+/**
+ * Por que uma cidade combina: os indicadores que a pessoa pediu para pesar mais (peso acima de 1,
+ * no indicador ou na categoria) em que a cidade está no terço de cima do grupo. Sem perfil, os
+ * indicadores em que ela está mais bem colocada.
+ */
+export function motivos(
+  code: string,
+  resultados: Record<string, Resultado>,
+  indicadores: Indicador[],
+  pp: PesosPerfil,
+  max = 3,
+): { indicador: Indicador; pos: number; de: number }[] {
+  const r = resultados[code];
+  if (!r) return [];
+  const peso = (i: Indicador) => (pp.pesosInd[i.id] ?? 1) * (pp.pesos[i.categoria] ?? 1);
+  const lista = indicadores
+    .filter((i) => i.direcao !== 'info' && r.indicadores[i.id] !== undefined && peso(i) > 0)
+    .map((i) => {
+      const minha = r.indicadores[i.id];
+      let pos = 1, de = 0;
+      for (const o of Object.values(resultados)) {
+        const n = o.indicadores[i.id];
+        if (n === undefined) continue;
+        de++;
+        if (n > minha + 1e-9) pos++;
+      }
+      return { indicador: i, pos, de, w: peso(i), q: 1 - (pos - 1) / Math.max(1, de) };
+    });
+  const enfatizados = lista.filter((x) => x.w > 1 && x.pos <= Math.ceil(x.de / 3));
+  const base = enfatizados.length ? enfatizados : lista;
+  return base
+    .sort((a, b) => b.w * b.q - a.w * a.q || a.pos - b.pos)
+    .slice(0, max)
+    .map(({ indicador, pos, de }) => ({ indicador, pos, de }));
+}

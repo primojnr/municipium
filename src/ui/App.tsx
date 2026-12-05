@@ -1,141 +1,107 @@
-// Fluxo do jogo: tela inicial → globo (escolher o lugar) → jogo.
-// O globo fica montado o tempo todo (gira no canto da tela inicial) e só pausa durante o jogo.
+// Fluxo do comparador. A tela inicial é o mapa do Brasil com as cidades, com dois caminhos: o ranking e o
+// questionário ("Qual combina comigo"). Clicar numa cidade, no mapa ou no ranking, abre a tela dela.
+// Cada tela tem o seu endereço (#/ranking, #/teste, #/cidade/código), então o voltar do navegador e do
+// celular funciona. A bandeja da comparação fica no canto de toda tela; a comparação abre por cima.
 
-import { ArrowLeft, LoaderCircle, MousePointerClick } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { LatLon } from '../data/geo';
-import { nearName, type NearName } from '../data/geocode';
-import { MAX_RADIUS, START_RADIUS } from '../data/place';
-import { Survey, type SurveyState } from '../data/survey';
-import { GlobeView } from '../render/GlobeView';
-import { DetailScreen } from './DetailScreen';
-import { GameScreen } from './GameScreen';
-import { ICON } from './icons';
-import { COLUMN_EDGE } from './layout';
-import { Reading } from './Reading';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { CityScreen } from './CityScreen';
+import { useComparacao } from './compare';
+import { Bandeja, ComparacaoModal } from './Comparar';
+import { Home } from './Home';
+import { Questionario } from './Questionario';
+import { RankingScreen } from './RankingScreen';
 
-type Screen = 'title' | 'globe' | 'details' | 'game';
+type Rota = { tela: 'inicio' } | { tela: 'ranking' } | { tela: 'teste' } | { tela: 'cidade'; code: string };
 
+function lerRota(): Rota {
+  const h = window.location.hash.replace(/^#\/?/, '');
+  if (h === 'ranking') return { tela: 'ranking' };
+  if (h === 'teste') return { tela: 'teste' };
+  const m = /^cidade\/(\d+)$/.exec(h);
+  if (m) return { tela: 'cidade', code: m[1] };
+  return { tela: 'inicio' };
+}
 
-const coord = (p: LatLon) =>
-  `${Math.abs(p.lat).toFixed(3).replace('.', ',')}° ${p.lat < 0 ? 'S' : 'N'} · ${Math.abs(p.lon).toFixed(3).replace('.', ',')}° ${p.lon < 0 ? 'O' : 'L'}`;
-
+const endereco = (r: Rota) => (r.tela === 'inicio' ? '#/' : r.tela === 'cidade' ? `#/cidade/${r.code}` : `#/${r.tela}`);
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>('title');
-  const globeHost = useRef<HTMLDivElement>(null);
-  const globe = useRef<GlobeView | null>(null);
-  const [globeMsg, setGlobeMsg] = useState<string | null>(null);
-  const [point, setPoint] = useState<LatLon | null>(null);
-  const [near, setNear] = useState<NearName | null>(null);
-  const [survey, setSurvey] = useState<SurveyState | null>(null);
-  const surveyRef = useRef<Survey | null>(null);
-  const nameCtrl = useRef<AbortController | null>(null);
-  const screenRef = useRef(screen);
-  screenRef.current = screen;
+  const cmp = useComparacao();
+  const [rota, setRota] = useState<Rota>(lerRota);
+  /** quantas telas o próprio app empilhou: voltar só usa o histórico do navegador quando há o que voltar */
+  const [pilha, setPilha] = useState(0);
+  /** comparação aberta por cima da tela */
+  const [comparando, setComparando] = useState(false);
 
-  const pick = useCallback((p: LatLon) => {
-    if (screenRef.current !== 'globe') return;
-    setPoint(p);
-    globe.current?.setPin(p, START_RADIUS, MAX_RADIUS);
-    globe.current?.focus(p);
-    surveyRef.current?.cancel();
-    const s = new Survey(p, setSurvey);
-    surveyRef.current = s;
-    setSurvey(s.state);
-    setNear(null);
-    nameCtrl.current?.abort();
-    const ctrl = new AbortController();
-    nameCtrl.current = ctrl;
-    nearName(p, ctrl.signal).then(
-      (n) => !ctrl.signal.aborted && setNear(n),
-      () => !ctrl.signal.aborted && setNear({ name: null, region: null }),
-    );
+  // onde cada tela estava rolada: voltar (pelo botão do app ou do navegador) devolve a tela no mesmo ponto;
+  // abrir uma tela pelo app começa do alto
+  const rolagem = useRef(new Map<string, number>());
+  const atual = useRef(endereco(rota));
+  const indo = useRef(false);
+
+  useEffect(() => {
+    const mudou = () => {
+      rolagem.current.set(atual.current, window.scrollY);
+      atual.current = endereco(lerRota());
+      setRota(lerRota());
+      setComparando(false);
+    };
+    window.addEventListener('hashchange', mudou);
+    return () => window.removeEventListener('hashchange', mudou);
   }, []);
 
-  useEffect(() => {
-    if (!globeHost.current) return;
-    const g = new GlobeView(globeHost.current);
-    g.onStatus = setGlobeMsg;
-    g.onPick = pick;
-    globe.current = g;
-    return () => {
-      g.dispose();
-      globe.current = null;
-    };
-  }, [pick]);
+  // a tela aberta pelo app começa do alto; a que volta, onde estava
+  useLayoutEffect(() => {
+    const y = indo.current ? 0 : rolagem.current.get(endereco(rota)) ?? 0;
+    indo.current = false;
+    window.scrollTo(0, y);
+  }, [rota]);
 
-  useEffect(() => {
-    const onGlobe = screen === 'title' || screen === 'globe';
-    globe.current?.setActive(onGlobe);
-    if (onGlobe) globe.current?.setMode(screen === 'title' ? 'title' : 'pick', COLUMN_EDGE);
-  }, [screen]);
+  const ir = useCallback((r: Rota) => {
+    setComparando(false);
+    setPilha((n) => n + 1);
+    indo.current = true;
+    window.location.hash = endereco(r);
+  }, []);
+  const voltar = useCallback(() => {
+    if (pilha > 0) {
+      setPilha((n) => n - 1);
+      window.history.back();
+    } else window.location.hash = '#/';
+  }, [pilha]);
 
-  useEffect(() => () => surveyRef.current?.cancel(), []);
-
-  const title = near?.name ? `Perto de ${near.name}` : 'Lugar sem nome';
-  const ready = !!survey?.detail && !!survey?.horizon;
+  // cidade que não está no grupo (endereço velho): volta ao início
+  const cidadeValida = rota.tela !== 'cidade' || cmp.cidades.some((c) => String(c.codigo) === rota.code);
+  const abrirCidade = (code: string) => ir({ tela: 'cidade', code });
 
   return (
-    <div className="app">
-      <div className={`screen globe ${screen === 'title' || screen === 'globe' ? '' : 'hidden'}`}>
-        <div className="stage" ref={globeHost} />
-        {globeMsg && screen === 'globe' && <div className="chip glass">{globeMsg}</div>}
-        <footer className="credits">
-          Relevo: Terrain Tiles (AWS) · Mapa: © colaboradores do OpenStreetMap, OpenFreeMap, Nominatim
-        </footer>
-      </div>
-
-      {screen === 'title' && (
-        <div className="title-screen">
-          <h1 className="mega">Municipium</h1>
-          <button type="button" className="primary" onClick={() => setScreen('globe')}>
-            Novo município
-          </button>
-        </div>
+    <div className={`app${cmp.prefs.escolhidas.length ? ' com-bandeja' : ''}`}>
+      {(rota.tela === 'inicio' || !cidadeValida) && (
+        <Home cmp={cmp} onCity={abrirCidade} onRanking={() => ir({ tela: 'ranking' })} onQuiz={() => ir({ tela: 'teste' })} />
       )}
 
-      {screen === 'globe' && (
-        <aside className="column glass">
-          <header>
-            <button type="button" className="icon" title="Voltar ao início" aria-label="Voltar ao início" onClick={() => setScreen('title')}>
-              <ArrowLeft {...ICON} />
-            </button>
-            <h1>Onde começar</h1>
-          </header>
-          <div className="body">
-            {point && survey ? (
-              <>
-                <div className="place">
-                  <h2>{near ? title : 'Procurando…'}</h2>
-                  <div className="mono">
-                    {near?.region ? `${near.region} · ` : ''}
-                    {coord(point)}
-                  </div>
-                </div>
-                <Reading s={survey} />
-              </>
-            ) : (
-              <div className="empty">
-                <MousePointerClick size={28} strokeWidth={1.5} />
-                <p>Clique em um ponto do globo</p>
-              </div>
-            )}
-          </div>
-          {point && survey && (
-            <footer>
-              <button type="button" className="primary wide" disabled={!ready} onClick={() => setScreen('details')}>
-                {ready ? 'Ver detalhes' : <><LoaderCircle {...ICON} className="spin" /> Lendo o terreno</>}
-              </button>
-            </footer>
-          )}
-        </aside>
+      {rota.tela === 'ranking' && (
+        <RankingScreen cmp={cmp} onBack={voltar} onCity={abrirCidade} onQuiz={() => ir({ tela: 'teste' })} />
       )}
 
-      {screen === 'details' && survey && (
-        <DetailScreen survey={survey} title={title} onBack={() => setScreen('globe')} onFound={() => setScreen('game')} />
+      {rota.tela === 'teste' && (
+        <Questionario
+          cmp={cmp}
+          onBack={voltar}
+          onRanking={() => ir({ tela: 'ranking' })}
+          onMapa={() => ir({ tela: 'inicio' })}
+          onLadoALado={() => setComparando(true)}
+        />
       )}
-      {screen === 'game' && survey && <GameScreen survey={survey} onExit={() => setScreen('title')} />}
+
+      {rota.tela === 'cidade' && cidadeValida && (
+        <CityScreen cmp={cmp} code={rota.code} onBack={voltar} />
+      )}
+
+      {comparando && cmp.prefs.escolhidas.length >= 2 ? (
+        <ComparacaoModal cmp={cmp} onClose={() => setComparando(false)} onCity={abrirCidade} />
+      ) : (
+        <Bandeja cmp={cmp} onComparar={() => setComparando(true)} />
+      )}
     </div>
   );
 }

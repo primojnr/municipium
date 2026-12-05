@@ -102,13 +102,31 @@ export function summarizeClimate(d: DailySeries): Climate {
   };
 }
 
-/** Os dez últimos anos completos. */
-export async function fetchClimate(p: LatLon, signal?: AbortSignal): Promise<Climate> {
+/**
+ * Anos completos do clima da tela da cidade: os mesmos três da nota. Dez anos pesavam 3 vezes mais na
+ * cota gratuita do Open-Meteo e demoravam a chegar a cada cidade aberta.
+ */
+export const CLIMATE_YEARS = 3;
+/** Clima já lido nesta visita, por ponto (voltar a uma cidade não pede de novo). */
+const memo = new Map<string, Promise<Climate>>();
+
+export function fetchClimate(p: LatLon, signal?: AbortSignal): Promise<Climate> {
+  const key = `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`;
+  let c = memo.get(key);
+  if (!c) {
+    c = loadClimate(p, signal);
+    memo.set(key, c);
+    c.catch(() => memo.delete(key));
+  }
+  return c;
+}
+
+async function loadClimate(p: LatLon, signal?: AbortSignal): Promise<Climate> {
   const last = new Date().getUTCFullYear() - 1;
   const url =
     'https://archive-api.open-meteo.com/v1/archive' +
     `?latitude=${p.lat.toFixed(4)}&longitude=${p.lon.toFixed(4)}` +
-    `&start_date=${last - 9}-01-01&end_date=${last}-12-31` +
+    `&start_date=${last - CLIMATE_YEARS + 1}-01-01&end_date=${last}-12-31` +
     '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_mean,wind_direction_10m_dominant&timezone=GMT';
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error('O clima não carregou.');

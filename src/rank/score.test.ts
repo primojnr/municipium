@@ -1,0 +1,169 @@
+import { describe, expect, it } from 'vitest';
+import { notaIndicador, pontuar, ranking, type Medida } from './score';
+import { CATEGORIAS, INDICADORES, tabela, type Cidade } from './indicators';
+import { distanciaKm } from './places';
+import dados from '../data/cidades.json';
+
+// Valores do "Painel geral" da planilha Cidades.xlsx do dono, na ordem das colunas F a N.
+const CID = ['Maringá', 'Juiz de Fora', 'Montes Claros', 'Poços de Caldas', 'Uberlândia', 'Curitiba', 'Governador Valadares', 'São Paulo', 'Belo Horizonte'];
+const LINHAS: [string, string, 'maior' | 'menor', number[]][] = [
+  ['passagem', 'eco', 'menor', [0.0008, 0.000625, 0.0007666666667, 0.001166666667, 0.00075, 0.001, 0.0008166666667, 0.0008333333333, 0.0009583333333]],
+  ['onibus', 'eco', 'menor', [0.0764, 0.1056566667, 0.01442666667, 0.044, 0.07622333333, 0.05591333333, 0.05083333333, 0.043415, 0.02583333333]],
+  ['aviao', 'eco', 'menor', [0.1881666667, 0.08333333333, 0.1283333333, 0.0705, 0.2016666667, 0.1553333333, 0.08333333333, 0.0935, 0.05233333333]],
+  ['aluguel', 'eco', 'menor', [0.25, 0.2, 0.2083333333, 0.2083333333, 0.25, 0.3166666667, 0.2, 0.4333333333, 0.4166666667]],
+  ['cesta', 'eco', 'menor', [0.1, 0.09166666667, 0.1166666667, 0.1225, 0.125, 0.125, 0.1, 0.1266666667, 0.1116666667]],
+  ['internet', 'eco', 'menor', [0.02, 0.01331666667, 0.009983333333, 0.0165, 0.01666666667, 0.01666666667, 0.01331666667, 0.01733333333, 0.025]],
+  ['janela', 'demo', 'maior', [42, 41.4, 47, 32, 42, 41, 40, 40, 42]],
+  ['densidade', 'demo', 'maior', [3471.669492, 5850.713547, 5635.15168, 4288.325, 2377.413333, 5374.90303, 5340.456639, 13066.38567, 7718.533333]],
+  ['rua', 'demo', 'menor', [1.220533275, 1.422854759, 2.414059482, 2.011274798, 0.7010420289, 1.127574958, 1.642608823, 2.5, 3.886748778]],
+  ['alfab', 'demo', 'maior', [0.99, 0.983, 0.984, 0.9776, 0.96, 0.976, 0.972, 0.97, 0.975]],
+  ['ideb', 'demo', 'maior', [6.35, 4.8, 5.7, 5.5, 6.15, 5.65, 5.5, 5.3, 5.45]],
+  ['centro', 'infra', 'maior', [0.04237288136, 0.04136504654, 0.02149367433, 0.0225, 0.008333333333, 0.009090909091, 0.02743841378, 0.02739726027, 0.01333333333]],
+  ['parques', 'infra', 'maior', [0.2203389831, 0.02171664943, 0.006801795674, 0.025, 0.004, 0.1939393939, 0.02002803925, 0.03898840885, 0.02333333333]],
+  ['zona', 'infra', 'menor', [1.732050808, 1.732050808, 2.449489743, 1, 1.732050808, 1, 2.236067977, 1.414213562, 1.732050808]],
+  ['ar', 'infra', 'menor', [50, 17, 19, 36, 18, 50, 21, 72, 27]],
+  ['esgoto', 'infra', 'maior', [0.98, 0.941, 0.934, 0.98, 0.98, 0.963, 0.928, 0.94, 0.96]],
+  ['mortes', 'serv', 'menor', [18.5, 17.3, 10.6, 6.5, 10.5, 20.3, 22.9, 7.2, 17.4]],
+  ['unimed', 'serv', 'maior', [1.940647908, 2.582348824, 0.6566241792, 2.168678913, 1.179152693, 2.776653335, 1.67261081, 0.06782258065, 2.050907772]],
+  ['academias', 'serv', 'maior', [0.2367834554, 0.1502393224, 0.1762263422, 0.09910629442, 0.2692001391, 0.1127574958, 0.1087572052, 0.1209677419, 0.08637219506]],
+  ['risco', 'serv', 'menor', [0.00001220533275, 0.2297777872, 0.02172653534, 0.005829782024, 0.01402084058, 0.005637874792, 0.005077836407, 0.05435483871, 0.1684257804]],
+];
+// Notas finais do Painel (linha 2).
+const NOTAS = [710.0021844, 663.7104705, 621.4558367, 614.1529381, 607.5739602, 601.4078016, 585.5993959, 561.4415198, 558.2692306];
+
+describe('método da planilha', () => {
+  const medidas: Medida[] = LINHAS.map(([id, categoria, direcao]) => ({ id, categoria, direcao }));
+  const t: Record<string, Record<string, number>> = {};
+  CID.forEach((c, j) => {
+    t[c] = {};
+    for (const [id, , , vs] of LINHAS) t[c][id] = vs[j];
+  });
+
+  it('reproduz as notas do Painel geral', () => {
+    const r = pontuar(medidas, t, { metodo: 'planilha' });
+    CID.forEach((c, j) => expect(r[c].final).toBeCloseTo(NOTAS[j], 4));
+  });
+
+  it('põe Maringá em primeiro, como na planilha', () => {
+    expect(ranking(pontuar(medidas, t, { metodo: 'planilha' }))[0]).toBe('Maringá');
+  });
+
+  it('o piso evita que um valor quase zero achate os outros', () => {
+    const m: Medida = { id: 'risco', categoria: 's', direcao: 'menor' };
+    // sem piso: 5 pessoas contra 0,23 por habitante dá praticamente zero
+    expect(notaIndicador(m, 0.2297777872, 0.00001220533275)).toBeLessThan(0.001);
+    // com piso, a nota volta a ter escala
+    const comPiso = { ...m, piso: 0.01 };
+    expect(notaIndicador(comPiso, 0.02, 0.01)).toBeCloseTo(0.5);
+    expect(notaIndicador(comPiso, 0.00001, 0.01)).toBe(1);
+  });
+
+  it('dado que falta não entra na média', () => {
+    const r = pontuar(
+      [{ id: 'a', categoria: 'x', direcao: 'maior' }, { id: 'b', categoria: 'x', direcao: 'maior' }],
+      { A: { a: 10, b: 10 }, B: { a: 5, b: null } },
+    );
+    expect(r.A.final).toBeCloseTo(1000);
+    expect(r.B.categorias.x).toBeCloseTo(0.5);
+  });
+
+  it('peso zero tira a categoria e indicador desligado sai da conta', () => {
+    const ms: Medida[] = [{ id: 'a', categoria: 'x', direcao: 'maior' }, { id: 'b', categoria: 'y', direcao: 'maior' }];
+    const tb = { A: { a: 10, b: 1 }, B: { a: 5, b: 2 } };
+    expect(pontuar(ms, tb, { pesos: { y: 0 } }).B.final).toBeCloseTo(500);
+    expect(pontuar(ms, tb, { desligados: new Set(['a']) }).A.final).toBeCloseTo(500);
+  });
+
+  it('peso de indicador vira média ponderada dentro da categoria', () => {
+    const ms: Medida[] = [{ id: 'a', categoria: 'x', direcao: 'maior' }, { id: 'b', categoria: 'x', direcao: 'maior' }];
+    const tb = { A: { a: 10, b: 5 }, B: { a: 5, b: 10 } };
+    // b com peso 3: B (melhor em b) passa na frente
+    const r = pontuar(ms, tb, { pesosIndicador: { b: 3 } });
+    expect(r.A.categorias.x).toBeCloseTo((1 + 0.5 * 3) / 4);
+    expect(r.B.final!).toBeGreaterThan(r.A.final!);
+    expect(pontuar(ms, tb, { pesosIndicador: { a: 0 } }).A.indicadores.a).toBeUndefined();
+  });
+
+  it('itens que dividem um peso contam juntos como um só', () => {
+    // a1, a2 e a3 dizem a mesma coisa (um terço cada); b vale tanto quanto os três juntos
+    const ms: Medida[] = [
+      ...['a1', 'a2', 'a3'].map((id) => ({ id, categoria: 'x', direcao: 'maior' as const, fracao: 1 / 3 })),
+      { id: 'b', categoria: 'x', direcao: 'maior' },
+    ];
+    const tb = { A: { a1: 10, a2: 10, a3: 10, b: 5 }, B: { a1: 5, a2: 5, a3: 5, b: 10 } };
+    const r = pontuar(ms, tb);
+    expect(r.A.categorias.x).toBeCloseTo(0.75);
+    expect(r.B.categorias.x).toBeCloseTo(0.75);
+    // o peso do questionário multiplica a fração
+    expect(pontuar(ms, tb, { pesosIndicador: { a1: 3, a2: 3, a3: 3 } }).A.categorias.x).toBeCloseTo((3 + 0.5) / 4);
+  });
+});
+
+describe('indicadores com os dados públicos', () => {
+  const cidades = dados.cidades as unknown as Cidade[];
+
+  it('quase toda cidade tem valor em cada indicador que dá nota', () => {
+    // Brasília não tem eleição municipal, então fica sem comparecimento; a cesta do DIEESE só existe nas
+    // capitais, o aluguel do FipeZAP só nas cidades do índice e a água do SINISA (nas contas da casa) perde valores impossíveis e falta em algumas cidades (até 8% do grupo); a passagem só existe onde o aeroporto vende 300 assentos ou mais para os grandes centros (até 10%); a CAPAG do Tesouro não sai para o DF nem para quem não mandou as contas a tempo (até 3%); o resto precisa estar completo
+    const parciais: Record<string, number> = { custoCesta: cidades.filter((c) => !c.capital).length, custoAluguel: cidades.length - 30, custoCompra: cidades.length - 36, custoContas: Math.ceil(cidades.length * 0.08), passagem: Math.ceil(cidades.length * 0.1), capag: Math.ceil(cidades.length * 0.03) };
+    for (const i of INDICADORES.filter((x) => x.direcao !== 'info')) {
+      const faltam = cidades.filter((c) => !i.valor(c)).map((c) => c.nome);
+      expect(faltam.length, `${i.id}: ${faltam.join(', ')}`).toBeLessThanOrEqual(parciais[i.id] ?? 0);
+    }
+  });
+
+  it('a cesta existe em toda capital e os custos em reais ficam em faixas plausíveis', () => {
+    for (const c of cidades.filter((x) => x.capital)) expect(c.valores.cesta, c.nome).toBeTruthy();
+    // reais por mês: nem de graça, nem impossível
+    const faixa: Record<string, [number, number]> = {
+      custoCesta: [400, 1500], custoAluguel: [600, 6000], custoCompra: [150, 1500], custoGasolina: [150, 400], custoContas: [150, 600],
+    };
+    for (const [id, [min, max]] of Object.entries(faixa)) {
+      const i = INDICADORES.find((x) => x.id === id)!;
+      for (const c of cidades) {
+        const v = i.valor(c)?.v;
+        if (v === undefined) continue;
+        expect(v, `${id} em ${c.nome}`).toBeGreaterThan(min);
+        expect(v, `${id} em ${c.nome}`).toBeLessThan(max);
+      }
+    }
+  });
+
+  it('o grupo inclui a lista do dono, as maiores do Brasil e todas as capitais', () => {
+    expect(cidades.length).toBeGreaterThanOrEqual(50);
+    for (const nome of ['Juiz de Fora', 'Maringá', 'Poços de Caldas', 'São Paulo', 'Manaus']) expect(cidades.some((c) => c.nome === nome), nome).toBe(true);
+    // as 27 capitais, uma por estado e o Distrito Federal
+    expect(new Set(cidades.filter((c) => c.capital).map((c) => c.uf)).size).toBe(27);
+  });
+
+  it('as notas ficam entre 0 e 1000 e cobrem todas as categorias', () => {
+    const r = pontuar(INDICADORES, tabela(cidades, INDICADORES));
+    expect(cidades.filter((c) => !INDICADORES.some((i) => i.categoria === 'custo' && i.direcao !== 'info' && i.valor(c))).length).toBeLessThanOrEqual(2);
+    for (const c of cidades) {
+      const x = r[String(c.codigo)];
+      expect(x.final).toBeGreaterThan(0);
+      expect(x.final).toBeLessThanOrEqual(1000);
+      // sem nenhum preço (Nova Iguaçu e Belford Roxo perderam a tarifa de água do SINISA), o custo fica fora da média
+      const semPreco = !INDICADORES.some((i) => i.categoria === 'custo' && i.direcao !== 'info' && i.valor(c));
+      expect(Object.keys(x.categorias).sort()).toEqual(CATEGORIAS.map((k) => k.id).filter((k) => !(semPreco && k === 'custo')).sort());
+    }
+  });
+
+  it('distância em linha reta: São Paulo a Rio dá uns 360 km', () => {
+    expect(distanciaKm({ lat: -23.55, lon: -46.63 }, { lat: -22.91, lon: -43.17 })).toBeGreaterThan(340);
+    expect(distanciaKm({ lat: -23.55, lon: -46.63 }, { lat: -22.91, lon: -43.17 })).toBeLessThan(380);
+  });
+  it('a média geométrica puxa para baixo quem vai mal numa categoria', () => {
+    const ms: Medida[] = [
+      { id: 'a', categoria: 'x', direcao: 'maior' },
+      { id: 'b', categoria: 'y', direcao: 'maior' },
+    ];
+    // A: 1 e 0,25; B: 0,625 e 0,625. Na média comum empatam; na geométrica, A fica abaixo
+    const tb = { A: { a: 8, b: 2 }, B: { a: 5, b: 5 }, R: { a: 8, b: 8 } };
+    const r = pontuar(ms, tb);
+    expect(r.A.final!).toBeCloseTo(500);
+    expect(r.B.final!).toBeCloseTo(625);
+    const p = pontuar(ms, tb, { metodo: 'planilha' });
+    expect(p.A.final!).toBeCloseTo(p.B.final!);
+  });
+});
