@@ -210,7 +210,7 @@ export function CityScreen({ cmp, code, onBack }: {
         </div>
 
         <div className={`cidade-nota faixa-${faixaCidade(cmp, code)}`}>
-          <div className="nota-grande" title={`Nota ${notaFinal(r.final)} de 100 (${r.final === null ? '–' : (Math.floor(r.final) / 10).toFixed(1).replace('.', ',')}, cortada para baixo): média geométrica das categorias (uma categoria fraca puxa a nota para baixo de verdade), cada indicador comparado com a média das 10% melhores cidades do grupo (quem passa dela fica com 100).`}>
+          <div className="nota-grande" title={`Nota ${notaFinal(r.final)} de 100 (${r.final === null ? '–' : (Math.floor(r.final) / 10).toFixed(1).replace('.', ',')}, cortada para baixo): média geométrica das categorias e, dentro de cada uma, dos indicadores (um ponto fraco puxa a nota para baixo de verdade), cada indicador comparado com a média das 10% melhores cidades do grupo (quem passa dela fica com 100).`}>
             <span className="rotulo">Nota</span>
             <strong className="num">{notaFinal(r.final)}</strong>
             <span className="rotulo">de 100</span>
@@ -257,7 +257,7 @@ export function CityScreen({ cmp, code, onBack }: {
                         <button
                           type="button"
                           className={`categoria${peso === 0 ? ' fora' : ''}`}
-                          title={`${c.pergunta}\n${peso === 0 ? 'Fora da nota (peso zero).' : `100 = estar entre as melhores do grupo (na média das 10% melhores ou acima) em todos os indicadores.${parcial}`} Clique para ver os indicadores.`}
+                          title={`${c.pergunta}\n${peso === 0 ? 'Fora da nota (peso zero).' : `100 = estar entre as melhores do grupo (na média das 10% melhores ou acima) em todos os indicadores. É a média geométrica deles: um indicador fraco puxa a categoria para baixo.${parcial}`} Clique para ver os indicadores.`}
                           onClick={() => {
                             setAba(g.id);
                             document.getElementById('detalhe')?.scrollIntoView({ block: 'start' });

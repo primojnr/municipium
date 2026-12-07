@@ -5,10 +5,14 @@
 // dono: com a melhor sozinha, uma cidade que dispara (Porto Seguro em restaurantes, pelo turismo) achatava
 // todas as outras. O dono comparou a média das 3 melhores e a das 10% e achou a das 10% mais realista,
 // "menos idealizada": cada cidade é comparada com as boas, não com a melhor. Na planilha era a melhor.
-// Nota da categoria = média dos seus indicadores; nota final = média geométrica das categorias × 1000.
+// Nota da categoria = média geométrica dos seus indicadores; nota final = média geométrica das categorias × 1000.
 // A geométrica (a do IDH desde 2010) entrou em 2026-12-05, a pedido do dono: na média comum, uma categoria
 // muito baixa some entre as boas; na geométrica, ela puxa a nota para baixo de verdade. A média comum da
 // planilha continua disponível (opção metodo: 'planilha') e é o que o teste confere contra o Painel.
+// Dentro da categoria a média também é geométrica desde 2026-12-07, a pedido do dono, depois de corrigir o que se
+// media no avião (os destinos diretos deixavam 173 cidades perto de zero): um item fraco não some entre os bons.
+// Com piso de 0,1 por item (PISO_INDICADOR): a cidade que não tem a coisa (sem ônibus urbano, sem UTI) conta 10,
+// e não 0, e um item zerado num grupo de seis tira um terço da categoria, e não a metade.
 // Pesos (categoria e indicador) transformam as médias em médias ponderadas. Há dois andares: o peso de base,
 // que é a visão da nota (desde 2026-12-06, a pedido do dono: a cidade preparada para as pessoas, hoje e no
 // futuro; campo peso do indicador e opção base das categorias), e o do usuário por cima, que multiplica o de
@@ -71,6 +75,8 @@ export interface Opcoes {
 
 /** piso de cada categoria na média geométrica: uma categoria perto de zero não zera a cidade inteira */
 const PISO_CATEGORIA = 0.02;
+/** piso de cada indicador na média geométrica da categoria: o item zerado conta 0,1 e não derruba a categoria */
+export const PISO_INDICADOR = 0.1;
 
 /** valores[cidade][indicador], e o fator da porta em valores[cidade]['porta:' + indicador] */
 export type Tabela = Record<string, Record<string, number | null | undefined>>;
@@ -138,14 +144,15 @@ export function pontuar(medidas: Medida[], tabela: Tabela, op: Opcoes = {}): Rec
       indicadores[m.id] = n;
       const c = (somas[m.categoria] ??= { s: 0, n: 0 });
       const w = pesoInd(m);
-      c.s += n * w;
+      // média comum (planilha) ou geométrica: soma dos logaritmos, pesados
+      c.s += (planilha ? n : Math.log(Math.max(n, PISO_INDICADOR))) * w;
       c.n += w;
     }
     const categorias: Record<string, number> = {};
     const cobertura: Record<string, number> = {};
     let s = 0, w = 0;
     for (const [cat, { s: soma, n }] of Object.entries(somas)) {
-      categorias[cat] = soma / n;
+      categorias[cat] = planilha ? soma / n : Math.exp(soma / n);
       // o que falta não infla o vizinho: a categoria pesa pela parte medida (a planilha não fazia isso)
       cobertura[cat] = planilha ? 1 : Math.min(1, n / total[cat]);
       const peso = (op.pesos?.[cat] ?? 1) * (op.base?.[cat] ?? 1) * cobertura[cat];

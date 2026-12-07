@@ -93,7 +93,8 @@ describe('método da planilha', () => {
     const tb = { A: { a: 10, b: 5 }, B: { a: 5, b: 10 } };
     // b com peso 3: B (melhor em b) passa na frente
     const r = pontuar(ms, tb, { pesosIndicador: { b: 3 } });
-    expect(r.A.categorias.x).toBeCloseTo((1 + 0.5 * 3) / 4);
+    // média geométrica ponderada: 1 com peso 1 e 0,5 com peso 3
+    expect(r.A.categorias.x).toBeCloseTo(0.5 ** (3 / 4));
     expect(r.B.final!).toBeGreaterThan(r.A.final!);
     expect(pontuar(ms, tb, { pesosIndicador: { a: 0 } }).A.indicadores.a).toBeUndefined();
   });
@@ -106,10 +107,23 @@ describe('método da planilha', () => {
     ];
     const tb = { A: { a1: 10, a2: 10, a3: 10, b: 5 }, B: { a1: 5, a2: 5, a3: 5, b: 10 } };
     const r = pontuar(ms, tb);
-    expect(r.A.categorias.x).toBeCloseTo(0.75);
-    expect(r.B.categorias.x).toBeCloseTo(0.75);
+    expect(r.A.categorias.x).toBeCloseTo(Math.SQRT1_2);
+    expect(r.B.categorias.x).toBeCloseTo(Math.SQRT1_2);
     // o peso do questionário multiplica a fração
-    expect(pontuar(ms, tb, { pesosIndicador: { a1: 3, a2: 3, a3: 3 } }).A.categorias.x).toBeCloseTo((3 + 0.5) / 4);
+    expect(pontuar(ms, tb, { pesosIndicador: { a1: 3, a2: 3, a3: 3 } }).A.categorias.x).toBeCloseTo(0.5 ** (1 / 4));
+  });
+
+  it('dentro da categoria a média também é geométrica, com piso de 0,1 por item', () => {
+    const ms: Medida[] = [{ id: 'a', categoria: 'x', direcao: 'maior' }, { id: 'b', categoria: 'x', direcao: 'maior' }];
+    // A: 1 e 0,25; B: 0,625 e 0,625. Na média comum empatam; na geométrica, A fica com 0,5
+    const tb = { A: { a: 8, b: 2 }, B: { a: 5, b: 5 }, R: { a: 8, b: 8 } };
+    const r = pontuar(ms, tb);
+    expect(r.A.categorias.x).toBeCloseTo(0.5);
+    expect(r.B.categorias.x).toBeCloseTo(0.625);
+    // o item zerado conta 0,1: a categoria fica em raiz de 0,1, e não em zero
+    expect(pontuar(ms, { A: { a: 8, b: 0 }, R: { a: 8, b: 8 } }).A.categorias.x).toBeCloseTo(Math.sqrt(0.1));
+    // o método da planilha segue com a média comum
+    expect(pontuar(ms, tb, { metodo: 'planilha' }).A.categorias.x).toBeCloseTo(0.625);
   });
 });
 
