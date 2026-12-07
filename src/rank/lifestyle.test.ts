@@ -21,7 +21,7 @@ describe('questionário de estilo de vida', () => {
   it('pesos multiplicam, arredondam e ficam entre 0 e 3', () => {
     const pp = pesosDoPerfil({ trabalho: ['remoto'], locomocao: ['coletivo'], viagem: ['mes'], livre: ['cultura', 'sair'] });
     expect(pp.pesosInd.ate30).toBe(0); // remoto zera, mesmo andando de ônibus
-    expect(pp.pesosInd.aeroporto).toBe(3);
+    expect(pp.pesosInd.tempoVoo).toBe(3);
     expect(pp.pesos.encontrar).toBe(3); // sair e cultura: 2 × 2 = 4, limitado a 3
     expect(pp.pesosInd.renda).toBe(0); // a renda vem junto
     expect(pp.pesos.pagar).toBe(2); // e o custo de vida pesa mais
@@ -47,7 +47,7 @@ describe('questionário de estilo de vida', () => {
     const sp = cidades.find((c) => c.nome === 'São Paulo')!;
     const m = motivos(String(sp.codigo), res, INDICADORES, pp);
     expect(m.length).toBeGreaterThan(0);
-    expect(m.map((x) => x.indicador.id).some((id) => ['destinos', 'aeroporto', 'passagem', 'equipCultura', 'cultura'].includes(id))).toBe(true);
+    expect(m.map((x) => x.indicador.id).some((id) => ['tempoVoo', 'passagem', 'equipCultura', 'cultura'].includes(id))).toBe(true);
   });
 });
 

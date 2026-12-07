@@ -42,7 +42,7 @@ export interface Lugar {
 export interface Porta {
   fator: number;
   texto: string;
-  /** nome curto do que falta, para o selo da cidade ("Sem aeroporto"); só quando fator é zero */
+  /** nome curto do que falta, para o selo da cidade ("Sem ônibus urbano"); só quando fator é zero */
   selo?: string;
 }
 
@@ -65,8 +65,8 @@ export interface Indicador extends Medida {
   /** como o número aparece, quando não é só o número (a nota da CAPAG em letra, o saldo com sinal) */
   texto?: (v: number) => string;
   /**
-   * a porta: quando a cidade não tem a coisa medida (sem aeroporto, sem ônibus urbano, sem UTI), o fator da nota
-   * (0 = não tem, o item vale zero; entre 0 e 1 = tem, mas longe) e o porquê, para a dica; null se tem
+   * a porta: quando a cidade não tem a coisa medida (sem ônibus urbano, sem UTI, sem CAPS), o fator da nota
+   * (0 = não tem, o item vale zero; entre 0 e 1 = tem, mas só em parte) e o porquê, para a dica; null se tem
    */
   porta?: (c: Cidade) => Porta | null;
   /** quando o item não se aplica à cidade (a colada não fica perto da metrópole: está dentro dela), o porquê;
@@ -216,6 +216,7 @@ const emReais = (id: string, quantidade: number) => (c: Cidade): Valor | null =>
 /** Aluguel e compra são as duas formas de pagar a casa, o maior gasto da família: um item inteiro cada. */
 const MORAR_JUNTOS = 'Aluguel e compra são as duas formas de pagar a casa, o maior gasto da família: cada um vale um item inteiro, e juntos pesam o dobro das contas da casa, do IPTU ou da cesta.';
 /** A segurança da água e as perdas na rede respondem a mesma pergunta (a água falta?) e dividem um peso só. */
+const AVIAO_JUNTOS = 'O tempo até um voo e a passagem contam juntos como um item só, metade cada: os dois dizem se dá para sair da cidade de avião.';
 const AGUA_JUNTAS = 'A segurança da água e a água perdida na rede contam juntas como um item só, metade cada: as duas dizem se a água falta.';
 /** Os dois IDEB do fundamental medem a mesma escola, e por isso dividem um peso só. */
 const FUNDAMENTAL_JUNTO = 'Os dois IDEB do fundamental contam juntos como um item só, metade cada.';
@@ -255,9 +256,10 @@ function contasDaCasa(c: Cidade): Valor | null {
 
 /**
  * "Não sei" não é "não tenho" (desde 2026-12-05, a pedido do dono). O preço do m² que ninguém mediu fica sem
- * informação e fora da conta; a cidade sem ônibus urbano, sem aeroporto ou sem UTI não tem a coisa, e isso pesa:
- * os itens que dependem dela valem zero, e a tela mostra um selo. Quem tem a coisa e a tem mal (ônibus com ponto
- * em 2% das ruas) continua medido pelo número. O questionário pode tirar o peso (quem quase não voa).
+ * informação e fora da conta; a cidade sem ônibus urbano ou sem UTI não tem a coisa, e isso pesa: os itens que
+ * dependem dela valem zero, e a tela mostra um selo. Quem tem a coisa e a tem mal (ônibus com ponto em 2% das
+ * ruas) continua medido pelo número. O aeroporto foi porta até 2026-12-07 (zerava tudo a partir de 120 km em
+ * linha reta); agora conta o tempo até um voo, que cai aos poucos e nunca zera.
  */
 function comPorta(i: Indicador, porta: (c: Cidade) => Porta | null): Indicador {
   return { ...i, porta };
@@ -265,27 +267,7 @@ function comPorta(i: Indicador, porta: (c: Cidade) => Porta | null): Indicador {
 /** A cidade colada: do arranjo populacional do IBGE, sem ser o núcleo dele (Osasco, Canoas, Contagem). */
 export const colada = (c: Cidade) => !!c.arranjo && c.arranjo.nucleo !== c.codigo;
 
-/** Até onde o aeroporto é da cidade: uma hora de estrada, mais ou menos (os mesmos raios de tools/dados/baixar.mjs). */
-export const RAIO_AEROPORTO_KM = 60;
-/** Daí até aqui, o aeroporto mais perto ainda conta, cada vez menos; mais longe, a cidade não tem aeroporto. */
-export const ALCANCE_AEROPORTO_KM = 120;
 const VALE_ZERO = 'o item vale zero na nota.';
-function portaAeroporto(c: Cidade): Porta | null {
-  const d = n(c, 'aeroportoKm')?.v as number | undefined;
-  if (d === undefined || d <= RAIO_AEROPORTO_KM) return null;
-  if (d >= ALCANCE_AEROPORTO_KM) {
-    return {
-      fator: 0,
-      selo: 'Sem aeroporto',
-      texto: `Não há aeroporto com voo regular a até ${ALCANCE_AEROPORTO_KM} km (o mais perto fica a ${formatar(d, 0)} km): sem aeroporto, os destinos com voo direto e a passagem valem zero na nota.`,
-    };
-  }
-  const fator = (ALCANCE_AEROPORTO_KM - d) / (ALCANCE_AEROPORTO_KM - RAIO_AEROPORTO_KM);
-  return {
-    fator,
-    texto: `O aeroporto mais perto com voo regular fica a ${formatar(d, 0)} km, mais de uma hora de estrada: a nota deste item vale ${formatar(fator * 100, 0)}% (inteira até ${RAIO_AEROPORTO_KM} km, zero a partir de ${ALCANCE_AEROPORTO_KM} km).`,
-  };
-}
 
 /** Indicadores que já existem no código mas esperam o dado de quase todas as cidades para entrar. */
 export const EM_ESPERA = new Set(['pracaPerto', 'terraBaixa']);
@@ -340,15 +322,12 @@ export const INDICADORES: Indicador[] = [
     (c) => (n(c, 'onibusUrbano')?.v === 0 && ((n(c, 'pontoOnibus')?.v as number | undefined) ?? 0) < 3
       ? { fator: 0, selo: 'Sem ônibus urbano', texto: `A prefeitura informa que a cidade não tem ônibus urbano (IBGE, MUNIC 2024), e o Censo achou ponto de ônibus em menos de 3% das ruas: sem ônibus, ${VALE_ZERO}` }
       : null)),
-  ind('aeroporto', 'Aeroporto com voos', 'chegar', 'menor', 'km', 0,
-    'Distância em linha reta até o aeroporto mais perto com voo regular (pelo menos dois por semana nos últimos 12 meses), a qualquer distância. Até 30 km conta como igual. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
-    bruto('aeroportoKm'), 30, 1 / 3),
-  comPorta(ind('destinos', 'Destinos com voo direto', 'chegar', 'maior', 'cidades', 0,
-    'Cidades com voo direto pelo menos uma vez por semana, saindo do aeroporto de referência: o de mais voos a até 60 km (perto de uma hora de estrada). Sem nenhum a essa distância, vale o mais perto, e a nota cai com a distância até zerar em 120 km: mais longe, a cidade não tem aeroporto e o item vale zero. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
-    bruto('destinosDiretos'), undefined, 1 / 3), portaAeroporto),
-  comPorta(ind('passagem', 'Passagem para os grandes centros', 'chegar', 'menor', 'R$', 0,
-    'Preço médio das passagens vendidas nos últimos 6 meses saindo do aeroporto de referência (o de mais voos a até 60 km; sem nenhum, o mais perto, e a nota cai com a distância até zerar em 120 km) para São Paulo, Rio ou Brasília (ida, com ou sem conexão), pesado pelos assentos. Sem informação quando o aeroporto vendeu poucas; sem aeroporto a até 120 km, vale zero. Os três itens de avião (aeroporto, destinos e passagem) contam juntos como um só, um terço cada: sem isso, morar ao lado de uma metrópole contava quatro vezes.',
-    bruto('passagemCentros'), undefined, 1 / 3), portaAeroporto),
+  ind('tempoVoo', 'Tempo até um voo', 'chegar', 'menor', 'h', 1,
+    `Horas de estrada de carro, sem trânsito, até o aeroporto que dá o menor tempo até um voo (OSRM, sobre o mapa do OpenStreetMap). Até 1 hora conta como igual, e a nota cai aos poucos: 2 horas valem metade, 4 horas um quarto. O aeroporto com voo em menos de 7 dias por semana conta como mais longe, na proporção: com voo em metade dos dias, vale o dobro do tempo. ${AVIAO_JUNTOS}`,
+    bruto('tempoVoo'), 1, 1 / 2),
+  ind('passagem', 'Passagem para os grandes centros', 'chegar', 'menor', 'R$', 0,
+    `Preço médio das passagens vendidas nos últimos 6 meses para São Paulo, Rio ou Brasília (ida, com ou sem conexão), pesado pelos assentos, saindo do aeroporto do tempo até um voo. Sem informação quando o aeroporto vendeu poucas. ${AVIAO_JUNTOS}`,
+    bruto('passagemCentros'), undefined, 1 / 2),
   // só informam
   // a metrópole saiu da nota em 2026-12-06, a pedido do dono: estar perto dela não diz se a cidade está preparada
   // para quem mora; a ligação com o resto do país fica no avião
@@ -361,8 +340,14 @@ export const INDICADORES: Indicador[] = [
   ind('gente', 'Gente a até 150 km', 'chegar', 'info', 'mi hab.', 1,
     'Moradores dos outros municípios com a sede a até 150 km (cerca de duas horas de estrada), sem contar a própria cidade. Fica fora da nota: põe no topo o subúrbio colado numa metrópole.',
     bruto('genteEmVolta')),
+  ind('destinos', 'Destinos com voo direto', 'chegar', 'info', 'cidades', 0,
+    'Cidades com voo direto pelo menos uma vez por semana, saindo do aeroporto do tempo até um voo. Fica fora da nota desde 2026-12-07: mede o tamanho do aeroporto, e não o acesso (de um aeroporto com voo todo dia, chega-se ao país inteiro com uma conexão).',
+    bruto('destinosDiretos')),
+  ind('aeroporto', 'Aeroporto com voos', 'chegar', 'info', 'km', 0,
+    'Distância em linha reta até o aeroporto mais perto com voo regular (pelo menos dois por semana nos últimos 12 meses). Na nota conta o tempo até um voo, pela estrada.',
+    bruto('aeroportoKm')),
   ind('voos', 'Voos por semana', 'chegar', 'info', 'voos', 0,
-    'Decolagens regulares por semana no aeroporto de referência (o de mais voos a até 60 km), média dos últimos 12 meses.', bruto('voosSemana')),
+    'Decolagens regulares por semana no aeroporto do tempo até um voo, média dos últimos 12 meses.', bruto('voosSemana')),
   ind('aeroportoIntl', 'Aeroporto internacional', 'chegar', 'info', 'km', 0,
     'Distância em linha reta até o aeroporto mais perto com voo internacional regular toda semana.',
     bruto('aeroportoIntlKm')),
@@ -711,7 +696,7 @@ const BONS: Record<string, string> = {
   mortinf: 'Baixa mortalidade infantil',
   homicidios: 'Poucos homicídios',
   pm25: 'Ar mais limpo',
-  aeroporto: 'Aeroporto perto',
+  tempoVoo: 'Voo perto de casa',
   passagem: 'Passagem barata para os grandes centros',
   metropole: 'Metrópole perto',
   custoCesta: 'Cesta básica mais barata',

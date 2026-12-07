@@ -55,7 +55,7 @@ export const PERGUNTAS: Pergunta[] = [
     dica: 'O mercado de trabalho da cidade conta mais para quem depende dele.',
     quando: (r) => marcou(r, 'trabalho', 'presencial', 'hibrido', 'buscando'),
     opcoes: [
-      { id: 'tecnologia', rotulo: 'Tecnologia, ciência ou finanças', ind: { renda: 2, internetRapida: 2, destinos: 2 } },
+      { id: 'tecnologia', rotulo: 'Tecnologia, ciência ou finanças', ind: { renda: 2, internetRapida: 2, tempoVoo: 2 } },
       { id: 'profissional', rotulo: 'Saúde, educação ou serviço público', ind: { formalidade: 2 } },
       { id: 'negocio', rotulo: 'Comércio, serviços ou negócio próprio', ind: { renda: 2, nivelOcupacao: 2 } },
       { id: 'industria', rotulo: 'Indústria, agro ou construção', ind: { formalidade: 2, nivelOcupacao: 2 } },
@@ -114,11 +114,11 @@ export const PERGUNTAS: Pergunta[] = [
   },
   {
     id: 'viagem', titulo: 'Você viaja de avião?', max: 1,
-    dica: 'Para quem voa sempre, aeroporto perto, muitos destinos diretos e passagem barata economizam horas e dinheiro.',
+    dica: 'Para quem voa sempre, um voo perto de casa e passagem barata economizam horas e dinheiro.',
     opcoes: [
-      { id: 'nunca', rotulo: 'Quase nunca', ind: { aeroporto: 0, destinos: 0, passagem: 0 } },
+      { id: 'nunca', rotulo: 'Quase nunca', ind: { tempoVoo: 0, passagem: 0 } },
       { id: 'ano', rotulo: 'Algumas vezes por ano', ind: { passagem: 2 } },
-      { id: 'mes', rotulo: 'Todo mês', ind: { aeroporto: 3, destinos: 3, passagem: 3 } },
+      { id: 'mes', rotulo: 'Todo mês', ind: { tempoVoo: 3, passagem: 3 } },
     ],
   },
   {

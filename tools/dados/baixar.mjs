@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { formaDasCidades } from './forma.mjs';
 import { lugaresDasCidades } from './cnefe.mjs';
 import { pracasPerto, terraBaixa } from './vizinhanca.mjs';
+import { minutosAte, aeroportoDaCidade, candidatos, horas, TODO_DIA } from './estrada.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'src/data/cidades.json');
@@ -1471,10 +1472,9 @@ try {
 // ---------------------------------------------------------------- acesso
 // Como se sai da cidade e se chega nela, tudo de fonte pública:
 // - aeroportos (ANAC): voos regulares dos últimos 12 meses (Dados Estatísticos do Transporte Aéreo) e a
-//   posição de cada aeroporto (lista de aeródromos públicos). Aeroporto de referência da cidade = o de mais
-//   voos a até 60 km (perto de uma hora de estrada); sem nenhum, a cidade não tem aeroporto de referência e
-//   fica sem destinos, voos e passagem (desde 2026-12-05, a pedido do dono: antes valia o mais perto a qualquer
-//   distância, e Irecê levava os destinos de Petrolina, a 257 km). A distância até o mais perto continua.
+//   posição de cada aeroporto (lista de aeródromos públicos). Aeroporto de referência da cidade = o de menor
+//   tempo até um voo (tempo de estrada pelo OSRM, em tools/dados/estrada.mjs, dividido pela parte dos dias com
+//   voo), desde 2026-12-07. A distância em linha reta até o mais perto continua, só para informar.
 // - passagem (ANAC, tarifas aéreas domésticas): média do que foi vendido nos últimos 6 meses saindo do
 //   aeroporto de referência para São Paulo, Rio ou Brasília, pesada pelos assentos.
 // - portos (ANTAQ): portos organizados (públicos) em operação.
@@ -1558,29 +1558,40 @@ try {
 const comVoo = [...aeroportos.values()].filter((a) => a.voos >= 104);
 const internacionais = comVoo.filter((a) => a.intl >= 52);
 const FONTE_VOOS = 'ANAC, Dados Estatísticos do Transporte Aéreo (voos regulares)';
-/**
- * Até onde o aeroporto ainda é da cidade: uma hora de estrada, mais ou menos. Sem nenhum a essa distância, vale o
- * mais perto até ALCANCE_AEROPORTO, e a nota dos destinos e da passagem cai com a distância (src/rank/indicators.ts);
- * mais longe, a cidade não tem aeroporto e esses itens valem zero.
- */
-const RAIO_AEROPORTO = 60;
-const ALCANCE_AEROPORTO = 120;
+const FONTE_TEMPO_VOO = 'ANAC (voos regulares) e OSRM sobre o OpenStreetMap (tempo de estrada)';
+// O aeroporto de referência da cidade é o de menor tempo até um voo (tools/dados/estrada.mjs): tempo de estrada,
+// em que até uma hora conta igual, dividido pela parte dos dias com voo. Dele saem os destinos, os voos por semana
+// e a passagem. Desde 2026-12-07; antes era o de mais voos a até 60 km em linha reta, e sem nenhum a até 120 km
+// a cidade ficava sem aeroporto e os itens do avião valiam zero.
 const referencia = new Map(); // código da cidade → aeroporto
+const CACHE_ESTRADA = path.join(CACHE, 'estrada');
+const paraTempo = comVoo.map((a) => ({ id: a.oaci, lat: a.lat, lon: a.lon, voosSemana: a.voos / 52, destinos: [...a.destinos.values()].filter((v) => v >= 52).length, a }));
+let semTempo = 0;
+const nomeA = (a) => `${a.nome} (${a.oaci}), em ${a.cidade}`;
 for (const c of cities) {
   if (!comVoo.length) break;
   const perto = comVoo.map((a) => ({ a, d: km(c, a) })).sort((x, y) => x.d - y.d);
-  const ref = perto.filter((x) => x.d <= RAIO_AEROPORTO).sort((x, y) => y.a.voos - x.a.voos)[0] ?? (perto[0].d <= ALCANCE_AEROPORTO ? perto[0] : undefined);
-  const nomeA = (a) => `${a.nome} (${a.oaci}), em ${a.cidade}`;
   set(c, 'aeroportoKm', perto[0].d, periodoVoos, FONTE_VOOS);
   c.valores.aeroportoKm && (c.valores.aeroportoKm.obs = nomeA(perto[0].a));
-  if (ref) {
-    referencia.set(c.codigo, ref.a);
-    const destinos = [...ref.a.destinos.values()].filter((v) => v >= 52).length;
-    set(c, 'destinosDiretos', destinos, periodoVoos, FONTE_VOOS);
-    c.valores.destinosDiretos && (c.valores.destinosDiretos.obs = `${nomeA(ref.a)}, ${formatoBR(ref.a.voos / 52)} voos por semana${ref.d > RAIO_AEROPORTO ? `, a ${formatoBR(ref.d)} km` : ''}`);
-    set(c, 'voosSemana', ref.a.voos / 52, periodoVoos, FONTE_VOOS);
-    c.valores.voosSemana && (c.valores.voosSemana.obs = nomeA(ref.a));
+  const alvos = candidatos(c, paraTempo, km);
+  const minutos = await minutosAte(c, alvos, CACHE_ESTRADA);
+  const ref = minutos && aeroportoDaCidade(minutos, alvos);
+  if (!ref) {
+    semTempo++;
+    continue;
   }
+  referencia.set(c.codigo, ref.a.a);
+  set(c, 'tempoVoo', ref.tempo / 60, periodoVoos, FONTE_TEMPO_VOO);
+  const devagar = ref.a.voosSemana < TODO_DIA ? `; com voo em menos dias, conta como ${horas(ref.tempo)}` : '';
+  c.valores.tempoVoo.obs = `${nomeA(ref.a.a)}: ${horas(ref.minutos)} de estrada, ${formatoBR(ref.a.voosSemana)} voos por semana${devagar}`;
+  set(c, 'destinosDiretos', ref.a.destinos, periodoVoos, FONTE_VOOS);
+  c.valores.destinosDiretos.obs = `${nomeA(ref.a.a)}, ${formatoBR(ref.a.voosSemana)} voos por semana, a ${horas(ref.minutos)} de estrada`;
+  set(c, 'voosSemana', ref.a.voosSemana, periodoVoos, FONTE_VOOS);
+  c.valores.voosSemana.obs = nomeA(ref.a.a);
+}
+if (semTempo) log(`  tempo até um voo: o roteador não respondeu para ${semTempo} cidades`);
+for (const c of cities) {
+  if (!comVoo.length) break;
   if (internacionais.length) {
     const i = internacionais.map((a) => ({ a, d: km(c, a) })).sort((x, y) => x.d - y.d)[0];
     set(c, 'aeroportoIntlKm', i.d, periodoVoos, `${FONTE_VOOS}, com voo internacional toda semana`);

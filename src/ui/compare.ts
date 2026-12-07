@@ -29,8 +29,11 @@ export interface Preferencias {
 /** Quantas cidades cabem lado a lado. */
 export const MAX_LADO_A_LADO = 4;
 
-/** 2 = as nove categorias de 2026-12-06 (Andar, Chegar, Encontrar…); 3 = Pagar, a décima, de 2026-12-07. */
-const VERSAO = 3;
+/**
+ * 2 = as nove categorias de 2026-12-06 (Andar, Chegar, Encontrar…); 3 = Pagar, a décima, de 2026-12-07; 4 = o
+ * tempo até um voo no lugar do aeroporto e dos destinos, também de 2026-12-07 (o questionário pesava esses dois).
+ */
+const VERSAO = 4;
 
 const VAZIO: Preferencias = { pesos: {}, pesosInd: {}, desligados: [], lugares: [], escolhidas: [], perfil: null, versao: VERSAO };
 

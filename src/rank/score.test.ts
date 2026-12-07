@@ -118,18 +118,18 @@ describe('indicadores com os dados públicos', () => {
 
   it('quase toda cidade tem valor em cada indicador que dá nota', () => {
     // Brasília não tem eleição municipal, então fica sem comparecimento; a cesta do DIEESE só existe nas
-    // capitais, o aluguel do FipeZAP só nas cidades do índice e a água do SINISA (nas contas da casa) perde valores impossíveis e falta em algumas cidades (até 8% do grupo); a passagem só existe onde o aeroporto vende 300 assentos ou mais para os grandes centros (até 12%, contando os aeroportos pequenos a 60–120 km); a CAPAG do Tesouro não sai para o DF nem para quem não mandou as contas a tempo (até 3%); as perdas de água do SINISA perdem os valores impossíveis (Belém e as vizinhas com 99,9%; até 6%); a área de risco só existe onde o IBGE e o Cemaden mapearam (metade do grupo); o resto precisa estar completo
+    // capitais, o aluguel do FipeZAP só nas cidades do índice e a água do SINISA (nas contas da casa) perde valores impossíveis e falta em algumas cidades (até 8% do grupo); a passagem só existe onde o aeroporto vende 300 assentos ou mais para os grandes centros (até 4%); a CAPAG do Tesouro não sai para o DF nem para quem não mandou as contas a tempo (até 3%); as perdas de água do SINISA perdem os valores impossíveis (Belém e as vizinhas com 99,9%; até 6%); a área de risco só existe onde o IBGE e o Cemaden mapearam (metade do grupo); o resto precisa estar completo
     const semMapa = cidades.filter((c) => c.valores.risco?.obs === 'Sem área de risco mapeada').length;
-    const parciais: Record<string, number> = { custoCesta: cidades.filter((c) => !c.capital).length, custoAluguel: cidades.length - 30, custoCompra: cidades.length - 36, custoContas: Math.ceil(cidades.length * 0.08), passagem: Math.ceil(cidades.length * 0.12), capag: Math.ceil(cidades.length * 0.03), ciclovia: 3, perdasAgua: Math.ceil(cidades.length * 0.06), forarisco: semMapa };
+    const parciais: Record<string, number> = { custoCesta: cidades.filter((c) => !c.capital).length, custoAluguel: cidades.length - 30, custoCompra: cidades.length - 36, custoContas: Math.ceil(cidades.length * 0.08), passagem: Math.ceil(cidades.length * 0.04), capag: Math.ceil(cidades.length * 0.03), ciclovia: 3, perdasAgua: Math.ceil(cidades.length * 0.06), forarisco: semMapa };
     expect(semMapa).toBeLessThan(cidades.length * 0.6);
     for (const i of INDICADORES.filter((x) => x.direcao !== 'info')) {
-      // quem não tem a coisa medida (sem aeroporto a até 120 km) fica sem o número, mas com a porta fechada
+      // quem não tem a coisa medida (sem ônibus urbano) pode ficar sem o número, mas com a porta fechada
       const faltam = cidades.filter((c) => !i.valor(c) && i.porta?.(c)?.fator !== 0).map((c) => c.nome);
       expect(faltam.length, `${i.id}: ${faltam.join(', ')}`).toBeLessThanOrEqual(parciais[i.id] ?? 0);
     }
   });
 
-  it('não ter não é não saber: quem não tem a coisa vale zero, quem tem longe vale menos, quem tem conta inteiro', () => {
+  it('não ter não é não saber: quem não tem a coisa vale zero, quem tem conta pelo número', () => {
     const cidade = (nome: string) => cidades.find((c) => c.nome === nome)!;
     const codigo = (nome: string) => String(cidade(nome).codigo);
     const ind = (id: string) => INDICADORES.find((i) => i.id === id)!;
@@ -140,27 +140,36 @@ describe('indicadores com os dados públicos', () => {
     expect(selos(cidade('Patos')).map((x) => x.selo)).toContain('Sem ônibus urbano');
     expect(ind('pontoOnibus').porta?.(cidade('Mossoró'))).toBeNull();
     expect(r[codigo('Mossoró')].indicadores.pontoOnibus).toBeGreaterThan(0);
-    // Irecê fica a mais de 120 km de um aeroporto com voo: destinos e passagem valem zero, mesmo sem número
-    expect(ind('destinos').valor(cidade('Irecê'))).toBeNull();
-    expect(r[codigo('Irecê')].indicadores.destinos).toBe(0);
-    expect(r[codigo('Irecê')].indicadores.passagem).toBe(0);
-    expect(selos(cidade('Irecê')).map((x) => x.selo)).toContain('Sem aeroporto');
-    // Sorocaba tem Viracopos a 63 km: conta o mesmo aeroporto de Campinas, só que quase inteiro (95%), e sem selo
-    const soro = ind('destinos').porta?.(cidade('Sorocaba'));
-    expect(soro?.fator).toBeGreaterThan(0.9);
-    expect(soro?.fator).toBeLessThan(1);
-    expect(ind('destinos').valor(cidade('Sorocaba'))?.v).toBe(ind('destinos').valor(cidade('Campinas'))?.v);
-    expect(r[codigo('Sorocaba')].indicadores.destinos).toBeCloseTo(r[codigo('Campinas')].indicadores.destinos * soro!.fator);
-    expect(selos(cidade('Sorocaba'))).toEqual([]);
-    // Uberlândia tem o dela
-    expect(ind('destinos').porta?.(cidade('Uberlândia'))).toBeNull();
     // Santa Adélia não tem UTI nenhuma nem CAPS; Tangará tem UTI, só que fora do SUS, e continua com o número
     expect(r[codigo('Santa Adélia')].indicadores.uti).toBe(0);
     expect(r[codigo('Santa Adélia')].indicadores.caps).toBe(0);
     expect(ind('uti').porta?.(cidade('Tangará da Serra'))).toBeNull();
-    // quem quase não voa (peso zero nos itens do avião) não paga pela falta de aeroporto
-    const semVoo = pontuar(INDICADORES, tabela(cidades, INDICADORES), { pesosIndicador: { aeroporto: 0, destinos: 0, passagem: 0 } });
-    expect(semVoo[codigo('Irecê')].indicadores.destinos).toBeUndefined();
+  });
+
+  it('o avião conta pelo tempo até um voo, que cai aos poucos e nunca zera', () => {
+    const cidade = (nome: string) => cidades.find((c) => c.nome === nome)!;
+    const codigo = (nome: string) => String(cidade(nome).codigo);
+    const ind = (id: string) => INDICADORES.find((i) => i.id === id)!;
+    const r = pontuar(INDICADORES, tabela(cidades, INDICADORES));
+    const tempo = (nome: string) => ind('tempoVoo').valor(cidade(nome))!.v;
+    // toda cidade tem o tempo, e ninguém fica sem aeroporto: Irecê, a 7 horas de Petrolina, vale pouco, mas não zero
+    expect(cidades.every((c) => ind('tempoVoo').valor(c))).toBe(true);
+    expect(tempo('Irecê')).toBeGreaterThan(5);
+    expect(r[codigo('Irecê')].indicadores.tempoVoo).toBeGreaterThan(0.1);
+    expect(r[codigo('Irecê')].indicadores.tempoVoo).toBeLessThan(0.2);
+    expect(selos(cidade('Irecê')).map((x) => x.selo)).not.toContain('Sem aeroporto');
+    // até uma hora conta igual: Campinas (Viracopos a 23 min) e Barueri (Guarulhos a 45 min) valem o mesmo
+    expect(tempo('Campinas')).toBe(1);
+    expect(r[codigo('Barueri')].indicadores.tempoVoo).toBe(1);
+    // Sorocaba voa de Viracopos, a 1 hora de estrada: o mesmo aeroporto e a mesma passagem de Campinas
+    expect(ind('passagem').valor(cidade('Sorocaba'))?.v).toBe(ind('passagem').valor(cidade('Campinas'))?.v);
+    // Vilhena tem voo 4 vezes por semana no aeroporto dela: conta como 1h40, e não as 11 horas até Porto Velho
+    expect(tempo('Vilhena')).toBeCloseTo(100 / 60, 1);
+    // destinos diretos só informam (medem o tamanho do aeroporto, não o acesso)
+    expect(ind('destinos').direcao).toBe('info');
+    // quem quase não voa (peso zero nos itens do avião) não paga pela distância
+    const semVoo = pontuar(INDICADORES, tabela(cidades, INDICADORES), { pesosIndicador: { tempoVoo: 0, passagem: 0 } });
+    expect(semVoo[codigo('Irecê')].indicadores.tempoVoo).toBeUndefined();
   });
 
   it('a porta: zero vale nota zero sem número; o fator encolhe a nota; quem tem só em parte fica fora da referência', () => {

@@ -27,7 +27,7 @@ export function Creditos() {
     <footer className="creditos">
       Dados: IBGE (Censo 2022, grade estatística, MUNIC, malhas), INEP, Ministério da Saúde, DataSUS, Ipea, TSE, DIEESE, FipeZAP, ANP,
       ANEEL, SINISA, Tesouro Nacional (SICONFI), ANAC, ANTAQ, Ministério do Turismo, MIDR (S2iD), ANA (Atlas Águas), MapBiomas,
-      Natural Earth. Clima: ERA5 e CMIP6 via Open-Meteo, CAMS. Mapas da OpenStreetMap: © colaboradores do OpenStreetMap.
+      Natural Earth. Clima: ERA5 e CMIP6 via Open-Meteo, CAMS. Mapas e tempo de estrada (OSRM) da OpenStreetMap: © colaboradores do OpenStreetMap.
     </footer>
   );
 }

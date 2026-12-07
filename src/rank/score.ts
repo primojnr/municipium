@@ -20,10 +20,9 @@
 // - dado que falta não entra na média daquela cidade (nem como zero, nem como um).
 //
 // "Não sei" não é "não tenho" (desde 2026-12-05, a pedido do dono): o preço do m² que ninguém mediu fica fora
-// da conta, mas a cidade sem aeroporto, sem ônibus urbano ou sem UTI não tem a coisa, e isso pesa. Essa é a
-// porta: na tabela, a chave 'porta:<indicador>' traz o fator da nota daquela cidade. Zero = não tem, e o item
-// vale zero mesmo sem número; entre 0 e 1 = tem, mas longe (o aeroporto a 90 km), e a nota encolhe nessa
-// proporção. Sem a chave, a cidade tem a coisa inteira. Quem tem só em parte não entra na referência.
+// da conta, mas a cidade sem ônibus urbano ou sem UTI não tem a coisa, e isso pesa. Essa é a porta: na tabela,
+// a chave 'porta:<indicador>' traz o fator da nota daquela cidade. Zero = não tem, e o item vale zero mesmo sem
+// número; entre 0 e 1 = tem, mas só em parte, e a nota encolhe nessa proporção. Sem a chave, a cidade tem a coisa inteira. Quem tem só em parte não entra na referência.
 //
 // O que falta não infla o vizinho (desde 2026-12-07, junto com a categoria Pagar, a pedido do dono): a
 // categoria pesa, na nota final, pela parte dos itens dela que a cidade tem medida. Em Pagar, a cidade sem o
@@ -39,7 +38,7 @@ export interface Medida {
   piso?: number;
   /**
    * parte do peso dentro da categoria (1 de início): itens que dizem a mesma coisa dividem um peso só,
-   * como aeroporto, destinos e passagem, que juntos são o acesso aéreo (um terço cada)
+   * como o tempo até um voo e a passagem, que juntos são o acesso aéreo (metade cada)
    */
   fracao?: number;
   /** peso de base dentro da categoria, a visão da nota (1 de início); o método da planilha ignora */
@@ -94,7 +93,7 @@ export function referencias(medidas: Medida[], tabela: Tabela, parte = PARTE_REF
   const ref: Record<string, number> = {};
   for (const m of medidas) {
     if (m.direcao === 'info') continue;
-    // só quem tem a coisa inteira: o aeroporto a 90 km não é a referência de ninguém
+    // só quem tem a coisa inteira: quem a tem só em parte não é a referência de ninguém
     const vs = Object.values(tabela).filter((t) => porta(t, m.id) === 1).map((t) => t[m.id]).filter(ok);
     if (!vs.length) continue;
     const n = Math.max(1, Math.round(vs.length * parte));
