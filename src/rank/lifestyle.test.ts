@@ -27,6 +27,9 @@ describe('questionário de estilo de vida', () => {
     expect(pp.pesos.pagar).toBe(2); // e o custo de vida pesa mais
     expect(pp.pesosInd.cidadeContinua).toBe(3); // 3 × 2 = 6, limitado a 3
     expect(pesosDoPerfil({})).toEqual({ pesos: {}, pesosInd: {} });
+    // quem tinha marcado "Frio" (antes de 2026-12-07) fica com a resposta do clima que ficou no lugar
+    expect(pesosDoPerfil({ clima: ['frio'] })).toEqual(pesosDoPerfil({ clima: ['calor'] }));
+    expect(pesosDoPerfil({ clima: ['calor'] }).pesosInd.confortaveis).toBe(3);
   });
 
   it('perfis diferentes mudam as cidades do topo', () => {
@@ -36,7 +39,7 @@ describe('questionário de estilo de vida', () => {
       // as cinco primeiras: cidades fortes em quase tudo (Porto Alegre, Florianópolis, Vitória) ficam no alto nos dois perfis
       return ranking(pontuar(INDICADORES, t, { pesos: pp.pesos, pesosIndicador: pp.pesosInd })).slice(0, 5).join();
     };
-    const frio = topo({ clima: ['frio'], livre: ['natureza'], viagem: ['nunca'] });
+    const frio = topo({ clima: ['calor'], livre: ['natureza'], viagem: ['nunca'] });
     const cultura = topo({ livre: ['sair', 'cultura'], viagem: ['mes'], locomocao: ['coletivo'] });
     expect(frio).not.toBe(cultura);
   });

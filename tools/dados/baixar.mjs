@@ -2178,7 +2178,7 @@ for (const c of cities) {
   if (!j) continue;
   const d = j.daily;
   const n = d.time.length, years = n / 365.25;
-  let hot = 0, cold = 0, rain = 0, sum = 0, cnt = 0, hum = 0, humN = 0, abafado = 0, abafN = 0;
+  let hot = 0, cold = 0, rain = 0, sum = 0, cnt = 0, hum = 0, humN = 0, abafado = 0, abafN = 0, confortavel = 0;
   for (let i = 0; i < n; i++) {
     const tx = d.temperature_2m_max[i], tn = d.temperature_2m_min[i];
     if (tx !== null && tx >= 32) hot++;
@@ -2191,7 +2191,11 @@ for (const c of cities) {
     const ur = d.relative_humidity_2m_mean?.[i];
     if (tx !== null && tn !== null && ur != null && ur > 0) {
       const t = (tx + tn) / 2, g = Math.log(ur / 100) + (17.62 * t) / (243.12 + t);
-      if ((243.12 * g) / (17.62 - g) >= 21) abafado++;
+      const orvalho = (243.12 * g) / (17.62 - g);
+      if (orvalho >= 21) abafado++;
+      // dia confortável (desde 2026-12-07, a pedido do dono: noite sem frio não diz nada se a noite é quente):
+      // máxima de 18 °C a menos de 32 °C, mínima acima de 10 °C e abaixo de 24 °C, e o ar sem abafamento
+      if (tx < 32 && tx >= 18 && tn > 10 && tn < 24 && orvalho < 21) confortavel++;
       abafN++;
     }
   }
@@ -2202,6 +2206,7 @@ for (const c of cities) {
   set(c, 'tmedia', sum / cnt, ano, fonte);
   if (humN) set(c, 'umidade', hum / humN, ano, fonte);
   if (abafN) set(c, 'diasAbafados', (abafado / abafN) * 365, ano, fonte);
+  if (abafN) set(c, 'diasConfortaveis', (confortavel / abafN) * 365, ano, fonte);
   // calor extremo (35 °C) e ondas de calor (3 dias seguidos ou mais), só informam
   const ce = calorExtremo(d.time, d.temperature_2m_max);
   set(c, 'diasCalorExtremo', ce.dias, ano, fonte);

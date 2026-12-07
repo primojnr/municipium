@@ -270,6 +270,14 @@ describe('cidade colada numa metrópole', () => {
     expect(risco('Santos')).toBeGreaterThan(95);
   });
 
+  it('o dia confortável não deixa a noite quente passar por noite sem frio', () => {
+    const v = (nome: string, id: string) => t[String(achar(nome).codigo)][id] as number;
+    // Teresina nunca tem noite fria, mas quase nunca tem dia confortável
+    expect(v('Teresina', 'confortaveis')).toBeLessThan(10);
+    expect(v('Juiz de Fora', 'confortaveis')).toBeGreaterThan(250);
+    expect(v('Curitiba', 'confortaveis')).toBeLessThan(v('Juiz de Fora', 'confortaveis'));
+  });
+
   it('a terra baixa pesa só perto do mar', () => {
     const fora = (nome: string) => t[String(achar(nome).codigo)].foraTerraBaixa as number;
     expect(fora('Santos')).toBeLessThan(20);

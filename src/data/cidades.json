@@ -2708,6 +2708,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 46 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 296.3959854014598,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -3420,6 +3425,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 317 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 328.36678832116786,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -4150,6 +4160,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 479 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 255.10036496350364,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -4874,6 +4889,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 583 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 288.40328467153284,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -5608,6 +5628,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 390 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 211.8065693430657,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -6325,6 +6350,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 53 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 278.0793795620438,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -7036,6 +7066,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 225 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 188.49452554744525,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -7775,6 +7810,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 104 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 312.04835766423355,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -8498,6 +8538,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 230 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 312.04835766423355,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -9210,6 +9255,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "870 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 200.81660583941607,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -9899,6 +9949,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 876 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 348.0155109489051,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -10611,6 +10666,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "111 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 11.989051094890511,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -11322,6 +11382,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "87 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 133.8777372262774,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -12030,6 +12095,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 830 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 0.6660583941605839,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -12741,6 +12811,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "650 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 62.94251824817518,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -13460,6 +13535,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 852 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 243.77737226277372,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -14178,6 +14258,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "118 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 222.79653284671534,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -14890,6 +14975,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "469 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 0,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -15603,6 +15693,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 49 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 296.7290145985402,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -16316,6 +16411,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 128 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 275.0821167883212,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -17033,6 +17133,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "100 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 0,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -17750,6 +17855,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "138 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 67.27189781021897,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -18458,6 +18568,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 819 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 196.82025547445255,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -19174,6 +19289,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "134 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 185.16423357664235,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -19893,6 +20013,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 257 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 1.3321167883211678,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -20610,6 +20735,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "116 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 58.2801094890511,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -21317,6 +21447,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "Nenhum morador em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 300.05930656934305,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -22051,6 +22186,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "371 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 182.5,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -22775,6 +22915,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "16 moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 183.49908759124088,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -23486,6 +23631,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "27 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 57.614051094890506,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -24198,6 +24348,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "Nenhum morador em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 297.0620437956204,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -24919,6 +25074,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 56 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 286.0720802919708,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -25658,6 +25818,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 100 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 263.4260948905109,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -26366,6 +26531,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 334 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 230.12317518248176,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -27074,6 +27244,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 63 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 254.76733576642337,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -27792,6 +27967,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 1336 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 45.95802919708029,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -28517,6 +28697,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "230 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 87.2536496350365,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -29243,6 +29428,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 319 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 347.6824817518248,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -29955,6 +30145,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "160 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 215.1368613138686,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -30679,6 +30874,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 44 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 133.8777372262774,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -31396,6 +31596,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "239 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 97.24452554744526,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -32117,6 +32322,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 336 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 225.46076642335765,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -32835,6 +33045,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "138 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 236.4507299270073,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -33545,6 +33760,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 837 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 262.0939781021898,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -34272,6 +34492,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "68 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 157.8558394160584,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -35006,6 +35231,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 31 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 165.1824817518248,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -35698,6 +35928,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "93 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 172.17609489051097,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -36405,6 +36640,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "46 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 196.4872262773723,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -37113,6 +37353,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 459 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 171.84306569343065,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -37836,6 +38081,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "1.878 moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 0,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -38562,6 +38812,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "238 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 171.51003649635035,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -39287,6 +39542,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 94 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 247.44069343065695,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -40001,6 +40261,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 1261 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 8.325729927007298,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -40734,6 +40999,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 36 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 281.07664233576645,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -41473,6 +41743,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 92 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 299.7262773722628,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -42176,6 +42451,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "116 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 0,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -42850,6 +43130,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "51 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 156.8567518248175,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -43590,6 +43875,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 180 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 227.7919708029197,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -44311,6 +44601,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 106 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 250.4379562043796,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -45018,6 +45313,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "353 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 204.8129562043796,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -45732,6 +46032,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "Nenhum morador em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 295.0638686131387,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -46413,6 +46718,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 451 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 2.997262773722628,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -47109,6 +47419,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 321 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 305.05474452554745,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -47838,6 +48153,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 873 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 332.0301094890511,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -48539,6 +48859,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 32 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 293.3987226277372,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -49266,6 +49591,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 60 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 286.0720802919708,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -49969,6 +50299,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 398 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 121.55565693430658,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -50708,6 +51043,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 307 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 230.45620437956202,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -51406,6 +51746,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 107 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 301.05839416058393,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -52134,6 +52479,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 192 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 353.3439781021898,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -52873,6 +53223,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 43 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 285.4060218978102,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -53571,6 +53926,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 900 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 31.97080291970803,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -54292,6 +54652,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 44 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 204.8129562043796,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -55025,6 +55390,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 146 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 299.06021897810217,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -55751,6 +56121,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "51 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 6.327554744525547,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -56472,6 +56847,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "37 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 171.51003649635035,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -57212,6 +57592,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 384 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 320.3740875912409,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -57950,6 +58335,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "149 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 75.26459854014598,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -58663,6 +59053,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "201 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 212.47262773722628,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -59396,6 +59791,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 478 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 287.0711678832117,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -60123,6 +60523,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "162 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 217.80109489051094,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -60861,6 +61266,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "162 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 65.93978102189782,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -61591,6 +62001,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 484 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 271.75182481751824,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -62268,6 +62683,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 240 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 0,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -62988,6 +63408,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "251 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 215.46989051094891,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -63680,6 +64105,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 338 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 338.35766423357666,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -64405,6 +64835,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 48 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 275.41514598540147,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -65117,6 +65552,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "71 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 228.125,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -65830,6 +66270,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "103 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 164.18339416058393,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -66519,6 +66964,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 64 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 294.06478102189783,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -67253,6 +67703,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 68 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 268.4215328467153,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -67959,6 +68414,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 37 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 285.4060218978102,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -68670,6 +69130,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 848 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 4.329379562043796,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -69399,6 +69864,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "9.154 moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 104.90419708029196,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -70121,6 +70591,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 1334 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 45.95802919708029,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -70842,6 +71317,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 178 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 239.7810218978102,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -71562,6 +72042,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "233 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 227.7919708029197,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -72266,6 +72751,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 342 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 110.56569343065694,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -72994,6 +73484,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 584 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 184.49817518248176,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -73715,6 +74210,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 148 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 247.10766423357663,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -74447,6 +74947,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "Nenhum morador em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 308.3850364963504,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -75157,6 +75662,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 59 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 308.7180656934307,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -75860,6 +76370,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 385 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 1.3321167883211678,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -76568,6 +77083,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 246 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 210.8074817518248,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -77261,6 +77781,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 376 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 15.31934306569343,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -77949,6 +78474,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 305 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 2.3312043795620436,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -78642,6 +79172,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 35 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 3.6633211678832116,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -79367,6 +79902,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "228 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 222.79653284671534,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -80095,6 +80635,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 46 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 218.46715328467155,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -80819,6 +81364,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 121 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 280.7436131386861,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -81559,6 +82109,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 257 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 300.72536496350364,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -82286,6 +82841,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 347 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 268.4215328467153,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -83020,6 +83580,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "144 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 185.49726277372264,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -83696,6 +84261,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 1167 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 68.60401459854015,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -84390,6 +84960,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 715 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 152.19434306569343,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -85124,6 +85699,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 296 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 257.0985401459854,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -85863,6 +86443,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 368 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 258.43065693430657,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -86603,6 +87188,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 159 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 239.11496350364965,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -87298,6 +87888,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 71 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 135.54288321167883,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -88004,6 +88599,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 312 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 300.72536496350364,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -88743,6 +89343,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 243 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 193.15693430656933,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -89453,6 +90058,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 375 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 329.36587591240874,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -90125,6 +90735,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 826 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 226.12682481751824,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -90859,6 +91474,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 450 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 156.8567518248175,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -91588,6 +92208,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "128 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 191.15875912408762,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -92303,6 +92928,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "1.378 moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 218.13412408759123,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -93032,6 +93662,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 223 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 263.75912408759126,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -93736,6 +94371,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 96 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 10.989963503649635,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -94452,6 +95092,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 203 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 252.7691605839416,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -95176,6 +95821,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 489 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 135.87591240875912,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -95870,6 +96520,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 1175 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 25.31021897810219,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -96542,6 +97197,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 39 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 0,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -97232,6 +97892,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "161 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 229.12408759124088,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -97948,6 +98613,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 64 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 324.3704379562044,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -98648,6 +99318,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "Nenhum morador em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 126.88412408759125,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -99342,6 +100017,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 34 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 152.52737226277372,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -100058,6 +100738,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 34 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 211.14051094890513,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -100769,6 +101454,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 274 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 289.4023722627737,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -101497,6 +102187,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "63 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 125.2189781021898,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -102208,6 +102903,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 103 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 316.37773722627736,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -102902,6 +103602,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 524 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 6.993613138686132,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -103600,6 +104305,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "13 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 151.52828467153284,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -104339,6 +105049,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 113 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 268.088503649635,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -105032,6 +105747,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 36 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 144.20164233576642,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -105715,6 +106435,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 154 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 237.1167883211679,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -106408,6 +107133,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "19 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 0,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -107097,6 +107827,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 660 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 151.52828467153284,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -107775,6 +108510,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 531 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 314.7125912408759,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -108470,6 +109210,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 102 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 132.8786496350365,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -109192,6 +109937,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 133 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 272.08485401459853,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -109876,6 +110626,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 232 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 4.329379562043796,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -110610,6 +111365,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 176 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 251.4370437956204,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -111316,6 +112076,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 160 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 281.742700729927,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -112003,6 +112768,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 57 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 126.21806569343065,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -112719,6 +113489,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 510 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 252.7691605839416,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -113430,6 +114205,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "52 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 210.47445255474452,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -114106,6 +114886,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 54 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 160.52007299270073,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -114830,6 +115615,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 218 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 291.4005474452555,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -115522,6 +116312,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 100 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 363.6678832116788,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -116261,6 +117056,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 30 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 208.47627737226279,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -116955,6 +117755,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 201 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 198.15237226277372,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -117654,6 +118459,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 183 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 318.3759124087591,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -118348,6 +119158,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 275 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 242.1122262773723,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -119070,6 +119885,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 116 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 208.80930656934305,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -119764,6 +120584,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 591 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 118.22536496350365,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -120488,6 +121313,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 197 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 257.764598540146,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -121195,6 +122025,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 342 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 283.40784671532845,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -121893,6 +122728,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 51 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 263.4260948905109,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -122605,6 +123445,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 346 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 201.14963503649636,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -123293,6 +124138,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 166 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 0.33302919708029194,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -124001,6 +124851,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 175 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 333.69525547445255,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -124672,6 +125527,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 1239 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 17.650547445255476,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -125365,6 +126225,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "21 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 147.86496350364965,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -126104,6 +126969,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 96 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 243.77737226277372,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -126828,6 +127698,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 432 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 189.16058394160586,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -127522,6 +128397,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 67 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 181.16788321167883,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -128210,6 +129090,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 348 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 298.0611313868613,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -128932,6 +129817,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 60 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 266.42335766423355,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -129625,6 +130515,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 185 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 223.1295620437956,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -130324,6 +131219,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 316 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 208.47627737226279,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -131033,6 +131933,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 498 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 201.81569343065695,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -131731,6 +132636,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 405 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 197.15328467153284,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -132407,6 +133317,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 57 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 168.84580291970804,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -133095,6 +134010,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 207 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 111.89781021897811,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -133792,6 +134712,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 328 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 298.0611313868613,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -134531,6 +135456,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "35 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 228.4580291970803,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -135225,6 +136155,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 674 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 137.2080291970803,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -135903,6 +136838,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 1443 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 90.9169708029197,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -136591,6 +137531,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 280 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 265.0912408759124,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -137288,6 +138233,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 197 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 323.0383211678832,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -137964,6 +138914,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 142 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 194.48905109489053,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -138662,6 +139617,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 287 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 200.15054744525548,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -139328,6 +140288,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 102 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 7.992700729927008,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -140016,6 +140981,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 41 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 128.882299270073,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -140719,6 +141689,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 171 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 223.1295620437956,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -141417,6 +142392,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 223 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 34.63503649635037,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -142105,6 +143085,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 42 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 129.88138686131387,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -142811,6 +143796,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 344 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 211.8065693430657,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -143499,6 +144489,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 91 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 182.8330291970803,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -144192,6 +145187,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 397 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 257.0985401459854,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -144886,6 +145886,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 268 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 53.9507299270073,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -145562,6 +146567,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 1233 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 10.989963503649635,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -146254,6 +147264,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 425 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 265.42427007299267,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -146921,6 +147936,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 1270 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 115.22810218978101,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -147642,6 +148662,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 90 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 200.15054744525548,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -148331,6 +149356,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 47 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 209.47536496350364,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -149071,6 +150101,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 215 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 304.38868613138686,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -149764,6 +150799,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 313 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 141.87043795620437,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -150450,6 +151490,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 456 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 198.485401459854,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -151132,6 +152177,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 148 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 330.0319343065693,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -151840,6 +152890,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 387 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 284.7399635036496,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -152543,6 +153598,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 198 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 314.0465328467153,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -153230,6 +154290,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 144 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 290.7344890510949,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -153901,6 +154966,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 395 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 177.17153284671534,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -154595,6 +155665,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 1238 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 26.97536496350365,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -155279,6 +156354,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 593 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 9.657846715328466,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -155968,6 +157048,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 1003 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 39.63047445255474,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -156647,6 +157732,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 75 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 3.6633211678832116,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -157351,6 +158441,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 58 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 243.77737226277372,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -158039,6 +159134,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 314 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 229.79014598540147,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -158726,6 +159826,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 450 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 44.62591240875913,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -159396,6 +160501,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 436 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 214.1377737226277,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -160083,6 +161193,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 223 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 317.37682481751824,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -160778,6 +161893,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 179 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 278.4124087591241,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -161465,6 +162585,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 393 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 224.12864963503648,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -162163,6 +163288,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 348 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 219.7992700729927,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -162850,6 +163980,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 282 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 273.75,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -163521,6 +164656,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 357 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 224.7947080291971,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -164214,6 +165354,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 226 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 255.76642335766425,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -164901,6 +166046,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 101 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 217.13503649635035,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -165621,6 +166771,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "6.532 moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 227.12591240875912,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -166316,6 +167471,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 561 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 149.8631386861314,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -167010,6 +168170,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 951 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 216.80200729927006,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -167698,6 +168863,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 1085 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 95.57937956204381,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -168359,6 +169529,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 453 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 182.8330291970803,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -169038,6 +170213,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 265 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 74.2655109489051,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -169732,6 +170912,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 429 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 8.991788321167883,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -170391,6 +171576,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 240 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 258.43065693430657,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -171061,6 +172251,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 272 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 241.1131386861314,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -171736,6 +172931,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 246 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 256.4324817518248,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -172420,6 +173620,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 229 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 256.7655109489051,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -173131,6 +174336,11 @@
      "ano": "2022",
      "fonte": "FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022",
      "obs": "21 mil moradores em terra baixa."
+    },
+    "diasConfortaveis": {
+     "v": 236.78375912408762,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -173819,6 +175029,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 110 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 303.0565693430657,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -174485,6 +175700,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 426 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 264.75821167883214,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -175179,6 +176399,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 93 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 220.46532846715326,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -175867,6 +177092,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 285 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 247.44069343065695,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   },
@@ -176528,6 +177758,11 @@
      "ano": "2022",
      "fonte": "Natural Earth, linha de costa",
      "obs": "A sede fica a 384 km do mar."
+    },
+    "diasConfortaveis": {
+     "v": 204.8129562043796,
+     "ano": "2023–2025",
+     "fonte": "ERA5 via Open-Meteo"
     }
    }
   }

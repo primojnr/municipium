@@ -14,6 +14,8 @@ export interface Opcao {
   cat?: Record<string, number>;
   /** multiplicadores de peso por indicador */
   ind?: Record<string, number>;
+  /** ids de respostas que saíram e passaram para esta (guardadas no navegador) */
+  antigos?: string[];
 }
 
 export interface Pergunta {
@@ -108,7 +110,7 @@ export const PERGUNTAS: Pergunta[] = [
     opcoes: [
       { id: 'carro', rotulo: 'De carro', ind: { transito: 2, cidadeContinua: 0, pontoOnibus: 0 } },
       { id: 'coletivo', rotulo: 'Ônibus, metrô ou trem', ind: { cidadeContinua: 3, pontoOnibus: 3, distCentro: 2, ate30: 2, gentePerto: 2 } },
-      { id: 'ativo', rotulo: 'A pé ou de bicicleta', ind: { distCentro: 3, cidadeContinua: 2, arvores: 2, semCalcada: 3, calcadaLivre: 3, ciclovia: 3, coletivoAtivo: 2, semcalor: 2, pracaPerto: 2, comercioPerto: 3 } },
+      { id: 'ativo', rotulo: 'A pé ou de bicicleta', ind: { distCentro: 3, cidadeContinua: 2, arvores: 2, semCalcada: 3, calcadaLivre: 3, ciclovia: 3, coletivoAtivo: 2, confortaveis: 2, pracaPerto: 2, comercioPerto: 3 } },
       { id: 'misto', rotulo: 'Um pouco de tudo' },
     ],
   },
@@ -135,7 +137,7 @@ export const PERGUNTAS: Pergunta[] = [
     opcoes: [
       { id: 'sair', rotulo: 'Sair, bares e cafés', cat: { encontrar: 2 }, ind: { cidadeContinua: 2, distCentro: 2, encontro: 3, comercioPerto: 2, gentePerto: 2 } },
       { id: 'cultura', rotulo: 'Shows, teatro e museus', cat: { encontrar: 2 }, ind: { cultura: 3, artes: 2 } },
-      { id: 'esporte', rotulo: 'Esporte e exercício', ind: { artes: 2, arvores: 2, ciclovia: 2, semcalor: 2, pm25: 2 } },
+      { id: 'esporte', rotulo: 'Esporte e exercício', ind: { artes: 2, arvores: 2, ciclovia: 2, confortaveis: 2, pm25: 2 } },
       { id: 'natureza', rotulo: 'Natureza e ar livre', cat: { respirar: 2 }, ind: { arvores: 3, pm25: 2, pracaPerto: 2 } },
       { id: 'casa', rotulo: 'Em casa, com calma', cat: { salvo: 2, morar: 2 } },
     ],
@@ -144,8 +146,9 @@ export const PERGUNTAS: Pergunta[] = [
     id: 'clima', titulo: 'O que te incomoda no clima?', max: 1,
     dica: 'O clima é de todo dia: vale escolher bem.',
     opcoes: [
-      { id: 'calor', rotulo: 'Calor e abafado', cat: { respirar: 2 }, ind: { semcalor: 3, semabafado: 3 } },
-      { id: 'frio', rotulo: 'Frio', cat: { respirar: 2 }, ind: { semfrio: 3 } },
+      // desde 2026-12-07 o clima conta num item só (dias confortáveis), e calor e frio viraram uma resposta;
+      // quem tinha marcado "Frio" fica com ela (antigos)
+      { id: 'calor', rotulo: 'Calor, frio ou abafado', cat: { respirar: 2 }, ind: { confortaveis: 3 }, antigos: ['frio'] },
       { id: 'ar', rotulo: 'Ar poluído', ind: { pm25: 3 } },
       { id: 'nada', rotulo: 'Tanto faz' },
     ],
@@ -188,7 +191,19 @@ export interface PesosPerfil {
 const PESO_MAX = 3;
 
 /** Junta as respostas em pesos: multiplica, arredonda e limita de 0 a 3. Só guarda o que não é 1. */
-export function pesosDoPerfil(r: Respostas): PesosPerfil {
+/** Respostas guardadas com ids que saíram passam para a opção que ficou no lugar (o "Frio" foi para o clima). */
+export function atualizarRespostas(r: Respostas): Respostas {
+  const out: Respostas = {};
+  for (const [pid, ids] of Object.entries(r)) {
+    const p = PERGUNTAS.find((x) => x.id === pid);
+    const novo = (id: string) => p?.opcoes.find((o) => o.antigos?.includes(id))?.id ?? id;
+    out[pid] = [...new Set((ids ?? []).map(novo))];
+  }
+  return out;
+}
+
+export function pesosDoPerfil(resp: Respostas): PesosPerfil {
+  const r = atualizarRespostas(resp);
   const cat: Record<string, number> = {}, ind: Record<string, number> = {};
   for (const p of perguntasAtivas(r)) {
     for (const id of r[p.id] ?? []) {

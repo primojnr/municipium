@@ -616,20 +616,25 @@ export const INDICADORES: Indicador[] = [
   // ------------------------------------------------ respirar, o ar e o clima
   ind('pm25', 'Ar (PM2,5)', 'respirar', 'menor', 'µg/m³', 1,
     'Partículas finas no ar, média do ano (modelo CAMS). A OMS recomenda até 5.', bruto('pm25'), 5),
-  ind('semcalor', 'Dias sem calor forte', 'respirar', 'maior', 'dias/ano', 0,
-    'Dias por ano com máxima abaixo de 32 °C, média dos anos indicados. O mesmo número por volta de 2050 está em Para saber.',
+  // desde 2026-12-07, a pedido do dono, no lugar de dias sem calor, noites sem frio e dias sem abafamento, que
+  // contavam cada um por si: a noite sem frio de Teresina valia nota cheia, e ela é quente o ano todo
+  ind('confortaveis', 'Dias confortáveis', 'respirar', 'maior', 'dias/ano', 0,
+    'Dias por ano em que o clima não incomoda de dia nem de noite: máxima de 18 °C a menos de 32 °C (nem calor forte nem dia gelado), mínima acima de 10 °C e abaixo de 24 °C (nem noite fria nem noite quente) e o ar sem abafamento (ponto de orvalho abaixo de 21 °C, onde o Weather Spark começa a chamar de "opressivo"). Pelo ERA5, que vê a região em quadrados de uns 25 km e só tem a umidade média do dia: serve para comparar as cidades, não um bairro. O que falta em cada parte (calor, frio, abafamento) está em Para saber.',
+    bruto('diasConfortaveis')),
+  // só informam: as partes dos dias confortáveis
+  ind('semcalor', 'Dias sem calor forte', 'respirar', 'info', 'dias/ano', 0,
+    'Dias por ano com máxima abaixo de 32 °C, média dos anos indicados. Entra na nota dentro dos dias confortáveis. O mesmo número por volta de 2050 está logo abaixo.',
     complemento('diasCalor', 365.25)),
-  ind('semfrio', 'Noites sem frio', 'respirar', 'maior', 'noites/ano', 0,
-    'Noites por ano com mínima acima de 10 °C, média dos anos indicados.', complemento('noitesFrias', 365.25)),
-  ind('semabafado', 'Dias sem abafamento', 'respirar', 'maior', 'dias/ano', 0,
-    'Dias por ano sem o ar pesado e úmido em que o suor não seca: ponto de orvalho abaixo de 21 °C (o que o Weather Spark chama de "opressivo" começa aí), pela temperatura e a umidade médias de cada dia no ERA5, média dos anos indicados. É o desconforto que o termômetro sozinho não mostra.',
+  ind('semfrio', 'Noites sem frio', 'respirar', 'info', 'noites/ano', 0,
+    'Noites por ano com mínima acima de 10 °C, média dos anos indicados. Entra na nota dentro dos dias confortáveis.', complemento('noitesFrias', 365.25)),
+  ind('semabafado', 'Dias sem abafamento', 'respirar', 'info', 'dias/ano', 0,
+    'Dias por ano sem o ar pesado e úmido em que o suor não seca: ponto de orvalho abaixo de 21 °C (o que o Weather Spark chama de "opressivo" começa aí), pela temperatura e a umidade médias de cada dia no ERA5, média dos anos indicados. É o desconforto que o termômetro sozinho não mostra. Entra na nota dentro dos dias confortáveis.',
     complemento('diasAbafados', 365.25)),
-  // só informam
   ind('semcalor2050', 'Dias sem calor forte em 2050', 'respirar', 'info', 'dias/ano', 0,
-    'Dias por ano com máxima abaixo de 32 °C por volta de 2050. Modelos climáticos de alta resolução (CMIP6, cenário de emissões altas) dizem quanto a máxima de cada mês sobe até 2048–2050; isso se soma às máximas observadas de hoje. É projeção, não previsão: mostra para onde a cidade vai se as emissões seguirem altas. Fica fora da nota: separa pouco as cidades e anda junto com o número de hoje, que conta.',
+    'Dias por ano com máxima abaixo de 32 °C por volta de 2050. Modelos climáticos de alta resolução (CMIP6, cenário de emissões altas) dizem quanto a máxima de cada mês sobe até 2048–2050; isso se soma às máximas observadas de hoje. É projeção, não previsão: mostra para onde a cidade vai se as emissões seguirem altas. Fica fora da nota: separa pouco as cidades e anda junto com o número de hoje.',
     complemento('diasCalor2050', 365.25)),
   // desde 2026-12-07, a pedido do dono: o calor forte que dura. Só informam: andam quase juntos com os dias acima
-  // de 32 °C, que contam na nota (correlação de postos 0,92)
+  // de 32 °C (correlação de postos 0,92), que contam dentro dos dias confortáveis
   ind('calorExtremo', 'Dias acima de 35 °C', 'respirar', 'info', 'dias/ano', 0,
     'Dias por ano com máxima de 35 °C ou mais, média dos anos indicados (ERA5, que vê a região em quadrados de uns 25 km e costuma ficar um pouco abaixo do termômetro da cidade).',
     bruto('diasCalorExtremo')),

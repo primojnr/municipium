@@ -6,7 +6,7 @@ import dados from '../data/cidades.json';
 import { confianca, type Confianca } from '../rank/confidence';
 import { cortesDoGrupo, posicoes, type CortesGrupo } from '../rank/cores';
 import { CATEGORIA_ANTIGA, CATEGORIAS, INDICADOR_ANTIGO, PESO_CATEGORIA, INDICADORES, indicadorLugar, tabela, type Cidade, type Indicador, type Lugar } from '../rank/indicators';
-import { pesosDoPerfil, type PesosPerfil, type Respostas } from '../rank/lifestyle';
+import { atualizarRespostas, pesosDoPerfil, type PesosPerfil, type Respostas } from '../rank/lifestyle';
 import type { ResumoRegiao } from '../rank/profile';
 import { pontuar, ranking, referencias, type Resultado } from '../rank/score';
 
@@ -32,9 +32,10 @@ export const MAX_LADO_A_LADO = 4;
 /**
  * 2 = as nove categorias de 2026-12-06 (Andar, Chegar, Encontrar…); 3 = Pagar, a décima, de 2026-12-07; 4 = o
  * tempo até um voo no lugar do aeroporto e dos destinos, também de 2026-12-07 (o questionário pesava esses dois);
- * 5 = a terra baixa, que "muitos anos" passou a puxar, ainda em 2026-12-07.
+ * 5 = a terra baixa, que "muitos anos" passou a puxar, ainda em 2026-12-07; 6 = os dias confortáveis no lugar
+ * de dias sem calor, noites sem frio e dias sem abafamento, no mesmo dia (calor e frio viraram uma resposta).
  */
-const VERSAO = 5;
+const VERSAO = 6;
 
 const VAZIO: Preferencias = { pesos: {}, pesosInd: {}, desligados: [], lugares: [], escolhidas: [], perfil: null, versao: VERSAO };
 
@@ -67,6 +68,7 @@ function ler(): Preferencias {
       ...VAZIO,
       ...p,
       versao: VERSAO,
+      perfil: p.perfil ? atualizarRespostas(p.perfil) : null,
       pesos: refeitos ? refeitos.pesos : pesosAtuais(p.pesos ?? {}),
       pesosInd: refeitos ? refeitos.pesosInd : Object.fromEntries(Object.entries(p.pesosInd ?? {}).map(([id, w]) => [idAtual(id), w])),
       desligados: (p.desligados ?? []).map(idAtual),
