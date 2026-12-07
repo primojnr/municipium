@@ -152,10 +152,10 @@ export const PERGUNTAS: Pergunta[] = [
   },
   {
     id: 'tempo', titulo: 'Quanto tempo pretende ficar?', max: 1,
-    dica: 'Para quem vai ficar muitos anos, pesa o que vem pela frente: a água e a rede que a leva, as contas da prefeitura, a receita que pode acabar e o risco de desastre.',
+    dica: 'Para quem vai ficar muitos anos, pesa o que vem pela frente: a água e a rede que a leva, as contas da prefeitura, a receita que pode acabar, o risco de desastre e a terra baixa perto do mar.',
     opcoes: [
       { id: 'pouco', rotulo: 'Uns poucos anos', ind: { capag: 0, royalties: 0 } },
-      { id: 'muito', rotulo: 'Muitos anos', ind: { segurancaAgua: 3, perdasAgua: 2, capag: 3, royalties: 3, forarisco: 2, naoAtingidos: 2 } },
+      { id: 'muito', rotulo: 'Muitos anos', ind: { segurancaAgua: 3, perdasAgua: 2, capag: 3, royalties: 3, forarisco: 2, naoAtingidos: 2, foraTerraBaixa: 2 } },
       { id: 'naosei', rotulo: 'Não sei' },
     ],
   },

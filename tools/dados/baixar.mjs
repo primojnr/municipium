@@ -15,6 +15,8 @@
 // - MapBiomas, Coleção 11: vegetação nativa por município. Natural Earth: linha de costa.
 // - Open-Meteo: clima de dez anos (reanálise ERA5) e qualidade do ar (CAMS).
 // - Coordenadas da sede: kelvins/municipios-brasileiros (derivado do IBGE).
+// - FipeZAP: aluguel e venda por m²; onde ele não mede, os anúncios do Chaves na Mão pelo servidor MCP que o
+//   próprio site abre aos agentes (tools/dados/chaves.mjs; com --chaves, pergunta o que falta no cache).
 
 import fs from 'node:fs';
 import zlib from 'node:zlib';
@@ -22,8 +24,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formaDasCidades } from './forma.mjs';
 import { lugaresDasCidades } from './cnefe.mjs';
-import { pracasPerto, terraBaixa } from './vizinhanca.mjs';
+import { pracasPerto } from './vizinhanca.mjs';
+import { terraBaixa } from './relevo.mjs';
+import { setoresDeRisco, riscoPorCidade, avisoRisco } from './risco.mjs';
 import { minutosAte, aeroportoDaCidade, candidatos, horas, TODO_DIA } from './estrada.mjs';
+import { baixarChaves, precosChaves } from './chaves.mjs';
+import { calorExtremo, avisoOnda } from './calor.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'src/data/cidades.json');
@@ -1324,6 +1330,20 @@ try {
   log('  aluguel falhou:', e.message);
 }
 
+// aluguel e compra onde o FipeZAP não mede: mediana do m² dos apartamentos anunciados no Chaves na Mão, corrigida
+// pela diferença para o FipeZAP nas cidades que os dois medem; também a parte barata e a parte cara (só informam).
+// O cache fica em tools/dados/cache/chaves/; com --chaves, o script pergunta ao servidor o que falta (umas 2.100
+// consultas, hora e meia na primeira vez)
+try {
+  if (process.argv.includes('--chaves')) await baixarChaves(cities);
+  const r = precosChaves(cities, set);
+  for (const [id, x] of Object.entries(r)) {
+    log(`  ${id} pelo Chaves na Mão: ${x.novas} cidades (${x.faixas} com parte barata e cara); comparadas com o FipeZAP: ${x.comparadas}, fator ${x.fator?.toFixed(3) ?? '-'}`);
+  }
+} catch (e) {
+  log('  Chaves na Mão falhou:', e.message);
+}
+
 // combustíveis e gás (ANP): a planilha da semana mais recente, aba MUNICIPIOS
 const ESTADO = {
   AC: 'ACRE', AL: 'ALAGOAS', AP: 'AMAPA', AM: 'AMAZONAS', BA: 'BAHIA', CE: 'CEARA', DF: 'DISTRITO FEDERAL', ES: 'ESPIRITO SANTO',
@@ -1831,6 +1851,26 @@ fs.mkdirSync(CACHE_LUGAR, { recursive: true });
   log(`  gente atingida: ${cities.filter((c) => gente.get(String(c.codigo))).length} cidades com alguém fora de casa`);
 }
 
+// Moradores em setor de risco alto ou muito alto, pela setorização do Serviço Geológico do Brasil (ver risco.mjs);
+// a cidade que o SGB não mapeou fica sem informação
+log('Setores de risco (Serviço Geológico do Brasil)…');
+try {
+  const sgb = riscoPorCidade(await setoresDeRisco(CACHE, mesAtual), cities);
+  for (const c of cities) {
+    const m = sgb.get(c.codigo), pop = c.valores.pop?.v;
+    if (!m || !pop) continue;
+    set(c, 'riscoSgb', (m.pessoas / pop) * 100, m.ano, 'Serviço Geológico do Brasil, Setorização de Riscos Geológicos (risco alto e muito alto); IBGE, Censo 2022');
+    c.valores.riscoSgb.obs = avisoRisco(m, milhares);
+  }
+  log(`  setores de risco: ${sgb.size} cidades mapeadas`);
+} catch (e) {
+  log('  setores de risco falharam:', e.message);
+  for (const c of cities) {
+    const d = ANTERIOR?.cidades?.find((x) => x.codigo === c.codigo)?.valores?.riscoSgb;
+    if (d) c.valores.riscoSgb = d;
+  }
+}
+
 // Vegetação nativa: MapBiomas, Coleção 11, área de cada classe por município. Floresta e formações
 // naturais não florestais (savana, campo, mangue, banhado) sobre a área de terra (sem água e sem o que
 // não foi observado), no último ano da coleção. O arquivo (cerca de 80 MB) vem do Google Drive do MapBiomas.
@@ -1939,16 +1979,19 @@ if (process.argv.includes('--pracas')) {
     if (d) c.valores.pracaPerto = d;
   }
 }
-// Só com --terra-baixa: o Open-Meteo conta cada ponto como um pedido, e só o Rio tem 30 mil quadrados com
-// gente (o limite é 10 mil por dia). Falta um jeito mais leve de ler a altitude (os blocos do Copernicus).
+const FONTE_TERRA_BAIXA = 'FABDEM 1.2 (Universidade de Bristol, CC BY-NC-SA 4.0, sobre o Copernicus WorldDEM-30 © DLR e Airbus); IBGE, Grade Estatística do Censo 2022';
+// Terra baixa: nas cidades a até 30 km do mar, a parte dos moradores com o chão a até 5 m de altitude, pelo
+// relevo sem prédios (FABDEM; tools/dados/relevo.mjs). Só com --terra-baixa: a primeira vez baixa uns 1,5 GB de
+// blocos de relevo (ficam em tools/dados/cache/relevo/); sem a opção, fica o número da rodada anterior
 if (process.argv.includes('--terra-baixa')) {
-  log('Terra baixa perto do mar (Copernicus, pelo Open-Meteo)…');
+  log('Terra baixa perto do mar (FABDEM)…');
   const perto = cities.filter((c) => typeof c.valores.marKm?.v === 'number' && c.valores.marKm.v <= 30);
-  const baixa = await terraBaixa(perto, FORMA, { cache: path.join(CACHE, 'altitude'), log });
+  const baixa = await terraBaixa(perto, FORMA, { cache: path.join(CACHE, 'relevo'), log });
   for (const c of cities) {
     const b = baixa.get(c.codigo);
     if (b) {
-      set(c, 'terraBaixa', b.pct, 2022, 'Copernicus DEM (90 m), pelo Open-Meteo; IBGE, Grade Estatística do Censo 2022');
+      set(c, 'terraBaixa', b.pct, 2022, FONTE_TERRA_BAIXA);
+      c.valores.terraBaixa.obs = b.pessoas ? `${milhares(b.pessoas)} moradores em terra baixa.` : 'Nenhum morador em terra baixa.';
     } else if (typeof c.valores.marKm?.v === 'number' && c.valores.marKm.v > 30) {
       // longe do mar, a subida do mar não chega: zero de verdade, não falta de dado
       set(c, 'terraBaixa', 0, 2022, 'Natural Earth, linha de costa');
@@ -1956,6 +1999,11 @@ if (process.argv.includes('--terra-baixa')) {
     }
   }
   log(`  terra baixa: ${baixa.size} cidades perto do mar`);
+} else {
+  for (const c of cities) {
+    const d = ANTERIOR?.cidades?.find((x) => x.codigo === c.codigo)?.valores?.terraBaixa;
+    if (d) c.valores.terraBaixa = d;
+  }
 }
 
 // ---------------------------------------------------------------- regiões (mesorregiões do IBGE)
@@ -2154,6 +2202,12 @@ for (const c of cities) {
   set(c, 'tmedia', sum / cnt, ano, fonte);
   if (humN) set(c, 'umidade', hum / humN, ano, fonte);
   if (abafN) set(c, 'diasAbafados', (abafado / abafN) * 365, ano, fonte);
+  // calor extremo (35 °C) e ondas de calor (3 dias seguidos ou mais), só informam
+  const ce = calorExtremo(d.time, d.temperature_2m_max);
+  set(c, 'diasCalorExtremo', ce.dias, ano, fonte);
+  set(c, 'ondasCalor', ce.ondas, ano, fonte);
+  const aviso = avisoOnda(ce);
+  if (aviso) c.valores.ondasCalor.obs = aviso;
   // altitude do ponto da sede no modelo de relevo que o Open-Meteo usa (Copernicus, 90 m)
   if (typeof j.elevation === 'number') set(c, 'altitude', j.elevation, '', 'Copernicus DEM via Open-Meteo');
   await sleep(400);

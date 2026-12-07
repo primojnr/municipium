@@ -132,9 +132,9 @@ describe('indicadores com os dados públicos', () => {
 
   it('quase toda cidade tem valor em cada indicador que dá nota', () => {
     // Brasília não tem eleição municipal, então fica sem comparecimento; a cesta do DIEESE só existe nas
-    // capitais, o aluguel do FipeZAP só nas cidades do índice e a água do SINISA (nas contas da casa) perde valores impossíveis e falta em algumas cidades (até 8% do grupo); a passagem só existe onde o aeroporto vende 300 assentos ou mais para os grandes centros (até 4%); a CAPAG do Tesouro não sai para o DF nem para quem não mandou as contas a tempo (até 3%); as perdas de água do SINISA perdem os valores impossíveis (Belém e as vizinhas com 99,9%; até 6%); a área de risco só existe onde o IBGE e o Cemaden mapearam (metade do grupo); o resto precisa estar completo
+    // capitais, o aluguel e a compra só onde o FipeZAP mede ou o Chaves na Mão tem anúncios bastantes (faltam perto de metade e um terço do grupo) e a água do SINISA (nas contas da casa) perde valores impossíveis e falta em algumas cidades (até 8% do grupo); a passagem só existe onde o aeroporto vende 300 assentos ou mais para os grandes centros (até 4%); a CAPAG do Tesouro não sai para o DF nem para quem não mandou as contas a tempo (até 3%); as perdas de água do SINISA perdem os valores impossíveis (Belém e as vizinhas com 99,9%; até 6%); a área de risco só existe onde o IBGE e o Cemaden mapearam (metade do grupo); o resto precisa estar completo
     const semMapa = cidades.filter((c) => c.valores.risco?.obs === 'Sem área de risco mapeada').length;
-    const parciais: Record<string, number> = { custoCesta: cidades.filter((c) => !c.capital).length, custoAluguel: cidades.length - 30, custoCompra: cidades.length - 36, custoContas: Math.ceil(cidades.length * 0.08), passagem: Math.ceil(cidades.length * 0.04), capag: Math.ceil(cidades.length * 0.03), ciclovia: 3, perdasAgua: Math.ceil(cidades.length * 0.06), forarisco: semMapa };
+    const parciais: Record<string, number> = { custoCesta: cidades.filter((c) => !c.capital).length, custoAluguel: Math.ceil(cidades.length * 0.5), custoCompra: Math.ceil(cidades.length * 0.38), custoContas: Math.ceil(cidades.length * 0.08), passagem: Math.ceil(cidades.length * 0.04), capag: Math.ceil(cidades.length * 0.03), ciclovia: 3, perdasAgua: Math.ceil(cidades.length * 0.06), forarisco: semMapa };
     expect(semMapa).toBeLessThan(cidades.length * 0.6);
     for (const i of INDICADORES.filter((x) => x.direcao !== 'info')) {
       // quem não tem a coisa medida (sem ônibus urbano) pode ficar sem o número, mas com a porta fechada
@@ -202,7 +202,7 @@ describe('indicadores com os dados públicos', () => {
     for (const c of cidades.filter((x) => x.capital)) expect(c.valores.cesta, c.nome).toBeTruthy();
     // reais por mês: nem de graça, nem impossível
     const faixa: Record<string, [number, number]> = {
-      custoCesta: [400, 1500], custoAluguel: [600, 6000], custoCompra: [150, 1500], custoGasolina: [150, 400], custoContas: [150, 600],
+      custoCesta: [400, 1500], custoAluguel: [600, 6000], custoCompra: [80, 1500], custoGasolina: [150, 400], custoContas: [150, 600],
     };
     for (const [id, [min, max]] of Object.entries(faixa)) {
       const i = INDICADORES.find((x) => x.id === id)!;
@@ -257,12 +257,25 @@ describe('cidade colada numa metrópole', () => {
   const achar = (nome: string) => cidades.find((c) => c.nome === nome)!;
 
   it('a área de risco nunca mapeada é "não sei", e a enchente conta pela gente atingida', () => {
-    // Canoas não tem mapa de risco do Cemaden (2010), e a enchente de 2024 tirou mais da metade de casa
-    const canoas = t[String(achar('Canoas').codigo)];
-    expect(canoas.forarisco).toBeNull();
-    expect(canoas.naoAtingidos).toBeLessThan(60);
-    // Juiz de Fora foi mapeada: um quarto dos moradores em área de risco
-    expect(t[String(achar('Juiz de Fora').codigo)].forarisco).toBeCloseTo(75, 0);
+    const risco = (nome: string) => t[String(achar(nome).codigo)].forarisco;
+    // Maringá nunca foi mapeada, nem em 2010 nem pelo Serviço Geológico
+    expect(risco('Maringá')).toBeNull();
+    // Canoas não tinha mapa em 2010; o Serviço Geológico mapeou depois da enchente de 2024, que tirou mais da
+    // metade de casa (essa conta pela gente atingida)
+    expect(risco('Canoas')).toBeGreaterThan(90);
+    expect(t[String(achar('Canoas').codigo)].naoAtingidos).toBeLessThan(60);
+    // Juiz de Fora vale pelo mapa mais novo (Serviço Geológico, 2017: 9%), e não pelo de 2010 (um quarto)
+    expect(risco('Juiz de Fora')).toBeCloseTo(90.7, 0);
+    // Santos, que o Serviço Geológico não mapeia, fica com o de 2010
+    expect(risco('Santos')).toBeGreaterThan(95);
+  });
+
+  it('a terra baixa pesa só perto do mar', () => {
+    const fora = (nome: string) => t[String(achar(nome).codigo)].foraTerraBaixa as number;
+    expect(fora('Santos')).toBeLessThan(20);
+    expect(fora('Rio de Janeiro')).toBeGreaterThan(80);
+    expect(fora('Maringá')).toBe(100);
+    for (const c of cidades) expect(t[String(c.codigo)].foraTerraBaixa, c.nome).not.toBeNull();
   });
 
   it('gente e comércio perto de casa separam a cidade compacta da espalhada', () => {

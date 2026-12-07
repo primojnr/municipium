@@ -37,7 +37,7 @@ describe('confiança', () => {
   it('nas cidades reais, capital com cesta e aluguel confia mais que cidade sem eles', () => {
     const cs = dados.cidades as unknown as Cidade[];
     const sp = confianca(cs.find((c) => c.nome === 'São Paulo')!, INDICADORES, 2026);
-    const pc = confianca(cs.find((c) => c.nome === 'Poços de Caldas')!, INDICADORES, 2026);
+    const pc = confianca(cs.find((c) => c.nome === 'São Lourenço')!, INDICADORES, 2026);
     expect(sp.taxa).toBeGreaterThan(pc.taxa);
     expect(pc.faltam.map((i) => i.id)).toEqual(expect.arrayContaining(['custoCesta', 'custoAluguel']));
     for (const c of cs) {

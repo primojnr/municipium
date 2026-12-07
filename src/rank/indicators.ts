@@ -119,7 +119,7 @@ export const CATEGORIAS = [
  * - Pagar 1 (desde 2026-12-07, a pedido do dono): o custo ficava dentro de Morar, com 11 itens, e cada um valia
  *   1% da nota final, contra 2,6% de um item de Encontrar ou de Estar a salvo; o preço da casa de Santos sumia
  *   entre o esgoto e a água. Separado, cada item de custo vale perto de 2%. Ver também "o que falta não infla o
- *   vizinho" em score.ts: só 35 cidades têm o aluguel medido, e sem a regra o IPTU valeria metade de Pagar.
+ *   vizinho" em score.ts: sem a regra, onde falta o aluguel e a compra o IPTU valeria metade de Pagar.
  */
 export const PESO_CATEGORIA: Record<string, number> = Object.fromEntries(CATEGORIAS.map((k) => [k.id, k.peso]));
 /** 'info' = Para saber (o que não é de nenhuma categoria: população, idade) */
@@ -214,6 +214,10 @@ const emReais = (id: string, quantidade: number) => (c: Cidade): Valor | null =>
 };
 
 /** Aluguel e compra são as duas formas de pagar a casa, o maior gasto da família: um item inteiro cada. */
+/** De onde vem o preço da casa (desde 2026-12-07; antes, só o FipeZAP, em 35 cidades no aluguel e 50 na compra). */
+const PRECO_CASA = 'Onde o índice FipeZAP mede, é o dele; nas outras, é a mediana do metro quadrado de até 60 apartamentos anunciados no Chaves na Mão, corrigida pela diferença para o FipeZAP nas cidades que os dois medem. É o preço pedido nos anúncios, não o de contratos antigos. Nas cidades com poucos anúncios (mais no Norte e no Nordeste e nas pequenas do interior) não há preço.';
+/** A parte barata e a parte cara do metro quadrado, que só informam. */
+const PARTE_CASA = 'Pelos anúncios de apartamentos do Chaves na Mão, corrigidos pela diferença para o FipeZAP. Não é um bairro: é a parte dos anúncios, onde quer que estejam. Só onde o preço vem do Chaves na Mão e há 40 anúncios ou mais; onde o preço é o do FipeZAP, o quarto do Chaves pode sair abaixo da mediana do índice, e os dois se contradiriam.';
 const MORAR_JUNTOS = 'Aluguel e compra são as duas formas de pagar a casa, o maior gasto da família: cada um vale um item inteiro, e juntos pesam o dobro das contas da casa, do IPTU ou da cesta.';
 /** A segurança da água e as perdas na rede respondem a mesma pergunta (a água falta?) e dividem um peso só. */
 const AVIAO_JUNTOS = 'O tempo até um voo e a passagem contam juntos como um item só, metade cada: os dois dizem se dá para sair da cidade de avião.';
@@ -270,7 +274,7 @@ export const colada = (c: Cidade) => !!c.arranjo && c.arranjo.nucleo !== c.codig
 const VALE_ZERO = 'o item vale zero na nota.';
 
 /** Indicadores que já existem no código mas esperam o dado de quase todas as cidades para entrar. */
-export const EM_ESPERA = new Set(['pracaPerto', 'terraBaixa']);
+export const EM_ESPERA = new Set(['pracaPerto']);
 /** Um indicador que espera dado só entra com o número de 90% das cidades. */
 const TODAS = (dados as unknown as { cidades: Cidade[] }).cidades;
 const pronto = (id: string) => TODAS.filter((c) => c.valores[id]).length >= TODAS.length * 0.9;
@@ -448,10 +452,10 @@ export const INDICADORES: Indicador[] = [
   // categoria própria desde 2026-12-07, a pedido do dono: dentro de Morar, com 11 itens, o custo se diluía
   // (cada item valia 1% da nota) e o preço da casa de Santos sumia entre o esgoto e a água
   ind('custoAluguel', 'Aluguel de 50 m²', 'pagar', 'menor', 'R$/mês', 0,
-    `O preço médio do metro quadrado anunciado para alugar (índice FipeZAP) vezes 50 m². É o preço pedido nos anúncios, não o de contratos antigos. Só nas cidades do índice. ${MORAR_JUNTOS}`,
+    `O preço do metro quadrado anunciado para alugar vezes 50 m². ${PRECO_CASA} ${MORAR_JUNTOS}`,
     emReais('aluguelM2', 50)),
   ind('custoCompra', 'Comprar 50 m²', 'pagar', 'menor', 'R$ mil', 0,
-    `O preço médio do metro quadrado anunciado para vender (índice FipeZAP) vezes 50 m²: o preço de um apartamento ou casa pequena. Só nas cidades do índice. ${MORAR_JUNTOS}`,
+    `O preço do metro quadrado anunciado para vender vezes 50 m²: o preço de um apartamento ou casa pequena. ${PRECO_CASA} ${MORAR_JUNTOS}`,
     compra50),
   ind('custoContas', 'Contas da casa', 'pagar', 'menor', 'R$/mês', 0,
     'A conta de um mês de uma casa média: 150 kWh de luz (tarifa residencial da distribuidora, sem impostos e sem bandeira), 10 m³ de água (tarifa média de quem atende a cidade, sem esgoto) e um botijão de 13 kg (preço médio da ANP). Só quando há os três preços.',
@@ -463,8 +467,12 @@ export const INDICADORES: Indicador[] = [
     'Uma cesta básica do mês (a ração essencial de um adulto que o DIEESE pesquisa). O DIEESE só pesquisa as capitais.',
     emReais('cesta', 1)),
   // só informam
-  ind('precoAluguel', 'Aluguel, m²', 'pagar', 'info', 'R$/m²', 2, 'Preço médio pedido por metro quadrado nos anúncios de aluguel residencial (FipeZAP).', bruto('aluguelM2')),
-  ind('precoCompra', 'Compra, m²', 'pagar', 'info', 'R$/m²', 0, 'Preço médio pedido por metro quadrado nos anúncios de venda residencial (FipeZAP).', bruto('compraM2')),
+  ind('precoAluguel', 'Aluguel, m²', 'pagar', 'info', 'R$/m²', 2, `Preço pedido por metro quadrado nos anúncios de aluguel residencial. ${PRECO_CASA}`, bruto('aluguelM2')),
+  ind('aluguelBarato', 'Aluguel barato, m²', 'pagar', 'info', 'R$/m²', 2, `Um quarto dos apartamentos anunciados para alugar custa até este valor por metro quadrado. ${PARTE_CASA}`, bruto('aluguelM2Barata')),
+  ind('aluguelCaro', 'Aluguel caro, m²', 'pagar', 'info', 'R$/m²', 2, `Um quarto dos apartamentos anunciados para alugar custa este valor por metro quadrado ou mais. ${PARTE_CASA}`, bruto('aluguelM2Cara')),
+  ind('precoCompra', 'Compra, m²', 'pagar', 'info', 'R$/m²', 0, `Preço pedido por metro quadrado nos anúncios de venda residencial. ${PRECO_CASA}`, bruto('compraM2')),
+  ind('compraBarata', 'Compra barata, m²', 'pagar', 'info', 'R$/m²', 0, `Um quarto dos apartamentos anunciados para vender custa até este valor por metro quadrado. ${PARTE_CASA}`, bruto('compraM2Barata')),
+  ind('compraCara', 'Compra cara, m²', 'pagar', 'info', 'R$/m²', 0, `Um quarto dos apartamentos anunciados para vender custa este valor por metro quadrado ou mais. ${PARTE_CASA}`, bruto('compraM2Cara')),
   ind('precoGas', 'Botijão de 13 kg', 'pagar', 'info', 'R$', 2, 'Gás de cozinha, preço médio na revenda (ANP).', bruto('glp')),
   ind('precoEnergia', 'Luz, kWh', 'pagar', 'info', 'R$/kWh', 2, 'Tarifa residencial da distribuidora, sem impostos (ANEEL).', bruto('energiaKwh')),
   ind('precoAgua', 'Água, m³', 'pagar', 'info', 'R$/m³', 2, 'Tarifa média de água: o que a empresa recebe dos usuários dividido pelo volume faturado (SINISA).', bruto('aguaM3')),
@@ -568,20 +576,31 @@ export const INDICADORES: Indicador[] = [
   // desde 2026-12-06, a pedido do dono ("pensa em viver em uma cidade que a qualquer momento a casa do seu vizinho
   // ou até mesmo a sua pode desabar"): a gente atingida vale para todas; o mapa de risco, só onde houve mapa
   ind('naoAtingidos', 'Não atingidos por desastre', 'salvo', 'maior', '%', 1,
-    'Parte dos moradores que não morreu nem precisou sair de casa por desastre nos últimos dez anos (enchente, deslizamento, enxurrada, vendaval), pelos registros das prefeituras no Atlas Digital de Desastres (MIDR), sobre a população de 2022. Quem foi atingido duas vezes conta duas vezes. Vale para todas as cidades; o mapa de área de risco, de 2010, só existe para metade delas.',
+    'Parte dos moradores que não morreu nem precisou sair de casa por desastre nos últimos dez anos (enchente, deslizamento, enxurrada, vendaval), pelos registros das prefeituras no Atlas Digital de Desastres (MIDR), sobre a população de 2022. Quem foi atingido duas vezes conta duas vezes. Vale para todas as cidades; o mapa de área de risco só existe para dois terços delas.',
     (c) => {
       const d = n(c, 'atingidos');
       return d ? { v: Math.max(0, 100 - (d.v as number)), ano: d.ano, fonte: d.fonte } : null;
     }),
+  // desde 2026-12-07, a pedido do dono, pelo mapa mais novo que a cidade tem: o do Serviço Geológico, que vai a
+  // campo e refaz depois dos desastres; onde ele não mapeou, o de 2010
   ind('forarisco', 'Fora de área de risco', 'salvo', 'maior', '%', 1,
-    'Parte da população que não mora em área de risco de deslizamento ou enchente mapeada pelo Serviço Geológico e pelo Cemaden (IBGE, 2010). A cidade que nunca foi mapeada fica sem informação, e não com 100%: até 2026-12-06 ela ganhava a nota cheia, como se não tivesse risco nenhum (Canoas, que a enchente de 2024 tirou de casa).',
+    'Parte dos moradores que não mora em área de risco de deslizamento, inundação ou enxurrada, pelo mapa mais novo que a cidade tem: o do Serviço Geológico do Brasil (setores de risco alto e muito alto marcados em campo e refeitos depois dos desastres, sobre a população de 2022) e, onde ele não mapeou (Rio, São Paulo, Belo Horizonte, Salvador, Recife, Santos), o do IBGE e do Cemaden de 2010. As duas contas não são iguais: a de 2010 contava o setor do Censo inteiro que encostava na área de risco e costuma dar mais gente (nas cidades com os dois mapas, perto de 1,6 vez). A cidade que nunca foi mapeada fica sem informação, e não com 100%.',
     (c) => {
+      const s = n(c, 'riscoSgb');
+      if (s) return { v: Math.max(0, 100 - (s.v as number)), ano: s.ano, fonte: s.fonte, obs: s.obs };
       const r = riscoMapeado(c), pop = n(c, 'pop2010');
       return r && pop ? { v: 100 - ((r.v as number) / (pop.v as number)) * 100, ano: r.ano, fonte: r.fonte, obs: r.obs } : null;
     }),
+  // desde 2026-12-07, a pedido do dono (Santos plana e colada no mar): a cidade pronta para a subida do mar
+  ind('foraTerraBaixa', 'Fora da terra baixa', 'salvo', 'maior', '%', 1,
+    'Nas cidades a até 30 km do mar (ou de lagoa ligada a ele, como a dos Patos e o Guaíba), parte dos moradores que vive com o chão a mais de 5 m acima do nível do mar; quem mora abaixo disso é onde a subida do mar, as ressacas e as cheias chegam primeiro (o nível médio do mar deve subir de 15 a 30 cm até 2050, conforme as emissões, pelo IPCC). Altitude do chão pelo FABDEM, o relevo de 30 m sem os prédios e as árvores, que erra uns 2 m para cima ou para baixo e não vê dique, comporta nem drenagem: serve para comparar as cidades, não para dizer a altura de uma rua. Longe do mar, 100%.',
+    (c) => {
+      const t = n(c, 'terraBaixa');
+      return t ? { v: Math.max(0, 100 - (t.v as number)), ano: t.ano, fonte: t.fonte, obs: t.obs } : null;
+    }),
   // só informam
   ind('emRisco', 'Moradores em área de risco', 'salvo', 'info', '%', 1,
-    'Parte da população que morava em área de risco de deslizamento, enchente ou enxurrada mapeada pelo Serviço Geológico e pelo Cemaden (IBGE, 2010). É o último levantamento nacional; o mesmo número, ao contrário, conta na nota. A cidade que nunca foi mapeada fica sem informação.',
+    'Parte da população que morava em área de risco de deslizamento, enchente ou enxurrada mapeada pelo Serviço Geológico e pelo Cemaden (IBGE, 2010). É o último levantamento nacional; o mesmo número, ao contrário, conta na nota onde o Serviço Geológico não fez mapa mais novo. A cidade que nunca foi mapeada fica sem informação.',
     (c) => {
       const r = riscoMapeado(c), pop = n(c, 'pop2010');
       return r && pop ? { v: ((r.v as number) / (pop.v as number)) * 100, ano: r.ano, fonte: r.fonte, obs: r.obs } : null;
@@ -589,9 +608,11 @@ export const INDICADORES: Indicador[] = [
   ind('desastres', 'Desastres reconhecidos', 'salvo', 'info', 'em 10 anos', 0,
     'Vezes que o governo federal reconheceu situação de emergência ou calamidade pública no município em dez anos (chuva forte, enchente, deslizamento, seca, vendaval), pelo Atlas Digital de Desastres. Depende de a prefeitura pedir: cidades grandes pedem pouco. Doenças (a covid) ficam de fora.',
     bruto('desastres')),
-  ...(pronto('terraBaixa') ? [ind('terraBaixa', 'Moradores em terra baixa', 'salvo', 'info', '%', 1,
-    'Nas cidades a até 30 km do mar, parte dos moradores a até 5 m de altitude, onde a subida do mar e as ressacas chegam primeiro (o nível médio do mar deve subir de 15 a 30 cm até 2050, conforme as emissões, pelo IPCC). Altitude do modelo Copernicus (90 m), que mede o topo de prédios e árvores: nos bairros densos o número fica por baixo. Longe do mar, zero.',
-    bruto('terraBaixa'))] : []),
+  // o mapa de risco do Serviço Geológico, mais novo que o de 2010 (desde 2026-12-07, a pedido do dono: a cidade
+  // pronta para o que vem, não só para o que já aconteceu)
+  ind('riscoSgb', 'Moradores em risco alto', 'salvo', 'info', '%', 1,
+    'Parte dos moradores em setores de risco alto ou muito alto de deslizamento, inundação, enxurrada ou erosão que o Serviço Geológico do Brasil marcou em campo, sobre a população de 2022. O ano é o do mapeamento mais recente da cidade; o SGB refaz o mapa depois dos desastres. Não mapeia as capitais que fazem o próprio mapa (Rio, São Paulo, Belo Horizonte, Salvador, Recife) nem Santos, Petrópolis e Blumenau: essas ficam sem informação. A conta não é a mesma do mapa de 2010, que contava todo o setor do Censo que encostava na área de risco. O mesmo número, ao contrário, conta na nota.',
+    bruto('riscoSgb')),
   // ------------------------------------------------ respirar, o ar e o clima
   ind('pm25', 'Ar (PM2,5)', 'respirar', 'menor', 'µg/m³', 1,
     'Partículas finas no ar, média do ano (modelo CAMS). A OMS recomenda até 5.', bruto('pm25'), 5),
@@ -607,6 +628,14 @@ export const INDICADORES: Indicador[] = [
   ind('semcalor2050', 'Dias sem calor forte em 2050', 'respirar', 'info', 'dias/ano', 0,
     'Dias por ano com máxima abaixo de 32 °C por volta de 2050. Modelos climáticos de alta resolução (CMIP6, cenário de emissões altas) dizem quanto a máxima de cada mês sobe até 2048–2050; isso se soma às máximas observadas de hoje. É projeção, não previsão: mostra para onde a cidade vai se as emissões seguirem altas. Fica fora da nota: separa pouco as cidades e anda junto com o número de hoje, que conta.',
     complemento('diasCalor2050', 365.25)),
+  // desde 2026-12-07, a pedido do dono: o calor forte que dura. Só informam: andam quase juntos com os dias acima
+  // de 32 °C, que contam na nota (correlação de postos 0,92)
+  ind('calorExtremo', 'Dias acima de 35 °C', 'respirar', 'info', 'dias/ano', 0,
+    'Dias por ano com máxima de 35 °C ou mais, média dos anos indicados (ERA5, que vê a região em quadrados de uns 25 km e costuma ficar um pouco abaixo do termômetro da cidade).',
+    bruto('diasCalorExtremo')),
+  ind('ondasCalor', 'Ondas de calor', 'respirar', 'info', 'por ano', 1,
+    'Vezes por ano em que a máxima ficou em 35 °C ou mais por 3 dias seguidos ou mais, média dos anos indicados (ERA5). Nas cidades quentes o ano todo, uma "onda" pode durar meses: a dica diz a mais longa.',
+    bruto('ondasCalor')),
   ind('vegetacao', 'Vegetação nativa no município', 'respirar', 'info', '%', 1,
     'Parte da área de terra do município (sem rios e lagos) coberta por floresta, savana, campo, mangue ou banhado nativos, pelo mapeamento anual do MapBiomas. É o município inteiro, não o verde perto de quem mora: municípios grandes da Amazônia saem na frente.',
     bruto('vegetacaoNativa')),
@@ -721,6 +750,7 @@ const BONS: Record<string, string> = {
   royalties: 'Pouca dependência de petróleo e minério',
   perdasAgua: 'Rede de água que perde pouco',
   naoAtingidos: 'Pouca gente atingida por desastre',
+  foraTerraBaixa: 'Pouca gente em terra baixa',
 };
 for (const i of INDICADORES) if (BONS[i.id]) i.bom = BONS[i.id];
 

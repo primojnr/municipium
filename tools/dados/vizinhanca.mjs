@@ -4,14 +4,11 @@
 //   parque ou um parquinho público desenhado no OpenStreetMap (leisure=park, leisure=playground ou
 //   place=square; os de acesso privado ficam de fora). O OSM é desenhado por voluntários: onde falta
 //   praça no mapa, falta no número.
-// - terra baixa: nas cidades a até 30 km do mar, parte dos moradores que mora a até 5 m de altitude, onde
-//   a subida do mar e as ressacas chegam primeiro. A altitude é a do modelo de relevo Copernicus (90 m)
-//   pelo Open-Meteo; o modelo mede o topo das coisas (prédios, árvores), então nos bairros densos tende a
-//   dar altitude maior que a do chão, e o número fica por baixo.
+// A terra baixa (perto do mar) saiu daqui em 2026-12-07 e foi para relevo.mjs, com o relevo sem os prédios.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { albers, albersInv } from './forma.mjs';
+import { albers } from './forma.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const OVERPASS = 'https://overpass-api.de/api/interpreter';
@@ -103,50 +100,6 @@ export async function pracasPerto(cidades, forma, { cache, log }) {
     }
     if (total) out.set(c.codigo, { pct: (perto / total) * 100, lugares: els.filter((e) => !/^(private|no)$/.test(e.tags?.access ?? '')).length });
     if (i % 25 === 0) log(`    praças: ${i} de ${cidades.length}`);
-  }
-  return out;
-}
-
-/** Altitude dos quadrados com gente das cidades perto do mar (Open-Meteo, guardada em cache). */
-export async function terraBaixa(cidades, forma, { cache, log, limite = 5 }) {
-  fs.mkdirSync(cache, { recursive: true });
-  const out = new Map();
-  for (const c of cidades) {
-    const f = forma.get(c.codigo);
-    if (!f?.celulas?.length) continue;
-    const arq = path.join(cache, `${c.codigo}.json`);
-    let alt = fs.existsSync(arq) ? JSON.parse(fs.readFileSync(arq, 'utf8')) : null;
-    if (!alt || alt.length !== f.celulas.length) {
-      alt = [];
-      for (let i = 0; i < f.celulas.length; i += 100) {
-        const lote = f.celulas.slice(i, i + 100).map((q) => albersInv(q.x, q.y));
-        const url = `https://api.open-meteo.com/v1/elevation?latitude=${lote.map((p) => p[0].toFixed(5)).join(',')}&longitude=${lote.map((p) => p[1].toFixed(5)).join(',')}`;
-        let j = null;
-        // o Open-Meteo aceita uns 600 pedidos por minuto: uma pausa curta entre os lotes, e um minuto inteiro
-        // de espera quando o limite estoura
-        await sleep(150);
-        for (let t = 0; t < 8 && !j; t++) {
-          try {
-            const res = await fetch(url, { headers: { 'User-Agent': 'municipium-comparador' } });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            j = await res.json();
-          } catch (e) {
-            log(`    altitude ${c.nome}: ${e.message}; nova tentativa`);
-            await sleep(61000);
-          }
-        }
-        if (!j) break;
-        alt.push(...j.elevation);
-      }
-      if (alt.length !== f.celulas.length) continue;
-      fs.writeFileSync(arq, JSON.stringify(alt));
-    }
-    let baixo = 0, total = 0;
-    f.celulas.forEach((q, i) => {
-      total += q.pop;
-      if (alt[i] <= limite) baixo += q.pop;
-    });
-    if (total) out.set(c.codigo, { pct: (baixo / total) * 100 });
   }
   return out;
 }

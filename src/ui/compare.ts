@@ -31,9 +31,10 @@ export const MAX_LADO_A_LADO = 4;
 
 /**
  * 2 = as nove categorias de 2026-12-06 (Andar, Chegar, Encontrar…); 3 = Pagar, a décima, de 2026-12-07; 4 = o
- * tempo até um voo no lugar do aeroporto e dos destinos, também de 2026-12-07 (o questionário pesava esses dois).
+ * tempo até um voo no lugar do aeroporto e dos destinos, também de 2026-12-07 (o questionário pesava esses dois);
+ * 5 = a terra baixa, que "muitos anos" passou a puxar, ainda em 2026-12-07.
  */
-const VERSAO = 4;
+const VERSAO = 5;
 
 const VAZIO: Preferencias = { pesos: {}, pesosInd: {}, desligados: [], lugares: [], escolhidas: [], perfil: null, versao: VERSAO };
 
