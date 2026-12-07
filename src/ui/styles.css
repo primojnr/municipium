@@ -19,6 +19,9 @@
   --color-tom-2: oklch(77% 0.1 178);
   --color-tom-1: oklch(87% 0.1 82);
   --color-tom-0: oklch(70% 0.15 48);
+  /* só a nota final: a faixa de baixo, mais de 40% abaixo da maior nota (desde 2026-12-07); mais escura que o
+     laranja para se separar dele também para quem não vê verde e vermelho */
+  --color-tom-fim: oklch(56% 0.18 32);
   --color-clima-quente: oklch(58% 0.15 40);
   --color-clima-chuva: oklch(52% 0.1 245);
   --text-mega: clamp(3.2rem, 10.4vw, 10rem);
@@ -36,6 +39,7 @@
 .faixa-1 { --cor: var(--color-tom-2); --cor-tinta: var(--color-ink); }
 .faixa-2 { --cor: var(--color-tom-1); --cor-tinta: var(--color-ink); }
 .faixa-3 { --cor: var(--color-tom-0); --cor-tinta: var(--color-ink); }
+.faixa-4 { --cor: var(--color-tom-fim); --cor-tinta: var(--color-paper); }
 /* o mesmo para a nota de uma categoria ou de um indicador */
 .tom-3 { background: var(--color-tom-3); color: var(--color-paper); }
 .tom-2 { background: var(--color-tom-2); color: var(--color-ink); }

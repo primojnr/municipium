@@ -9,7 +9,7 @@ import { ICON } from './icons';
 import { MapaCidades } from './Mapa';
 
 /** O que cada cor da nota quer dizer: a distância dela até a maior nota (src/rank/cores.ts). */
-const SENTIDO = ['Ótimas', 'Boas', 'Regulares', 'A desejar'];
+const SENTIDO = ['Ótimas', 'Boas', 'Regulares', 'A desejar', 'Fracas'];
 
 export function Home({ cmp, onCity, onRanking, onQuiz }: {
   cmp: Comparacao;
@@ -39,7 +39,7 @@ export function Home({ cmp, onCity, onRanking, onQuiz }: {
         <ul
           className="legenda"
           aria-label="Cor de cada faixa de nota"
-          title="A cor diz quanto a nota está abaixo da maior nota: Ótimas até 3% abaixo, Boas até 10%, Regulares até 25%, A desejar o resto. Nota igual tem sempre a mesma cor; os cortes mudam quando as notas ou os pesos mudam."
+          title="A cor diz quanto a nota está abaixo da maior nota: Ótimas até 10% abaixo, Boas até 20%, Regulares até 30%, A desejar até 40%, Fracas o resto. Nota igual tem sempre a mesma cor; os cortes mudam quando as notas ou os pesos mudam."
         >
           {faixas.map((f, k) => (
             <li key={k}>

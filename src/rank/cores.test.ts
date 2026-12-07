@@ -22,15 +22,17 @@ describe('cores pela distância do comum', () => {
     expect(faixaNota(1, c)).toBe(0);
   });
 
-  it('a nota final corta a 3%, 10% e 25% abaixo da maior nota', () => {
-    // a maior, 783,4, aparece como 78: 3% são 2 pontos, 10% são 8 (7,8) e 25% são 20 (19,5)
-    const c = cortesDoTopo([783.4, 700, 500])!;
-    expect(c).toEqual([76, 70, 58]);
-    expect(faixaNota(769.9, c, true)).toBe(0);
-    expect(faixaNota(759.9, c, true)).toBe(1);
-    expect(faixaNota(700, c, true)).toBe(1);
-    expect(faixaNota(699.9, c, true)).toBe(2);
-    expect(faixaNota(579.9, c, true)).toBe(3);
+  it('a nota final corta a 10%, 20%, 30% e 40% abaixo da maior nota', () => {
+    // a maior, 742,9, aparece como 74: 10% são 7 pontos (7,4), 20% são 15 (14,8), 30% são 22 (22,2) e 40% são 30 (29,6)
+    const c = cortesDoTopo([742.9, 600, 400])!;
+    expect(c).toEqual([67, 59, 52, 44]);
+    expect(faixaNota(742.9, c, true)).toBe(0);
+    expect(faixaNota(670, c, true)).toBe(0);
+    expect(faixaNota(669.9, c, true)).toBe(1);
+    expect(faixaNota(589.9, c, true)).toBe(2);
+    expect(faixaNota(519.9, c, true)).toBe(3);
+    expect(faixaNota(440, c, true)).toBe(3);
+    expect(faixaNota(439.9, c, true)).toBe(4);
   });
   it('a nota aparece de 0 a 100, cortada para baixo', () => {
     expect(pontosFinal(778.9)).toBe(77);

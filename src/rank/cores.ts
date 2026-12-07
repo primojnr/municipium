@@ -3,7 +3,8 @@
 // cabiam em 4 pontos). Quem tem a mesma nota na tela divide a posição: quatro cidades com 78 são todas
 // 1ª, e a seguinte, com 77, é a 5ª. A conta por dentro não muda (de 0 a 1); só o que se mostra.
 //
-// A nota final pinta pela distância até a maior nota do grupo (até 3%, 10% e 25% abaixo dela, e o resto);
+// A nota final pinta pela distância até a maior nota do grupo (até 10%, 20%, 30% e 40% abaixo dela, e o resto,
+// desde 2026-12-07, a pedido do dono, para ficar mais justo; antes eram até 3%, 10% e 25%, e o resto);
 // categorias e indicadores, por quanto estão acima ou abaixo da média (desde 2026-12-05, a pedido do dono).
 // Antes eram outras duas regras: a nota final pintava pela posição (as 10 primeiras e os terços), e a 10ª e
 // a 11ª, com 748,1 e 748,0, ficavam de cores diferentes; as categorias e os indicadores pintavam por cortes
@@ -20,7 +21,8 @@
 
 import type { Resultado } from './score';
 
-/** Os cortes, em pontos da tela (de 0 a 100), do maior para o menor: três, quatro faixas. */
+/** Os cortes, em pontos da tela (de 0 a 100), do maior para o menor: com três cortes, quatro faixas (categorias e
+ * indicadores); com quatro, cinco (a nota final). */
 export type Cortes = number[];
 
 /** Pontos na tela de uma nota de 0 a 1 (categoria, indicador): de 0 a 100, cortado para baixo. */
@@ -39,11 +41,11 @@ export function cortesDe(notas: number[]): Cortes | undefined {
 }
 
 /** Quanto abaixo da maior nota cada faixa da nota final ainda vai. */
-export const ABAIXO_DO_TOPO = [0.03, 0.1, 0.25] as const;
+export const ABAIXO_DO_TOPO = [0.1, 0.2, 0.3, 0.4] as const;
 
 /**
- * Cortes da nota final (que chega de 0 a 1000), em pontos da tela: a maior nota menos 3%, 10% e 25% dela,
- * arredondados. Com a maior em 78: 76, 70 e 58 (10% de 78 é 7,8, que vira 8).
+ * Cortes da nota final (que chega de 0 a 1000), em pontos da tela: a maior nota menos 10%, 20%, 30% e 40% dela,
+ * arredondados. Com a maior em 74: 67, 59, 52 e 44 (10% de 74 é 7,4, que vira 7).
  */
 export function cortesDoTopo(notas: number[]): Cortes | undefined {
   const vs = notas.filter((v) => Number.isFinite(v));

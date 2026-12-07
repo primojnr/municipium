@@ -19,8 +19,8 @@ export const tomDe = (v: number | undefined, c: Cortes | undefined) => {
   return f === undefined ? 'tom-sem' : `tom-${3 - f}`;
 };
 
-/** Faixa da nota final de uma cidade (0 = até 3% abaixo da maior nota); sem nota, a de baixo. */
-export const faixaCidade = (cmp: Comparacao, code: string) => faixaNota(cmp.resultados[code]?.final, cmp.cortes.final, true) ?? 3;
+/** Faixa da nota final de uma cidade (0 = até 10% abaixo da maior nota, 4 = mais de 40%); sem nota, a de baixo. */
+export const faixaCidade = (cmp: Comparacao, code: string) => faixaNota(cmp.resultados[code]?.final, cmp.cortes.final, true) ?? 4;
 
 /** A nota final como aparece na tela: de 0 a 100, cortada para baixo; sem nota, um traço. */
 export const notaFinal = (f: number | null | undefined) => (f === null || f === undefined ? '–' : String(pontosFinal(f)));
