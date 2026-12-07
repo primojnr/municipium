@@ -230,7 +230,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .montando .categorias-coluna:nth-child(1) .categorias-grupo { --passo: 3; }
 .montando .categorias-coluna:nth-child(2) .categorias-grupo { --passo: 4; }
 .montando .categorias-coluna:nth-child(3) .categorias-grupo { --passo: 5; }
-.montando .categorias-coluna:nth-child(4) .categorias-grupo { --passo: 6; }
 .montando .dupla { --passo: 7; }
 .montando .categoria .barra b { animation: enche 450ms var(--ease-out) 380ms backwards; }
 @keyframes monta { from { transform: translateY(32px); } }
@@ -413,7 +412,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .mapa-local .cidade-q { stroke-width: 2px; }
 .cidade-mapa figcaption a { display: inline-flex; align-items: center; gap: var(--space-2xs); font-weight: 700; }
 
-.categorias { margin-top: var(--space-2xl); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-lg); }
+.categorias { margin-top: var(--space-2xl); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); }
 .categorias-coluna { display: grid; align-content: start; gap: var(--space-lg); }
 .categorias-grupo { display: grid; align-content: start; gap: var(--space-sm); }
 .grupo-nome { font-size: var(--text-lg); text-transform: uppercase; }

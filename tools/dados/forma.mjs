@@ -139,12 +139,14 @@ export async function formaDasCidades(cidades, { unzip, get, cache, log }) {
     // os quadrados de 200 m da caixa (para a mancha) e os moradores do município com a distância à sede
     const [sx, sy] = albers(c.lat, c.lon);
     const denso = new Set();
+    const todos = new Map(); // gente de cada quadrado de 200 m da caixa, do município e dos vizinhos
     const mun = []; // {k (só 200 m), pop, d}
     for (const b of lidos) {
       for (const [k, pop] of b.m200) {
         const e = Math.floor(k / 200000), n = k % 200000;
         const x = e * 100 + 100, y = n * 100 + 100;
         if (x < caixa[0] || x > caixa[2] || y < caixa[1] || y > caixa[3]) continue;
+        todos.set(k, pop);
         if (pop >= DENSO) denso.add(k);
         if (dentro(x, y, aneis)) mun.push({ k, pop, d: Math.hypot(x - sx, y - sy), x, y, lado: 200 });
       }
@@ -199,9 +201,31 @@ export async function formaDasCidades(cidades, { unzip, get, cache, log }) {
       }
       continua = mun.reduce((s, q) => s + (q.k !== null && visto.has(q.k) ? q.pop : 0), 0) / pop;
     }
+    // densidade que o morador sente: gente que mora a até R metros de casa (quadrados de 200 m cujo centro
+    // fica no raio, dos dois lados da divisa), sobre a área desses quadrados; média e mediana pesadas pelos
+    // moradores. Quem mora num quadrado de 1 km (fora da área urbana) sente a densidade do próprio quadrado.
+    const vizinha = (raio) => {
+      const passo = Math.floor(raio / 200);
+      const offs = [];
+      for (let i = -passo; i <= passo; i++) for (let j = -passo; j <= passo; j++) if ((i * i + j * j) * 40000 <= raio * raio) offs.push([2 * i, 2 * j]);
+      const area = offs.length * 0.04;
+      const vals = mun.map((q) => {
+        if (q.k === null) return { d: q.pop, pop: q.pop };
+        const e = Math.floor(q.k / 200000), n = q.k % 200000;
+        let s = 0;
+        for (const [de, dn] of offs) s += todos.get(chave(e + de, n + dn)) ?? 0;
+        return { d: s / area, pop: q.pop };
+      });
+      const media = vals.reduce((s, v) => s + v.d * v.pop, 0) / pop;
+      vals.sort((a, b) => a.d - b.d);
+      let ac = 0, med = 0;
+      for (const v of vals) if ((ac += v.pop) >= pop / 2) { med = v.d; break; }
+      return { media, mediana: med };
+    };
+    const densidade500 = vizinha(500), densidade1000 = vizinha(1000);
     // os quadrados com gente (centro em metros na projeção, população e lado), para as praças e a altitude
     const celulas = mun.map(({ x, y, pop: p, lado }) => ({ x, y, pop: p, lado }));
-    out.set(c.codigo, { medianaKm: mediana / 1000, continua: continua * 100, pop, celulas });
+    out.set(c.codigo, { medianaKm: mediana / 1000, continua: continua * 100, pop, celulas, densidade500, densidade1000 });
   }
   return out;
 }

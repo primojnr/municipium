@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import dados from '../data/cidades.json';
 import { confianca, type Confianca } from '../rank/confidence';
 import { cortesDoGrupo, posicoes, type CortesGrupo } from '../rank/cores';
-import { CATEGORIA_ANTIGA, CATEGORIAS, INDICADOR_ANTIGO, INDICADORES, indicadorLugar, tabela, type Cidade, type Indicador, type Lugar } from '../rank/indicators';
+import { CATEGORIA_ANTIGA, CATEGORIAS, INDICADOR_ANTIGO, PESO_CATEGORIA, INDICADORES, indicadorLugar, tabela, type Cidade, type Indicador, type Lugar } from '../rank/indicators';
 import { pesosDoPerfil, type PesosPerfil, type Respostas } from '../rank/lifestyle';
 import type { ResumoRegiao } from '../rank/profile';
 import { pontuar, ranking, referencias, type Resultado } from '../rank/score';
@@ -22,16 +22,21 @@ export interface Preferencias {
   escolhidas: string[];
   /** respostas do questionário de estilo de vida (null = não respondeu) */
   perfil: Respostas | null;
+  /** a estrutura das categorias em que os pesos foram guardados (ausente = antes das nove categorias; ver VERSAO) */
+  versao?: number;
 }
 
 /** Quantas cidades cabem lado a lado. */
 export const MAX_LADO_A_LADO = 4;
 
-const VAZIO: Preferencias = { pesos: {}, pesosInd: {}, desligados: [], lugares: [], escolhidas: [], perfil: null };
+/** 2 = as nove categorias de 2026-12-06 (Andar, Chegar, Encontrar…); 3 = Pagar, a décima, de 2026-12-07. */
+const VERSAO = 3;
+
+const VAZIO: Preferencias = { pesos: {}, pesosInd: {}, desligados: [], lugares: [], escolhidas: [], perfil: null, versao: VERSAO };
 
 /**
- * Pesos guardados com os ids de categoria antigos passam para os novos (Saúde e segurança vale para as
- * duas); o peso de categoria que saiu da nota é esquecido.
+ * Pesos guardados com os ids de categoria antigos passam para os novos quando a categoria virou uma só; o peso
+ * de categoria que se dividiu ou saiu da nota é esquecido.
  */
 function pesosAtuais(pesos: Record<string, number>): Record<string, number> {
   const validas = new Set<string>(CATEGORIAS.map((k) => k.id));
@@ -39,7 +44,6 @@ function pesosAtuais(pesos: Record<string, number>): Record<string, number> {
   for (const [id, peso] of Object.entries(pesos)) {
     const novo = id in CATEGORIA_ANTIGA ? CATEGORIA_ANTIGA[id] : id;
     if (novo && validas.has(novo)) novos[novo] = peso;
-    if (id === 'saude' && !('seguranca' in pesos)) novos.seguranca = peso;
   }
   return novos;
 }
@@ -52,11 +56,15 @@ function ler(): Preferencias {
     const p = JSON.parse(localStorage.getItem(CHAVE) ?? 'null');
     if (!p) return VAZIO;
     const codigos = new Set(CIDADES.map((c) => String(c.codigo)));
+    // guardado numa estrutura anterior: quem respondeu o questionário tem os pesos refeitos pelas respostas
+    // (que valem na estrutura nova); os outros, os pesos que passam para uma categoria só
+    const refeitos = p.versao !== VERSAO && p.perfil ? pesosDoPerfil(p.perfil) : null;
     return {
       ...VAZIO,
       ...p,
-      pesos: pesosAtuais(p.pesos ?? {}),
-      pesosInd: Object.fromEntries(Object.entries(p.pesosInd ?? {}).map(([id, w]) => [idAtual(id), w])),
+      versao: VERSAO,
+      pesos: refeitos ? refeitos.pesos : pesosAtuais(p.pesos ?? {}),
+      pesosInd: refeitos ? refeitos.pesosInd : Object.fromEntries(Object.entries(p.pesosInd ?? {}).map(([id, w]) => [idAtual(id), w])),
       desligados: (p.desligados ?? []).map(idAtual),
       escolhidas: (p.escolhidas ?? []).filter((x: string) => codigos.has(x)) };
   } catch {
@@ -115,7 +123,7 @@ export function useComparacao(): Comparacao {
   const indicadores = useMemo(() => [...INDICADORES, ...prefs.lugares.map(indicadorLugar)], [prefs.lugares]);
   const t = useMemo(() => tabela(CIDADES, indicadores), [indicadores]);
   const resultados = useMemo(
-    () => pontuar(indicadores, t, { pesos: prefs.pesos, pesosIndicador: prefs.pesosInd, desligados: new Set(prefs.desligados) }),
+    () => pontuar(indicadores, t, { base: PESO_CATEGORIA, pesos: prefs.pesos, pesosIndicador: prefs.pesosInd, desligados: new Set(prefs.desligados) }),
     [indicadores, t, prefs.pesos, prefs.pesosInd, prefs.desligados],
   );
   const ordem = useMemo(() => ranking(resultados), [resultados]);
@@ -124,7 +132,7 @@ export function useComparacao(): Comparacao {
   const cortes = useMemo(() => cortesDoGrupo(resultados), [resultados]);
   const simular = useCallback(
     (pp: PesosPerfil) => {
-      const r = pontuar(indicadores, t, { pesos: pp.pesos, pesosIndicador: pp.pesosInd });
+      const r = pontuar(indicadores, t, { base: PESO_CATEGORIA, pesos: pp.pesos, pesosIndicador: pp.pesosInd });
       const o = ranking(r);
       return { resultados: r, ordem: o, posicao: posicoes(o, r) };
     },

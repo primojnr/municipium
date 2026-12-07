@@ -22,8 +22,9 @@ describe('questionário de estilo de vida', () => {
     const pp = pesosDoPerfil({ trabalho: ['remoto'], locomocao: ['coletivo'], viagem: ['mes'], livre: ['cultura', 'sair'] });
     expect(pp.pesosInd.ate30).toBe(0); // remoto zera, mesmo andando de ônibus
     expect(pp.pesosInd.aeroporto).toBe(3);
-    expect(pp.pesos.cultura).toBe(2);
-    expect(pp.pesos.trabalho).toBe(0); // a renda vem junto
+    expect(pp.pesos.encontrar).toBe(3); // sair e cultura: 2 × 2 = 4, limitado a 3
+    expect(pp.pesosInd.renda).toBe(0); // a renda vem junto
+    expect(pp.pesos.pagar).toBe(2); // e o custo de vida pesa mais
     expect(pp.pesosInd.cidadeContinua).toBe(3); // 3 × 2 = 6, limitado a 3
     expect(pesosDoPerfil({})).toEqual({ pesos: {}, pesosInd: {} });
   });

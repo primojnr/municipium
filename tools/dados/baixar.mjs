@@ -21,6 +21,7 @@ import zlib from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formaDasCidades } from './forma.mjs';
+import { lugaresDasCidades } from './cnefe.mjs';
 import { pracasPerto, terraBaixa } from './vizinhanca.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -316,8 +317,9 @@ log('Censo 2022: trajeto, creche e entorno…');
   const creche = await sidraC(10057, 13282, { 11798: [95300], 58: [99749], 2: [6794], 86: [95251] });
   const bebes = await sidraC(9514, 93, { 2: [6794], 287: [6557, 6558, 6559, 6560], 286: [113635] });
   // entorno dos domicílios (setores urbanos pesquisados): via pavimentada, iluminação, calçada, ponto de ônibus
-  // e bueiro (boca de lobo: por onde a chuva escoa)
-  const entorno = await sidraC(9585, 9599, { 11275: [91176], 14: [200, 72246, 72254, 72266, 72258, 72250] });
+  // e bueiro (boca de lobo: por onde a chuva escoa); desde 2026-12-06, a pedido do dono (a cidade para as pessoas):
+  // calçada sem obstáculo, rampa para cadeirante, via sinalizada para bicicleta e 3 ou mais árvores na face da quadra
+  const entorno = await sidraC(9585, 9599, { 11275: [91176], 14: [200, 72246, 72254, 72266, 72258, 72250, 72271, 72274, 72262, 72280, 72281] });
   for (const c of cities) {
     const k = c.codigo;
     const ate30 = soma(tempo.val(k, 19429), tempo.val(k, 79189), tempo.val(k, 79190));
@@ -336,6 +338,10 @@ log('Censo 2022: trajeto, creche e entorno…');
     set(c, 'calcada', calc, 2022, 'IBGE, Censo 2022 (entorno dos domicílios)');
     set(c, 'pontoOnibus', onibus, 2022, 'IBGE, Censo 2022 (entorno dos domicílios)');
     set(c, 'bueiro', pct(entorno.val(k, 72250), dom), 2022, 'IBGE, Censo 2022 (entorno dos domicílios)');
+    set(c, 'calcadaLivre', pct(entorno.val(k, 72271), dom), 2022, 'IBGE, Censo 2022 (entorno dos domicílios)');
+    set(c, 'rampa', pct(entorno.val(k, 72274), dom), 2022, 'IBGE, Censo 2022 (entorno dos domicílios)');
+    set(c, 'ciclovia', pct(entorno.val(k, 72262), dom), 2022, 'IBGE, Censo 2022 (entorno dos domicílios)');
+    set(c, 'arvores3', pct(soma(entorno.val(k, 72280), entorno.val(k, 72281)), dom), 2022, 'IBGE, Censo 2022 (entorno dos domicílios)');
   }
 }
 
@@ -889,6 +895,29 @@ let FORMA = new Map();
     if (!f) continue;
     set(c, 'distCentro', f.medianaKm, 2022, FONTE);
     set(c, 'cidadeContinua', f.continua, 2022, FONTE);
+    // gente a até 500 m de casa, por km², na média dos moradores (conta quem mora do outro lado da divisa)
+    set(c, 'gentePerto', f.densidade500.media, 2022, FONTE);
+  }
+}
+
+// Comércio e serviços perto de casa (CNEFE 2022, tools/dados/cnefe.mjs): lugares que não são casa (comércio,
+// serviço, escola, saúde, igreja) a até 500 m dos moradores, na média deles. Contam também os lugares dos
+// municípios do mesmo arranjo populacional e dos de sede a até 20 km: a divisa é uma rua. Entrou em 2026-12-07,
+// a pedido do dono, junto com a densidade: a cidade pulsante tem gente perto e coisa acontecendo perto.
+log('Comércio e serviços perto de casa (CNEFE)…');
+{
+  const vizinhos = (codigo) => {
+    const eu = municipioDe.get(codigo);
+    const set = new Set(mancha(codigo).membros);
+    const kx = 111.32 * Math.cos((eu.lat * Math.PI) / 180);
+    for (const m of municipios) if (Math.hypot((m.lat - eu.lat) * 110.57, (m.lon - eu.lon) * kx) <= 20) set.add(m.codigo);
+    set.delete(codigo);
+    return [...set].map((x) => ({ codigo: x, uf: municipioDe.get(x).uf }));
+  };
+  const lugares = await lugaresDasCidades(cities, { vizinhos, celulasDe: (x) => FORMA.get(x)?.celulas, cache: path.join(CACHE, 'cnefe'), log });
+  for (const c of cities) {
+    const l = lugares.get(c.codigo);
+    if (l) set(c, 'comercioPerto', l.lugares, 2022, 'IBGE, CNEFE e Grade Estatística do Censo 2022');
   }
 }
 
@@ -1414,6 +1443,27 @@ try {
     n++;
   }
   log(`  água: ${n} cidades (SINISA ${ano}, mediana ${mediana} R$/m³)${fora.length ? `; fora da faixa: ${fora.join(', ')}` : ''}`);
+  // perdas na distribuição (indicador IAG2013): a parte da água que sai da estação de tratamento e não chega
+  // a ser consumida (vazamento, ligação clandestina, medidor errado). Desde 2026-12-06, a pedido do dono: diz se a
+  // rede aguenta os próximos anos. Abaixo de 5% ou acima de 80% é erro de medição (a base tem zeros e 95%).
+  const operacao = xlsx(pacote[nome]).linhas('Estruturais e Operacionais');
+  const cabP = operacao.find((r) => Object.values(r).includes('IAG2013'));
+  const colP = cabP && Object.keys(cabP).find((k) => cabP[k] === 'IAG2013');
+  if (!colP) throw new Error('coluna IAG2013 (perdas) não encontrada');
+  let np = 0;
+  const foraP = [];
+  for (const r of operacao) {
+    const c = byCode.get(String(r.A));
+    const v = num(r[colP]);
+    if (!c || v === null || !Number.isFinite(v)) continue;
+    if (v < 5 || v > 80) {
+      foraP.push(`${c.nome} ${v}`);
+      continue;
+    }
+    set(c, 'perdasAgua', v, ano, `SINISA (Ministério das Cidades), perdas na distribuição${r.I ? ` (${r.I})` : ''}`);
+    np++;
+  }
+  log(`  perdas de água: ${np} cidades${foraP.length ? `; fora da faixa: ${foraP.join(', ')}` : ''}`);
 } catch (e) {
   log('  água falhou:', e.message);
 }
@@ -1745,6 +1795,29 @@ fs.mkdirSync(CACHE_LUGAR, { recursive: true });
   }
   for (const c of cities) set(c, 'desastres', conta.get(String(c.codigo)) ?? 0, `${primeiro}–${ultimo}`, 'MIDR, Atlas Digital de Desastres (S2iD)');
   log(`  ${primeiro}–${ultimo}: ${[...conta.values()].reduce((a, b) => a + b, 0)} reconhecimentos no Brasil`);
+
+  // Gente atingida (desde 2026-12-06, a pedido do dono: "a casa do vizinho pode desabar"): mortos, desabrigados e
+  // desalojados nos registros dos mesmos dez anos, reconhecidos ou só registrados (a prefeitura conta o estrago
+  // mesmo quando não pede ajuda federal: o afundamento de Maceió), sobre a população de 2022. Fica de fora o que
+  // não tira ninguém de casa (seca, calor, frio, granizo, doença). Quem é atingido duas vezes conta duas vezes; por
+  // isso o número pode passar de 100%. Vale para todas as cidades; o mapa de área de risco de 2010 só tem metade.
+  const iMortos = col('DH_MORTOS'), iDesab = col('DH_DESABRIGADOS'), iDesal = col('DH_DESALOJADOS');
+  const qtd = (v) => {
+    const x = Number(String(v ?? '').replace(/\./g, '').replace(',', '.'));
+    return Number.isFinite(x) ? x : 0;
+  };
+  const gente = new Map();
+  for (const l of linhas.slice(1)) {
+    if (l.length !== cab.length || /Doen|Estiagem|Seca|Onda de Calor|Frio|Geada|Granizo/i.test(l[iTipo])) continue;
+    const ano = Number(l[iData].slice(-4));
+    if (ano < primeiro || ano > ultimo) continue;
+    gente.set(l[iMun], (gente.get(l[iMun]) ?? 0) + qtd(l[iMortos]) + qtd(l[iDesab]) + qtd(l[iDesal]));
+  }
+  for (const c of cities) {
+    const pop = c.valores.pop?.v;
+    if (pop) set(c, 'atingidos', ((gente.get(String(c.codigo)) ?? 0) / pop) * 100, `${primeiro}–${ultimo}`, 'MIDR, Atlas Digital de Desastres (S2iD); IBGE, Censo 2022');
+  }
+  log(`  gente atingida: ${cities.filter((c) => gente.get(String(c.codigo))).length} cidades com alguém fora de casa`);
 }
 
 // Vegetação nativa: MapBiomas, Coleção 11, área de cada classe por município. Floresta e formações

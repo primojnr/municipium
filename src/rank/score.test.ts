@@ -67,6 +67,20 @@ describe('método da planilha', () => {
     expect(r.B.categorias.x).toBeCloseTo(0.5);
   });
 
+  it('o que falta não infla o vizinho: a categoria pesa pela parte medida', () => {
+    // B não tem b: a categoria x vale 1 pelo que existe, mas pesa metade na nota final
+    const ms: Medida[] = [
+      { id: 'a', categoria: 'x', direcao: 'maior' }, { id: 'b', categoria: 'x', direcao: 'maior' },
+      { id: 'c', categoria: 'y', direcao: 'maior' },
+    ];
+    const r = pontuar(ms, { A: { a: 10, b: 10, c: 10 }, B: { a: 10, b: null, c: 2.5 } });
+    expect(r.B.categorias.x).toBeCloseTo(1);
+    expect(r.B.cobertura?.x).toBeCloseTo(0.5);
+    expect(r.B.final).toBeCloseTo(1000 * 0.25 ** (1 / 1.5));
+    // o método da planilha não faz isso: média comum, peso inteiro
+    expect(pontuar(ms, { A: { a: 10, b: 10, c: 10 }, B: { a: 10, b: null, c: 2.5 } }, { metodo: 'planilha' }).B.final).toBeCloseTo(625);
+  });
+
   it('peso zero tira a categoria e indicador desligado sai da conta', () => {
     const ms: Medida[] = [{ id: 'a', categoria: 'x', direcao: 'maior' }, { id: 'b', categoria: 'y', direcao: 'maior' }];
     const tb = { A: { a: 10, b: 1 }, B: { a: 5, b: 2 } };
@@ -104,8 +118,10 @@ describe('indicadores com os dados públicos', () => {
 
   it('quase toda cidade tem valor em cada indicador que dá nota', () => {
     // Brasília não tem eleição municipal, então fica sem comparecimento; a cesta do DIEESE só existe nas
-    // capitais, o aluguel do FipeZAP só nas cidades do índice e a água do SINISA (nas contas da casa) perde valores impossíveis e falta em algumas cidades (até 8% do grupo); a passagem só existe onde o aeroporto vende 300 assentos ou mais para os grandes centros (até 12%, contando os aeroportos pequenos a 60–120 km); a CAPAG do Tesouro não sai para o DF nem para quem não mandou as contas a tempo (até 3%); o resto precisa estar completo
-    const parciais: Record<string, number> = { custoCesta: cidades.filter((c) => !c.capital).length, custoAluguel: cidades.length - 30, custoCompra: cidades.length - 36, custoContas: Math.ceil(cidades.length * 0.08), passagem: Math.ceil(cidades.length * 0.12), capag: Math.ceil(cidades.length * 0.03) };
+    // capitais, o aluguel do FipeZAP só nas cidades do índice e a água do SINISA (nas contas da casa) perde valores impossíveis e falta em algumas cidades (até 8% do grupo); a passagem só existe onde o aeroporto vende 300 assentos ou mais para os grandes centros (até 12%, contando os aeroportos pequenos a 60–120 km); a CAPAG do Tesouro não sai para o DF nem para quem não mandou as contas a tempo (até 3%); as perdas de água do SINISA perdem os valores impossíveis (Belém e as vizinhas com 99,9%; até 6%); a área de risco só existe onde o IBGE e o Cemaden mapearam (metade do grupo); o resto precisa estar completo
+    const semMapa = cidades.filter((c) => c.valores.risco?.obs === 'Sem área de risco mapeada').length;
+    const parciais: Record<string, number> = { custoCesta: cidades.filter((c) => !c.capital).length, custoAluguel: cidades.length - 30, custoCompra: cidades.length - 36, custoContas: Math.ceil(cidades.length * 0.08), passagem: Math.ceil(cidades.length * 0.12), capag: Math.ceil(cidades.length * 0.03), ciclovia: 3, perdasAgua: Math.ceil(cidades.length * 0.06), forarisco: semMapa };
+    expect(semMapa).toBeLessThan(cidades.length * 0.6);
     for (const i of INDICADORES.filter((x) => x.direcao !== 'info')) {
       // quem não tem a coisa medida (sem aeroporto a até 120 km) fica sem o número, mas com a porta fechada
       const faltam = cidades.filter((c) => !i.valor(c) && i.porta?.(c)?.fator !== 0).map((c) => c.nome);
@@ -185,14 +201,11 @@ describe('indicadores com os dados públicos', () => {
 
   it('as notas ficam entre 0 e 1000 e cobrem todas as categorias', () => {
     const r = pontuar(INDICADORES, tabela(cidades, INDICADORES));
-    expect(cidades.filter((c) => !INDICADORES.some((i) => i.categoria === 'custo' && i.direcao !== 'info' && i.valor(c))).length).toBeLessThanOrEqual(2);
     for (const c of cidades) {
       const x = r[String(c.codigo)];
       expect(x.final).toBeGreaterThan(0);
       expect(x.final).toBeLessThanOrEqual(1000);
-      // sem nenhum preço (Nova Iguaçu e Belford Roxo perderam a tarifa de água do SINISA), o custo fica fora da média
-      const semPreco = !INDICADORES.some((i) => i.categoria === 'custo' && i.direcao !== 'info' && i.valor(c));
-      expect(Object.keys(x.categorias).sort()).toEqual(CATEGORIAS.map((k) => k.id).filter((k) => !(semPreco && k === 'custo')).sort());
+      expect(Object.keys(x.categorias).sort()).toEqual(CATEGORIAS.map((k) => k.id).sort());
     }
   });
 
@@ -220,11 +233,24 @@ describe('cidade colada numa metrópole', () => {
   const t = tabela(cidades, INDICADORES);
   const achar = (nome: string) => cidades.find((c) => c.nome === nome)!;
 
-  it('a metrópole mais perto fica fora da conta da colada, e não da própria metrópole', () => {
-    // Carapicuíba é colada em São Paulo: faz parte da metrópole, não fica perto dela
-    expect(achar('Carapicuíba').valores.metropoleKm?.v).toBe(0);
-    expect(t[String(achar('Carapicuíba').codigo)].metropole).toBeNull();
-    expect(t[String(achar('São Paulo').codigo)].metropole).toBe(0);
+  it('a área de risco nunca mapeada é "não sei", e a enchente conta pela gente atingida', () => {
+    // Canoas não tem mapa de risco do Cemaden (2010), e a enchente de 2024 tirou mais da metade de casa
+    const canoas = t[String(achar('Canoas').codigo)];
+    expect(canoas.forarisco).toBeNull();
+    expect(canoas.naoAtingidos).toBeLessThan(60);
+    // Juiz de Fora foi mapeada: um quarto dos moradores em área de risco
+    expect(t[String(achar('Juiz de Fora').codigo)].forarisco).toBeCloseTo(75, 0);
+  });
+
+  it('gente e comércio perto de casa separam a cidade compacta da espalhada', () => {
+    const v = (nome: string, id: string) => t[String(achar(nome).codigo)][id] as number;
+    for (const c of cidades) {
+      expect(t[String(c.codigo)].gentePerto, c.nome).toBeGreaterThan(500);
+      expect(t[String(c.codigo)].comercioPerto, c.nome).toBeGreaterThan(50);
+    }
+    // Santos, contínua e vertical, contra Botucatu, de casas soltas
+    expect(v('Santos', 'gentePerto')).toBeGreaterThan(3 * v('Botucatu', 'gentePerto'));
+    expect(v('Santos', 'comercioPerto')).toBeGreaterThan(2 * v('Botucatu', 'comercioPerto'));
   });
 
   it('o núcleo do arranjo é a cidade que dá nome a ele (Vitória, não Serra)', () => {

@@ -92,12 +92,12 @@ export function RankingScreen({ cmp, onBack, onCity, onQuiz }: {
         <aside className="pesos" aria-labelledby="pesos-titulo">
           <div className="pesos-cabeca">
             <h2 id="pesos-titulo">O que pesa</h2>
-            <button type="button" className="btn pequeno" disabled={!mudou} onClick={cmp.restaurar} title="Todas as categorias com peso 1 e todos os indicadores ligados">
-              <RotateCcw {...ICON_SMALL} /> Pesos iguais
+            <button type="button" className="btn pequeno" disabled={!mudou} onClick={cmp.restaurar} title="Volta à nota padrão, a da cidade preparada para as pessoas e para o futuro">
+              <RotateCcw {...ICON_SMALL} /> Padrão
             </button>
           </div>
           <p className="apoio">
-            {cmp.prefs.perfil ? 'Pesos do seu questionário.' : 'Cada categoria de 0 (fora da nota) a 3.'}
+            {cmp.prefs.perfil ? 'Pesos do seu questionário.' : 'A nota olha a cidade preparada para as pessoas: Chegar e Encontrar contam um pouco mais; Ganhar a vida e Respirar, um pouco menos. Aqui você muda cada categoria de 0 (fora) a 3; 1 é o padrão.'}
           </p>
           <ul className="pesos-lista">
             {CATEGORIAS.map((k) => {
@@ -130,7 +130,7 @@ export function RankingScreen({ cmp, onBack, onCity, onQuiz }: {
           </ul>
           <div className="pesos-lugares">
             <h3>Lugares que importam</h3>
-            <p className="apoio">A distância até eles entra em Região e conexões.</p>
+            <p className="apoio">A distância até eles entra em Chegar.</p>
             <Lugares cmp={cmp} />
           </div>
         </aside>

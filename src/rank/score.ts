@@ -9,8 +9,10 @@
 // A geométrica (a do IDH desde 2010) entrou em 2026-12-05, a pedido do dono: na média comum, uma categoria
 // muito baixa some entre as boas; na geométrica, ela puxa a nota para baixo de verdade. A média comum da
 // planilha continua disponível (opção metodo: 'planilha') e é o que o teste confere contra o Painel.
-// Pesos (categoria e indicador, 1 de início) transformam as médias em médias ponderadas: é assim que
-// o questionário de estilo de vida dá mais importância ao que pesa no dia a dia de cada pessoa.
+// Pesos (categoria e indicador) transformam as médias em médias ponderadas. Há dois andares: o peso de base,
+// que é a visão da nota (desde 2026-12-06, a pedido do dono: a cidade preparada para as pessoas, hoje e no
+// futuro; campo peso do indicador e opção base das categorias), e o do usuário por cima, que multiplica o de
+// base (o questionário de estilo de vida dá mais importância ao que pesa no dia a dia de cada pessoa).
 //
 // Duas proteções que a planilha não tinha:
 // - piso: em "quanto menor, melhor", valores abaixo do piso contam como o piso. Sem isso, uma cidade
@@ -22,6 +24,11 @@
 // porta: na tabela, a chave 'porta:<indicador>' traz o fator da nota daquela cidade. Zero = não tem, e o item
 // vale zero mesmo sem número; entre 0 e 1 = tem, mas longe (o aeroporto a 90 km), e a nota encolhe nessa
 // proporção. Sem a chave, a cidade tem a coisa inteira. Quem tem só em parte não entra na referência.
+//
+// O que falta não infla o vizinho (desde 2026-12-07, junto com a categoria Pagar, a pedido do dono): a
+// categoria pesa, na nota final, pela parte dos itens dela que a cidade tem medida. Em Pagar, a cidade sem o
+// preço do aluguel e da compra (ninguém mediu) fica com a categoria valendo menos, em vez de o IPTU e as contas
+// da casa valerem o dobro por ela. A nota da categoria continua a média do que existe; muda só o peso.
 
 export type Direcao = 'maior' | 'menor' | 'info';
 
@@ -35,6 +42,8 @@ export interface Medida {
    * como aeroporto, destinos e passagem, que juntos são o acesso aéreo (um terço cada)
    */
   fracao?: number;
+  /** peso de base dentro da categoria, a visão da nota (1 de início); o método da planilha ignora */
+  peso?: number;
 }
 
 export interface Resultado {
@@ -42,6 +51,8 @@ export interface Resultado {
   indicadores: Record<string, number>;
   /** nota de 0 a 1 por categoria (só as que têm algum indicador) */
   categorias: Record<string, number>;
+  /** parte do peso de cada categoria que a cidade tem medida, de 0 a 1 (multiplica o peso da categoria) */
+  cobertura?: Record<string, number>;
   /** nota final de 0 a 1000 (null se nada entrou) */
   final: number | null;
 }
@@ -49,6 +60,8 @@ export interface Resultado {
 export interface Opcoes {
   /** peso de cada categoria; ausente = 1, zero tira a categoria */
   pesos?: Record<string, number>;
+  /** peso de base de cada categoria (a visão da nota), multiplicado pelo de pesos; ausente = 1 */
+  base?: Record<string, number>;
   /** indicadores desligados */
   desligados?: Set<string>;
   /** peso de cada indicador dentro da categoria; ausente = 1, zero tira o indicador */
@@ -106,10 +119,13 @@ export function notaIndicador(m: Medida, v: number, ref: number): number {
 }
 
 export function pontuar(medidas: Medida[], tabela: Tabela, op: Opcoes = {}): Record<string, Resultado> {
-  const pesoInd = (m: Medida) => (op.pesosIndicador?.[m.id] ?? 1) * (m.fracao ?? 1);
-  const ativas = medidas.filter((m) => m.direcao !== 'info' && !op.desligados?.has(m.id) && pesoInd(m) > 0);
   const planilha = op.metodo === 'planilha';
+  const pesoInd = (m: Medida) => (op.pesosIndicador?.[m.id] ?? 1) * (m.fracao ?? 1) * (planilha ? 1 : (m.peso ?? 1));
+  const ativas = medidas.filter((m) => m.direcao !== 'info' && !op.desligados?.has(m.id) && pesoInd(m) > 0);
   const ref = referencias(ativas, tabela, planilha ? 0 : PARTE_REFERENCIA);
+  // peso total de cada categoria (os itens que alguma cidade tem), para a parte medida de cada cidade
+  const total: Record<string, number> = {};
+  for (const m of ativas) if (m.id in ref) total[m.categoria] = (total[m.categoria] ?? 0) + pesoInd(m);
   const out: Record<string, Resultado> = {};
   for (const [cidade, vals] of Object.entries(tabela)) {
     const indicadores: Record<string, number> = {};
@@ -127,16 +143,19 @@ export function pontuar(medidas: Medida[], tabela: Tabela, op: Opcoes = {}): Rec
       c.n += w;
     }
     const categorias: Record<string, number> = {};
+    const cobertura: Record<string, number> = {};
     let s = 0, w = 0;
     for (const [cat, { s: soma, n }] of Object.entries(somas)) {
       categorias[cat] = soma / n;
-      const peso = op.pesos?.[cat] ?? 1;
+      // o que falta não infla o vizinho: a categoria pesa pela parte medida (a planilha não fazia isso)
+      cobertura[cat] = planilha ? 1 : Math.min(1, n / total[cat]);
+      const peso = (op.pesos?.[cat] ?? 1) * (op.base?.[cat] ?? 1) * cobertura[cat];
       // média comum (planilha) ou geométrica: soma dos logaritmos, pesados
       s += (planilha ? categorias[cat] : Math.log(Math.max(categorias[cat], PISO_CATEGORIA))) * peso;
       w += peso;
     }
     const media = w > 0 ? (planilha ? s / w : Math.exp(s / w)) : null;
-    out[cidade] = { indicadores, categorias, final: media === null ? null : media * 1000 };
+    out[cidade] = { indicadores, categorias, cobertura, final: media === null ? null : media * 1000 };
   }
   return out;
 }

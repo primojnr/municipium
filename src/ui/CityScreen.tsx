@@ -45,7 +45,7 @@ function turistica(cidade: Cidade, todas: Cidade[]): string | null {
     : null;
 }
 
-/** As abas do detalhe: os quatro grupos de categorias e duas que só informam. */
+/** As abas do detalhe: os três grupos de categorias e duas que só informam. */
 const ABAS = [
   ...GRUPOS.map((g) => ({ id: g.id as string, nome: g.nome })),
   { id: 'clima', nome: 'Clima' },
@@ -53,7 +53,7 @@ const ABAS = [
 ];
 
 /** As colunas das notas por categoria, uma por grupo. */
-const COLUNAS: string[][] = [['bolso'], ['pessoas'], ['cidade'], ['lugar']];
+const COLUNAS: string[][] = [['rua'], ['basico'], ['protecao']];
 
 type Fato = { icone: typeof Users; rotulo: string; valor: string; dica: string };
 
@@ -98,7 +98,7 @@ export function CityScreen({ cmp, code, onBack }: {
     const d = cidade.valores[id];
     return d && typeof d.v === 'number' ? d.v : null;
   };
-  const [aba, setAba] = useState('bolso');
+  const [aba, setAba] = useState('rua');
   const escolhida = cmp.prefs.escolhidas.includes(code);
   const cheio = !escolhida && cmp.prefs.escolhidas.length >= MAX_LADO_A_LADO;
 
@@ -130,7 +130,7 @@ export function CityScreen({ cmp, code, onBack }: {
 
   // outra cidade na mesma tela: volta para a primeira aba e para o alto
   useEffect(() => {
-    setAba('bolso');
+    setAba('rua');
     setClima(null);
     window.scrollTo(0, 0);
   }, [code]);
@@ -249,12 +249,15 @@ export function CityScreen({ cmp, code, onBack }: {
                     const Icone = ICONE_CATEGORIA[c.id];
                     const nota = r.categorias[c.id];
                     const peso = cmp.prefs.pesos[c.id] ?? 1;
+                    // o que ninguém mediu não aumenta o peso do resto (score.ts): a categoria conta só a parte medida
+                    const parte = r.cobertura?.[c.id] ?? 1;
+                    const parcial = parte < 0.995 ? ` Nesta cidade ela pesa ${Math.round(parte * 100)}% do normal: parte dos itens ninguém mediu aqui, e isso não aumenta o peso dos outros.` : '';
                     return (
                       <li key={c.id}>
                         <button
                           type="button"
                           className={`categoria${peso === 0 ? ' fora' : ''}`}
-                          title={`${c.pergunta}\n${peso === 0 ? 'Fora da nota (peso zero).' : '100 = estar entre as melhores do grupo (na média das 10% melhores ou acima) em todos os indicadores.'} Clique para ver os indicadores.`}
+                          title={`${c.pergunta}\n${peso === 0 ? 'Fora da nota (peso zero).' : `100 = estar entre as melhores do grupo (na média das 10% melhores ou acima) em todos os indicadores.${parcial}`} Clique para ver os indicadores.`}
                           onClick={() => {
                             setAba(g.id);
                             document.getElementById('detalhe')?.scrollIntoView({ block: 'start' });

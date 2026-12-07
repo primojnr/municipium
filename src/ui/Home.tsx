@@ -26,7 +26,7 @@ export function Home({ cmp, onCity, onRanking, onQuiz }: {
 
       <section className="home-intro">
         <p className="lead">
-          {total} cidades brasileiras comparadas com dados públicos: trabalho, custo, saúde, segurança, clima e mais.
+          {total} cidades brasileiras comparadas com dados públicos: andar, chegar, morar, pagar, cuidar-se, estar a salvo e mais.
         </p>
         <div className="acoes">
           <button type="button" className="btn btn-tinta" onClick={onRanking}>

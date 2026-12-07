@@ -1,9 +1,9 @@
-// Os grupos de categorias (Bolso, Pessoas, Cidade, Lugar) e o ícone de cada categoria. Os grupos só
+// Os grupos de categorias (a rua, o básico, a proteção) e o ícone de cada categoria. Os grupos só
 // organizam a leitura; a nota final continua a média das categorias.
 
 import {
-  Briefcase, Building2, Bus, CloudSun, Drama, GraduationCap, HeartPulse, House, Info, MapPin, PiggyBank, Plane, ShieldCheck,
-  Trees, Users, Wallet,
+  Briefcase, Building2, Bus, CloudSun, Footprints, GraduationCap, HeartPulse, House, Info, Route, ShieldCheck,
+  Umbrella, Users, Wallet, Wind,
   type LucideIcon,
 } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
@@ -16,20 +16,19 @@ export const nomeGrupo = (k: Categoria) => GRUPOS.find((g) => g.id === k.grupo)!
 
 /** Ícone de cada grupo, de cada categoria e das seções que só informam. */
 export const ICONE_CATEGORIA: Record<string, LucideIcon> = {
-  bolso: PiggyBank,
-  pessoas: Users,
-  cidade: Building2,
-  lugar: MapPin,
-  trabalho: Briefcase,
-  custo: Wallet,
-  educacao: GraduationCap,
-  saude: HeartPulse,
-  seguranca: ShieldCheck,
-  moradia: House,
-  diaadia: Bus,
-  cultura: Drama,
-  natureza: Trees,
-  regiao: Plane,
+  rua: Route,
+  basico: Building2,
+  protecao: Umbrella,
+  andar: Footprints,
+  chegar: Bus,
+  encontrar: Users,
+  morar: House,
+  pagar: Wallet,
+  ganhar: Briefcase,
+  aprender: GraduationCap,
+  cuidar: HeartPulse,
+  salvo: ShieldCheck,
+  respirar: Wind,
   clima: CloudSun,
   info: Info,
 };

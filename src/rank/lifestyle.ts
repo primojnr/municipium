@@ -30,8 +30,14 @@ export interface Pergunta {
 
 const marcou = (r: Respostas, pergunta: string, ...opcoes: string[]) => (r[pergunta] ?? []).some((x) => opcoes.includes(x));
 
+/** O mercado de trabalho, dentro de Ganhar a vida. */
+const TRABALHO = (m: number) => ({ renda: m, formalidade: m, nivelOcupacao: m });
+
 // Refeito em 2026-12-05, a pedido do dono, para cobrir o que a nota mede hoje: comprar ou alugar (e o
 // IPTU), o orçamento, quem precisa de escola pública, o calor de 2050 para quem vai ficar muitos anos.
+// Em 2026-12-06 passou para as nove categorias novas (o que a pessoa faz na cidade); como o Custo de vida se
+// dividiu entre Morar e Ganhar a vida, o orçamento pesava os preços um a um. Desde 2026-12-07 o custo é a
+// categoria Pagar, e o orçamento pesa a categoria inteira.
 export const PERGUNTAS: Pergunta[] = [
   {
     id: 'trabalho', titulo: 'Como você trabalha?', max: 1,
@@ -39,9 +45,9 @@ export const PERGUNTAS: Pergunta[] = [
     opcoes: [
       { id: 'presencial', rotulo: 'Presencial, todo dia', ind: { ate30: 3, distCentro: 2, trabalhaAqui: 2 } },
       { id: 'hibrido', rotulo: 'Alguns dias em casa', ind: { ate30: 2, internetRapida: 2 } },
-      { id: 'remoto', rotulo: 'De casa, remoto', cat: { trabalho: 0, custo: 2 }, ind: { ate30: 0, trabalhaAqui: 0, internetRapida: 3 } },
-      { id: 'buscando', rotulo: 'Procurando trabalho', cat: { trabalho: 3 } },
-      { id: 'parado', rotulo: 'Não trabalho mais', cat: { trabalho: 0, custo: 2, saude: 2 }, ind: { ate30: 0, trabalhaAqui: 0 } },
+      { id: 'remoto', rotulo: 'De casa, remoto', cat: { pagar: 2 }, ind: { ...TRABALHO(0), ate30: 0, trabalhaAqui: 0, internetRapida: 3 } },
+      { id: 'buscando', rotulo: 'Procurando trabalho', cat: { ganhar: 2 }, ind: TRABALHO(2) },
+      { id: 'parado', rotulo: 'Não trabalho mais', cat: { cuidar: 2, pagar: 2 }, ind: { ...TRABALHO(0), ate30: 0, trabalhaAqui: 0 } },
     ],
   },
   {
@@ -49,10 +55,10 @@ export const PERGUNTAS: Pergunta[] = [
     dica: 'O mercado de trabalho da cidade conta mais para quem depende dele.',
     quando: (r) => marcou(r, 'trabalho', 'presencial', 'hibrido', 'buscando'),
     opcoes: [
-      { id: 'tecnologia', rotulo: 'Tecnologia, ciência ou finanças', ind: { setoresConhecimento: 3, renda: 2 } },
-      { id: 'profissional', rotulo: 'Saúde, educação ou serviço público', ind: { formalidade: 2, setoresConhecimento: 0 } },
-      { id: 'negocio', rotulo: 'Comércio, serviços ou negócio próprio', ind: { renda: 2, nivelOcupacao: 2, setoresConhecimento: 0 } },
-      { id: 'industria', rotulo: 'Indústria, agro ou construção', ind: { formalidade: 2, nivelOcupacao: 2, metropole: 2, setoresConhecimento: 0 } },
+      { id: 'tecnologia', rotulo: 'Tecnologia, ciência ou finanças', ind: { renda: 2, internetRapida: 2, destinos: 2 } },
+      { id: 'profissional', rotulo: 'Saúde, educação ou serviço público', ind: { formalidade: 2 } },
+      { id: 'negocio', rotulo: 'Comércio, serviços ou negócio próprio', ind: { renda: 2, nivelOcupacao: 2 } },
+      { id: 'industria', rotulo: 'Indústria, agro ou construção', ind: { formalidade: 2, nivelOcupacao: 2 } },
       { id: 'nenhuma', rotulo: 'Outra' },
     ],
   },
@@ -61,8 +67,8 @@ export const PERGUNTAS: Pergunta[] = [
     dica: 'Quanto mais apertado, mais pesam aluguel, compra, cesta, contas e IPTU, em reais.',
     opcoes: [
       { id: 'sobra', rotulo: 'Sobra no fim do mês' },
-      { id: 'certo', rotulo: 'Dá certinho', cat: { custo: 2 } },
-      { id: 'aperta', rotulo: 'Aperta', cat: { custo: 3 }, ind: { custoCesta: 2, custoContas: 2 } },
+      { id: 'certo', rotulo: 'Dá certinho', cat: { pagar: 2 } },
+      { id: 'aperta', rotulo: 'Aperta', cat: { pagar: 3 } },
     ],
   },
   {
@@ -77,13 +83,13 @@ export const PERGUNTAS: Pergunta[] = [
   },
   {
     id: 'casa', titulo: 'Quem mora com você?', max: 1,
-    dica: 'Com crianças, escola, creche, saúde e segurança pesam mais. Com alguém idoso, o hospital e o posto de saúde.',
+    dica: 'Com crianças, escola, creche, saúde e segurança pesam mais. Com alguém idoso, o hospital, o posto de saúde e a calçada em que dá para andar.',
     opcoes: [
       { id: 'so', rotulo: 'Moro só' },
       { id: 'casal', rotulo: 'Casal, sem filhos' },
-      { id: 'escola', rotulo: 'Filhos na escola', cat: { educacao: 2, seguranca: 2 }, ind: { creche: 0, superior: 0, pracaPerto: 2 } },
-      { id: 'pequenos', rotulo: 'Filhos pequenos ou a caminho', cat: { saude: 2, educacao: 2 }, ind: { creche: 3, mortinf: 3, aps: 2, superior: 0, pracaPerto: 3 } },
-      { id: 'idosos', rotulo: 'Alguém idoso', cat: { saude: 3 }, ind: { leitos: 2, uti: 2, aps: 2, expectativaVida: 2 } },
+      { id: 'escola', rotulo: 'Filhos na escola', cat: { aprender: 2, salvo: 2 }, ind: { creche: 0, pracaPerto: 2 } },
+      { id: 'pequenos', rotulo: 'Filhos pequenos ou a caminho', cat: { cuidar: 2, aprender: 2 }, ind: { creche: 3, mortinf: 3, aps: 2, pracaPerto: 3, calcadaLivre: 2 } },
+      { id: 'idosos', rotulo: 'Alguém idoso', cat: { cuidar: 3 }, ind: { leitos: 2, uti: 2, aps: 2, expectativaVida: 2, calcadaLivre: 2, rampa: 2 } },
     ],
   },
   {
@@ -92,7 +98,7 @@ export const PERGUNTAS: Pergunta[] = [
     quando: (r) => marcou(r, 'casa', 'escola', 'pequenos'),
     opcoes: [
       { id: 'publica', rotulo: 'Pública', ind: { idebIniciais: 3, idebFinais: 3, idebMedio: 3 } },
-      { id: 'particular', rotulo: 'Particular', cat: { custo: 2 }, ind: { idebIniciais: 0, idebFinais: 0, idebMedio: 0 } },
+      { id: 'particular', rotulo: 'Particular', cat: { pagar: 2 }, ind: { idebIniciais: 0, idebFinais: 0, idebMedio: 0 } },
       { id: 'naosei', rotulo: 'Ainda não sei', ind: { idebIniciais: 2, idebFinais: 2, idebMedio: 2 } },
     ],
   },
@@ -101,8 +107,8 @@ export const PERGUNTAS: Pergunta[] = [
     dica: 'Sem carro, a forma da cidade decide o dia: tudo perto e junto, ou bairros soltos e longe.',
     opcoes: [
       { id: 'carro', rotulo: 'De carro', ind: { transito: 2, cidadeContinua: 0, pontoOnibus: 0 } },
-      { id: 'coletivo', rotulo: 'Ônibus, metrô ou trem', ind: { cidadeContinua: 3, pontoOnibus: 3, distCentro: 2, ate30: 2 } },
-      { id: 'ativo', rotulo: 'A pé ou de bicicleta', ind: { distCentro: 3, cidadeContinua: 2, arborizacao: 2, semCalcada: 3, semcalor: 2, pracaPerto: 2 } },
+      { id: 'coletivo', rotulo: 'Ônibus, metrô ou trem', ind: { cidadeContinua: 3, pontoOnibus: 3, distCentro: 2, ate30: 2, gentePerto: 2 } },
+      { id: 'ativo', rotulo: 'A pé ou de bicicleta', ind: { distCentro: 3, cidadeContinua: 2, arvores: 2, semCalcada: 3, calcadaLivre: 3, ciclovia: 3, coletivoAtivo: 2, semcalor: 2, pracaPerto: 2, comercioPerto: 3 } },
       { id: 'misto', rotulo: 'Um pouco de tudo' },
     ],
   },
@@ -112,14 +118,14 @@ export const PERGUNTAS: Pergunta[] = [
     opcoes: [
       { id: 'nunca', rotulo: 'Quase nunca', ind: { aeroporto: 0, destinos: 0, passagem: 0 } },
       { id: 'ano', rotulo: 'Algumas vezes por ano', ind: { passagem: 2 } },
-      { id: 'mes', rotulo: 'Todo mês', ind: { aeroporto: 3, destinos: 3, passagem: 3 }, cat: { regiao: 2 } },
+      { id: 'mes', rotulo: 'Todo mês', ind: { aeroporto: 3, destinos: 3, passagem: 3 } },
     ],
   },
   {
     id: 'perto', titulo: 'Precisa ficar perto de algum lugar?', max: 1,
-    dica: 'Família, trabalho, uma cidade que você visita sempre. A distância até os lugares que você escolher entra na nota, em Região e conexões.',
+    dica: 'Família, trabalho, uma cidade que você visita sempre. A distância até os lugares que você escolher entra na nota, em Chegar.',
     opcoes: [
-      { id: 'sim', rotulo: 'Sim', cat: { regiao: 3 } },
+      { id: 'sim', rotulo: 'Sim', cat: { chegar: 2 } },
       { id: 'nao', rotulo: 'Não' },
     ],
   },
@@ -127,29 +133,29 @@ export const PERGUNTAS: Pergunta[] = [
     id: 'livre', titulo: 'E no tempo livre?', max: 3,
     dica: 'Marque até três. O que você faz fora do trabalho diz que cidade vai te fazer bem.',
     opcoes: [
-      { id: 'sair', rotulo: 'Sair, bares e cafés', cat: { diaadia: 2 }, ind: { cidadeContinua: 2, distCentro: 2, encontro: 3 } },
-      { id: 'cultura', rotulo: 'Shows, teatro e museus', cat: { cultura: 2 }, ind: { cultura: 3, artes: 2 } },
-      { id: 'esporte', rotulo: 'Esporte e exercício', ind: { artes: 2, arborizacao: 2, semcalor: 2, pm25: 2 } },
-      { id: 'natureza', rotulo: 'Natureza e ar livre', cat: { natureza: 2 }, ind: { arborizacao: 3, pm25: 2, pracaPerto: 2 } },
-      { id: 'casa', rotulo: 'Em casa, com calma', cat: { seguranca: 2, moradia: 2 } },
+      { id: 'sair', rotulo: 'Sair, bares e cafés', cat: { encontrar: 2 }, ind: { cidadeContinua: 2, distCentro: 2, encontro: 3, comercioPerto: 2, gentePerto: 2 } },
+      { id: 'cultura', rotulo: 'Shows, teatro e museus', cat: { encontrar: 2 }, ind: { cultura: 3, artes: 2 } },
+      { id: 'esporte', rotulo: 'Esporte e exercício', ind: { artes: 2, arvores: 2, ciclovia: 2, semcalor: 2, pm25: 2 } },
+      { id: 'natureza', rotulo: 'Natureza e ar livre', cat: { respirar: 2 }, ind: { arvores: 3, pm25: 2, pracaPerto: 2 } },
+      { id: 'casa', rotulo: 'Em casa, com calma', cat: { salvo: 2, morar: 2 } },
     ],
   },
   {
     id: 'clima', titulo: 'O que te incomoda no clima?', max: 1,
     dica: 'O clima é de todo dia: vale escolher bem.',
     opcoes: [
-      { id: 'calor', rotulo: 'Calor e abafado', cat: { natureza: 2 }, ind: { semcalor: 3, semabafado: 3 } },
-      { id: 'frio', rotulo: 'Frio', cat: { natureza: 2 }, ind: { semfrio: 3 } },
+      { id: 'calor', rotulo: 'Calor e abafado', cat: { respirar: 2 }, ind: { semcalor: 3, semabafado: 3 } },
+      { id: 'frio', rotulo: 'Frio', cat: { respirar: 2 }, ind: { semfrio: 3 } },
       { id: 'ar', rotulo: 'Ar poluído', ind: { pm25: 3 } },
       { id: 'nada', rotulo: 'Tanto faz' },
     ],
   },
   {
     id: 'tempo', titulo: 'Quanto tempo pretende ficar?', max: 1,
-    dica: 'Para quem vai ficar muitos anos, pesa o que vem pela frente: a água, as contas da prefeitura, a receita que pode acabar e morar fora de área de risco.',
+    dica: 'Para quem vai ficar muitos anos, pesa o que vem pela frente: a água e a rede que a leva, as contas da prefeitura, a receita que pode acabar e o risco de desastre.',
     opcoes: [
       { id: 'pouco', rotulo: 'Uns poucos anos', ind: { capag: 0, royalties: 0 } },
-      { id: 'muito', rotulo: 'Muitos anos', ind: { segurancaAgua: 3, capag: 3, royalties: 3, forarisco: 2 } },
+      { id: 'muito', rotulo: 'Muitos anos', ind: { segurancaAgua: 3, perdasAgua: 2, capag: 3, royalties: 3, forarisco: 2, naoAtingidos: 2 } },
       { id: 'naosei', rotulo: 'Não sei' },
     ],
   },
@@ -157,13 +163,13 @@ export const PERGUNTAS: Pergunta[] = [
     id: 'prioridade', titulo: 'O que mais pesa?', max: 2,
     dica: 'Marque até duas.',
     opcoes: [
-      { id: 'seguranca', rotulo: 'Segurança', cat: { seguranca: 3 }, ind: { homicidios: 2 } },
-      { id: 'custo', rotulo: 'Custo de vida', cat: { custo: 3 } },
-      { id: 'perto', rotulo: 'Ter tudo perto', cat: { diaadia: 3 } },
-      { id: 'oportunidade', rotulo: 'Oportunidade de trabalho', cat: { trabalho: 3 } },
-      { id: 'saude', rotulo: 'Ser bem atendido na saúde', cat: { saude: 2 }, ind: { aps: 2, uti: 2 } },
-      { id: 'educacao', rotulo: 'Boa educação', cat: { educacao: 3 } },
-      { id: 'cuidada', rotulo: 'Cidade cuidada por igual', cat: { moradia: 2 }, ind: { semCalcada: 2, semPavimento: 2, semEsgoto: 2, desigualdade: 3 } },
+      { id: 'seguranca', rotulo: 'Segurança', cat: { salvo: 3 }, ind: { homicidios: 2 } },
+      { id: 'custo', rotulo: 'Custo de vida', cat: { pagar: 3 } },
+      { id: 'perto', rotulo: 'Ter tudo perto', cat: { chegar: 3 } },
+      { id: 'oportunidade', rotulo: 'Oportunidade de trabalho', cat: { ganhar: 2 }, ind: TRABALHO(2) },
+      { id: 'saude', rotulo: 'Ser bem atendido na saúde', cat: { cuidar: 2 }, ind: { aps: 2, uti: 2 } },
+      { id: 'educacao', rotulo: 'Boa educação', cat: { aprender: 3 } },
+      { id: 'cuidada', rotulo: 'Cidade cuidada por igual', cat: { morar: 2 }, ind: { semCalcada: 2, semPavimento: 2, semEsgoto: 2, desigualdade: 3 } },
     ],
   },
 ];
