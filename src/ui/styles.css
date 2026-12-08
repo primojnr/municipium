@@ -32,19 +32,49 @@
   --marcar: 56px;
   --etiqueta: 52px;
   --raio-etiqueta: 16px;
+  /* a tinta em cima de cor (as notas, o amarelo) não troca com o tema: clara no escuro, escura no claro */
+  --tinta-clara: oklch(97.5% 0.006 95);
+  --tinta-escura: oklch(10% 0.006 95);
+  --tinta-escura-2: oklch(22% 0.006 95);
+  --apoio-escuro: oklch(36% 0.008 95);
+}
+
+/*
+ * Tema escuro (desde 2026-12-08, a pedido do dono; o botão do topo troca, e a escolha fica no navegador).
+ * O papel escurece e a tinta clareia; as cores das notas ficam as mesmas, só o verde-azulado forte clareia um
+ * pouco para se ver no fundo escuro. O index.html aplica o tema antes de a tela aparecer.
+ */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --color-paper: oklch(17% 0.006 95); --color-paper-2: oklch(21% 0.007 95); --color-paper-3: oklch(27% 0.008 95);
+  --color-ink: oklch(94% 0.006 95); --color-ink-2: oklch(86% 0.006 95); --color-muted: oklch(72% 0.008 95);
+  --color-rule: oklch(80% 0.006 95);
+  --color-linha: oklch(31% 0.008 95);
+  --color-focus: oklch(82% 0.16 110);
+  --color-error: oklch(70% 0.17 27);
+  --color-tom-3: oklch(53% 0.1 182);
+  --color-clima-quente: oklch(68% 0.15 40);
+  --color-clima-chuva: oklch(64% 0.1 245);
+  --sombra-dura: 4px 4px 0 var(--color-rule);
 }
 
 /* cada faixa do ranking leva a sua cor e a tinta que se lê em cima dela */
-.faixa-0 { --cor: var(--color-tom-3); --cor-tinta: var(--color-paper); }
-.faixa-1 { --cor: var(--color-tom-2); --cor-tinta: var(--color-ink); }
-.faixa-2 { --cor: var(--color-tom-1); --cor-tinta: var(--color-ink); }
-.faixa-3 { --cor: var(--color-tom-0); --cor-tinta: var(--color-ink); }
-.faixa-4 { --cor: var(--color-tom-fim); --cor-tinta: var(--color-paper); }
+.faixa-0 { --cor: var(--color-tom-3); --cor-tinta: var(--tinta-clara); }
+.faixa-1 { --cor: var(--color-tom-2); --cor-tinta: var(--tinta-escura); }
+.faixa-2 { --cor: var(--color-tom-1); --cor-tinta: var(--tinta-escura); }
+.faixa-3 { --cor: var(--color-tom-0); --cor-tinta: var(--tinta-escura); }
+.faixa-4 { --cor: var(--color-tom-fim); --cor-tinta: var(--tinta-clara); }
 /* o mesmo para a nota de uma categoria ou de um indicador */
-.tom-3 { background: var(--color-tom-3); color: var(--color-paper); }
-.tom-2 { background: var(--color-tom-2); color: var(--color-ink); }
-.tom-1 { background: var(--color-tom-1); color: var(--color-ink); }
-.tom-0 { background: var(--color-tom-0); color: var(--color-ink); }
+.tom-3 { background: var(--color-tom-3); color: var(--tinta-clara); }
+.tom-2 { background: var(--color-tom-2); color: var(--tinta-escura); }
+.tom-1 { background: var(--color-tom-1); color: var(--tinta-escura); }
+.tom-0 { background: var(--color-tom-0); color: var(--tinta-escura); }
+/* em cima do amarelo a tinta é escura nos dois temas, e o que estiver dentro também */
+:is(.linha:hover, .lugares-achados button:hover:not(:disabled), .categoria:hover, .combinam > li:first-child,
+    table.compare .city-head:hover, table.compare tr.cat td.win, table.compare tr.total td.win, .opcao[aria-pressed="true"]) {
+  --color-ink: var(--tinta-escura); --color-ink-2: var(--tinta-escura-2); --color-muted: var(--apoio-escuro);
+  color: var(--tinta-escura);
+}
 .tom-sem { background: var(--color-paper); }
 
 body { font-size: 1.0625rem; }
@@ -152,8 +182,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   column-gap: var(--space-2xl); row-gap: var(--space-lg); align-items: start;
   padding-top: var(--space-xl);
 }
+.home-marca { grid-area: marca; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-width: 0; }
+.home-marca .btn-icone { flex: none; }
 .marca {
-  grid-area: marca; font-size: var(--text-mega); text-transform: uppercase; line-height: 0.82; letter-spacing: -0.05em;
+  font-size: var(--text-mega); text-transform: uppercase; line-height: 0.82; letter-spacing: -0.05em;
   max-width: none; overflow-wrap: break-word; min-width: 0;
 }
 .home-intro { grid-area: intro; position: sticky; top: var(--space-xl); display: grid; gap: var(--space-xl); padding-top: var(--space-md); }
@@ -349,7 +381,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 /* cidade colada numa maior: um elo pequeno depois da UF */
 .linha-nome .colada { align-self: center; display: inline-flex; }
 .linha-nota { font-weight: 900; font-size: var(--text-xl); text-align: right; }
-.faixa-cats { display: grid; grid-template-columns: repeat(10, 20px); gap: var(--space-xs); }
+/* as doze categorias, com um respiro entre os grupos de quatro (a rua, o básico, a proteção) */
+.faixa-cats { display: flex; gap: var(--space-2xs); }
+.faixa-cats i { flex: none; }
+.faixa-cats i:nth-child(4n):not(:last-child) { margin-right: var(--space-xs); }
 .faixa-cats i { width: 20px; height: 20px; border-radius: var(--raio-s); }
 .linha .faixa-cats i { border: 1px solid color-mix(in oklab, var(--color-ink) 25%, transparent); }
 .faixa-cats i.tom-sem { border: 1px dashed var(--color-muted); }
@@ -395,7 +430,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .cidade-uf { color: var(--color-muted); font-weight: 700; }
 .cidade-nome { font-size: var(--text-nome); text-transform: uppercase; line-height: 0.95; max-width: none; }
 .selos { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
-.selo.falta { background: var(--color-tom-0); color: var(--color-ink); }
+.selo.falta { background: var(--color-tom-0); color: var(--tinta-escura); }
 .selo { display: inline-flex; align-items: center; gap: var(--space-xs); justify-self: start; padding: var(--space-2xs) var(--space-sm); border-radius: 999px; background: var(--color-accent); color: var(--color-accent-ink); font-weight: 700; font-size: var(--text-sm); }
 .fatos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-md) var(--space-lg); }
 .fatos li { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-sm); align-items: center; }
@@ -514,6 +549,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .climate-charts .temp-ponto { fill: var(--color-clima-quente); stroke: var(--color-paper); stroke-width: 2px; }
 .climate-charts .chuva-barra { fill: var(--color-clima-chuva); opacity: 0.7; }
 .climate-charts .chuva-barra.on { opacity: 1; }
+/* no escuro, o mês escolhido só se acende um pouco; o amarelo cheio ofuscava o gráfico */
+:root[data-tema="escuro"] .climate-charts .mes-escolhido { fill: color-mix(in oklab, var(--color-accent) 22%, transparent); }
+:root[data-tema="escuro"] .climate-charts .temp-faixa { opacity: 0.28; }
 .climate-charts .eixo-zero { stroke: var(--color-muted); stroke-dasharray: 2 3; }
 .climate-charts .eixo-base { stroke: var(--color-muted); }
 .climate-charts .axis { fill: var(--color-muted); font-size: 9px; font-family: var(--font-body); }
@@ -537,8 +575,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 }
 .opcao:hover { background: var(--color-paper-3); }
 .opcao[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); box-shadow: var(--sombra-dura); }
-.quiz-lugares { display: grid; gap: var(--space-sm); max-width: 520px; }
-.quiz-lugares h3 { font-size: var(--text-lg); }
+/* embaixo de cada resposta, os ícones das categorias que ela passa a pesar mais (a lista fica na dica) */
+.opcao-efeito { display: flex; flex-wrap: wrap; gap: var(--space-2xs); color: var(--color-muted); }
 .quiz-pe { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; padding-top: var(--space-md); }
 .quiz-vivo { position: sticky; top: calc(var(--topo-h) + var(--space-lg)); display: grid; gap: var(--space-lg); padding: var(--space-lg); border: var(--rule-bar) solid var(--color-rule); border-radius: var(--raio); }
 .quiz-vivo h3 { font-size: var(--text-md); margin-bottom: var(--space-sm); }
@@ -572,7 +610,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .combinam-nota { font-weight: 900; font-size: var(--text-3xl); }
 
 /* ------------------------------------------------------------------ comparação */
-.modal-back { position: fixed; inset: 0; z-index: var(--z-modal); background: color-mix(in oklab, var(--color-ink) 45%, transparent); display: grid; place-items: center; padding: var(--space-lg); }
+.modal-back { position: fixed; inset: 0; z-index: var(--z-modal); background: color-mix(in oklab, var(--tinta-escura) 55%, transparent); display: grid; place-items: center; padding: var(--space-lg); }
 .modal {
   width: min(100%, 1040px); max-height: calc(100dvh - 2 * var(--space-lg)); display: grid; grid-template-rows: auto minmax(0, 1fr);
   background: var(--color-paper); border: var(--rule-bar) solid var(--color-rule); border-radius: var(--raio); overflow: hidden;
@@ -601,6 +639,9 @@ table.compare .barrinha { display: block; height: 4px; margin-top: var(--space-2
 table.compare .barrinha b { display: block; height: 100%; }
 table.compare td.win { background: color-mix(in oklab, var(--color-accent) 40%, var(--color-paper)); font-weight: 900; }
 table.compare tr.cat td.win, table.compare tr.total td.win { background: color-mix(in oklab, var(--color-accent) 70%, var(--color-paper)); }
+/* no escuro, a mistura com o papel virava verde-oliva: a melhor nota fica no amarelo cheio, e o indicador só com um toque dele */
+:root[data-tema="escuro"] table.compare td.win { background: color-mix(in oklab, var(--color-accent) 18%, var(--color-paper)); }
+:root[data-tema="escuro"] table.compare tr.cat td.win, :root[data-tema="escuro"] table.compare tr.total td.win { background: var(--color-accent); }
 table.compare td.text { text-align: left; white-space: normal; min-width: 140px; }
 
 /* ------------------------------------------------------------------ tablet */
@@ -637,9 +678,12 @@ table.compare td.text { text-align: left; white-space: normal; min-width: 140px;
   .topo-cidade small { display: none; }
   .topo-cidade .topo-nota { margin-left: auto; }
   /* no celular o mapa vem logo depois dos botões */
-  .home { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-lg); padding-top: var(--space-lg); }
+  .home { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-lg); padding-top: var(--space-md); }
   .home-intro { display: contents; }
-  .marca { order: 1; font-size: clamp(2.4rem, 12.6vw, 5rem); }
+  .home-marca { order: 1; }
+  .home-marca { gap: var(--space-sm); }
+  /* a letra cabe na linha junto com o botão do tema (44 px), sem quebrar a palavra */
+  .marca { font-size: clamp(2rem, 11.2vw, 5rem); }
   .home-intro .lead { order: 2; font-size: var(--text-lg); }
   .acoes { order: 3; flex-direction: column; }
   .home-mapa { order: 4; }

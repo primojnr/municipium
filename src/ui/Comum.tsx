@@ -1,10 +1,11 @@
 // Peças comuns às telas: o topo (voltar, título, ações), os créditos das fontes e a busca de município
 // para marcar os lugares que importam.
 
-import { ArrowLeft, MapPin, Plus, Search, X } from 'lucide-react';
+import { ArrowLeft, MapPin, Moon, Plus, Search, Sun, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { carregarMunicipios, type Comparacao, type Municipio } from './compare';
 import { ICON, ICON_SMALL } from './icons';
+import { useTema } from './tema';
 
 /** Topo de toda tela que não é a inicial: voltar, a marca, o título e as ações à direita. */
 export function Topo({ onBack, titulo, fixo, children }: { onBack: () => void; titulo?: ReactNode; fixo?: ReactNode; children?: ReactNode }) {
@@ -17,7 +18,19 @@ export function Topo({ onBack, titulo, fixo, children }: { onBack: () => void; t
       {fixo}
       <span className="cresce" />
       {children && <div className="topo-acoes">{children}</div>}
+      <BotaoTema />
     </header>
+  );
+}
+
+/** Troca entre o tema claro e o escuro. */
+export function BotaoTema() {
+  const [tema, alternar] = useTema();
+  const rotulo = tema === 'escuro' ? 'Usar o tema claro' : 'Usar o tema escuro';
+  return (
+    <button type="button" className="btn-icone" title={rotulo} aria-label={rotulo} onClick={alternar}>
+      {tema === 'escuro' ? <Sun {...ICON} /> : <Moon {...ICON} />}
+    </button>
   );
 }
 
@@ -36,8 +49,8 @@ export function Creditos() {
 const semAcento = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /**
- * Lugares que importam: a pessoa procura um município pelo nome e ele entra como distância em Região e
- * conexões. Mostra os já marcados, com o botão de tirar.
+ * Lugares que importam: a pessoa procura um município pelo nome e ele entra como distância em Chegar (no
+ * painel de pesos do ranking; desde 2026-12-08 o questionário não pergunta mais). Mostra os já marcados, com o botão de tirar.
  */
 export function Lugares({ cmp }: { cmp: Comparacao }) {
   const [lista, setLista] = useState<Municipio[] | null>(null);

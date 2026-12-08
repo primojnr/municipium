@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import dados from '../data/cidades.json';
 import { CATEGORIAS, EM_ESPERA, INDICADORES, tabela, type Cidade } from './indicators';
-import { motivos, PERGUNTAS, pesosDoPerfil } from './lifestyle';
+import { efeito, motivos, PERGUNTAS, perguntasAtivas, pesosDoPerfil } from './lifestyle';
 import { pontuar, ranking } from './score';
 
 const cidades = dados.cidades as unknown as Cidade[];
@@ -16,6 +16,21 @@ describe('questionário de estilo de vida', () => {
         for (const k of Object.keys(o.cat ?? {})) expect(cats.has(k), `${p.id}/${o.id}: ${k}`).toBe(true);
         for (const k of Object.keys(o.ind ?? {})) expect(inds.has(k), `${p.id}/${o.id}: ${k}`).toBe(true);
       }
+  });
+
+  it('toda categoria tem alguma resposta que a faz pesar mais', () => {
+    const categoriaDe = (id: string) => INDICADORES.find((i) => i.id === id)?.categoria;
+    const puxadas = new Set(PERGUNTAS.flatMap((p) => p.opcoes.flatMap((o) => efeito(o, categoriaDe).mais)));
+    for (const k of CATEGORIAS) expect(puxadas.has(k.id), k.id).toBe(true);
+  });
+
+  it('o efeito de uma resposta diz o que pesa mais e o que pesa menos', () => {
+    const categoriaDe = (id: string) => INDICADORES.find((i) => i.id === id)?.categoria;
+    const remoto = PERGUNTAS.find((p) => p.id === 'trabalho')!.opcoes.find((o) => o.id === 'remoto')!;
+    const e = efeito(remoto, categoriaDe);
+    expect(e.mais).toEqual(expect.arrayContaining(['pagar', 'ligacao']));
+    expect(e.menos).toEqual(expect.arrayContaining(['trabalhar', 'circular']));
+    expect(e.mais).not.toContain('trabalhar');
   });
 
   it('pesos multiplicam, arredondam e ficam entre 0 e 3', () => {
@@ -55,8 +70,14 @@ describe('questionário de estilo de vida', () => {
 });
 
 describe('perguntas que dependem das anteriores', () => {
-  it('a escola só aparece para quem tem filhos, e a resposta dela só vale então', async () => {
-    const { perguntasAtivas } = await import('./lifestyle');
+  it('o trajeto só aparece para quem sai de casa para trabalhar', () => {
+    expect(perguntasAtivas({ trabalho: ['remoto'] }).some((p) => p.id === 'trajeto')).toBe(false);
+    expect(perguntasAtivas({ trabalho: ['presencial'] }).some((p) => p.id === 'trajeto')).toBe(true);
+    expect(pesosDoPerfil({ trabalho: ['presencial'], trajeto: ['curto'] }).pesos.circular).toBe(2);
+    expect(pesosDoPerfil({ trabalho: ['parado'], trajeto: ['curto'] }).pesos.circular).toBeUndefined();
+  });
+
+  it('a escola só aparece para quem tem filhos, e a resposta dela só vale então', () => {
     expect(perguntasAtivas({ casa: ['so'] }).some((p) => p.id === 'escola')).toBe(false);
     expect(perguntasAtivas({ casa: ['escola'] }).some((p) => p.id === 'escola')).toBe(true);
     // resposta guardada de antes, mas a pessoa mudou para "moro só": não conta

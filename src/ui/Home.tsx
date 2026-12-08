@@ -3,7 +3,7 @@
 // dela crescer com a posição e a nota; clicar abre a cidade.
 
 import { ListOrdered, Sparkles } from 'lucide-react';
-import { Creditos } from './Comum';
+import { BotaoTema, Creditos } from './Comum';
 import type { Comparacao } from './compare';
 import { ICON } from './icons';
 import { MapaCidades } from './Mapa';
@@ -22,7 +22,11 @@ export function Home({ cmp, onCity, onRanking, onQuiz }: {
   const faixas = c ? [`${c[0]} ou mais`, ...c.slice(1).map((v, i) => `${v} a ${c[i] - 1}`), `abaixo de ${c[c.length - 1]}`] : [];
   return (
     <div className="tela home">
-      <h1 className="marca">Municipium</h1>
+      {/* o botão do tema fica na linha do título, encostado à direita */}
+      <div className="home-marca">
+        <h1 className="marca">Municipium</h1>
+        <BotaoTema />
+      </div>
 
       <section className="home-intro">
         <p className="lead">

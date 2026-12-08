@@ -29,7 +29,7 @@ import { terraBaixa } from './relevo.mjs';
 import { setoresDeRisco, riscoPorCidade, avisoRisco } from './risco.mjs';
 import { minutosAte, aeroportoDaCidade, candidatos, horas, TODO_DIA } from './estrada.mjs';
 import { baixarChaves, precosChaves } from './chaves.mjs';
-import { calorExtremo, avisoOnda } from './calor.mjs';
+import { calorExtremo, avisoOnda, arSeco, avisoSeco } from './calor.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'src/data/cidades.json');
@@ -2213,6 +2213,15 @@ for (const c of cities) {
   set(c, 'ondasCalor', ce.ondas, ano, fonte);
   const aviso = avisoOnda(ce);
   if (aviso) c.valores.ondasCalor.obs = aviso;
+  // ar seco: umidade abaixo de 30% na hora mais quente (desde 2026-12-08, em Respirar)
+  if (d.relative_humidity_2m_mean) {
+    const as = arSeco(d.time, d.temperature_2m_max, d.temperature_2m_min, d.relative_humidity_2m_mean);
+    if (as) {
+      set(c, 'diasArSeco', as.dias, ano, fonte);
+      const avisoAr = avisoSeco(as);
+      if (avisoAr) c.valores.diasArSeco.obs = avisoAr;
+    }
+  }
   // altitude do ponto da sede no modelo de relevo que o Open-Meteo usa (Copernicus, 90 m)
   if (typeof j.elevation === 'number') set(c, 'altitude', j.elevation, '', 'Copernicus DEM via Open-Meteo');
   await sleep(400);

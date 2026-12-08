@@ -1,4 +1,4 @@
-// Ranking: a lista das cidades da melhor para a pior, só com o essencial (posição, nome, as dez categorias
+// Ranking: a lista das cidades da melhor para a pior, só com o essencial (posição, nome, as doze categorias
 // num tom cada e a nota). Os pesos ficam num painel à parte: cada categoria de 0 (fora da nota) a 3.
 // Dá para procurar pelo nome, filtrar pela região do país e esconder as cidades coladas numa maior. Clicar numa cidade abre a tela dela; o botão
 // de mais no fim da linha adiciona à comparação (a bandeja do canto).
@@ -233,7 +233,7 @@ export function RankingScreen({ cmp, onBack, onCity, onQuiz }: {
           )}
 
           <p className="apoio legenda-tons">
-            Os quadradinhos são as dez categorias, na ordem do painel de pesos. A cor compara com a média das cidades em cada categoria: verde-escuro é muito acima da média, laranja é muito abaixo.
+            Os quadradinhos são as doze categorias, quatro de cada grupo, na ordem do painel de pesos. A cor compara com a média das cidades em cada categoria: verde-escuro é muito acima da média, laranja é muito abaixo.
           </p>
         </section>
       </div>

@@ -4,15 +4,16 @@
 // os pesos do ranking e aparecem as três que mais combinam, com os motivos.
 
 import {
-  Armchair, Baby, Ban, Bike, Building, Building2, Bus, CalendarClock, CalendarRange, Car, Check, CircleHelp, Coffee, Columns3,
-  Cpu, Drama, Dumbbell, Factory, GraduationCap, HandCoins, HeartHandshake, Hospital, House, KeyRound, Laptop, ListOrdered, Map as MapaIcone,
-  MapPin, Minus, PiggyBank, Plane, PlaneTakeoff, RotateCcw, School, Search, ShieldCheck, Shuffle, Snowflake, Sofa, Stethoscope,
-  Store, Sun, Trees, TrendingUp, User, Users, Wallet, Wind, type LucideIcon,
+  Armchair, Baby, Ban, Bike, Brain, Briefcase, Building, Building2, Bus, CalendarClock, CalendarRange, Car, Check, CircleHelp, Clock,
+  CloudRain, Coffee, Columns3, Drama, Dumbbell, Footprints, GraduationCap, HandCoins, HeartHandshake, Hospital, Hourglass, House,
+  KeyRound, Laptop, ListOrdered, Map as MapaIcone, Minus, Moon, PiggyBank, Plane, PlaneTakeoff, RotateCcw, Route, Scale, School,
+  Search, Shuffle, Siren, Sofa, Stethoscope, Store, Sun, Tag, Timer, TrafficCone, Trees, TrendingUp, User, Users, Wallet, Wind,
+  type LucideIcon,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CATEGORIAS, nomeBom } from '../rank/indicators';
-import { motivos, perguntasAtivas, pesosDoPerfil, type Respostas } from '../rank/lifestyle';
-import { Creditos, Lugares, Topo } from './Comum';
+import { efeito, motivos, perguntasAtivas, pesosDoPerfil, type Opcao, type Respostas } from '../rank/lifestyle';
+import { Creditos, Topo } from './Comum';
 import { MAX_LADO_A_LADO, type Comparacao } from './compare';
 import { ICONE_CATEGORIA } from './grupos';
 import { ICON_SMALL } from './icons';
@@ -20,20 +21,26 @@ import { notaFinal } from './Ranking';
 
 const ICONES: Record<string, LucideIcon> = {
   'trabalho/presencial': Building2, 'trabalho/hibrido': House, 'trabalho/remoto': Laptop, 'trabalho/buscando': Search, 'trabalho/parado': Armchair,
-  'area/tecnologia': Cpu, 'area/profissional': Stethoscope, 'area/negocio': Store, 'area/industria': Factory, 'area/nenhuma': Minus,
-  'orcamento/sobra': PiggyBank, 'orcamento/certo': Wallet, 'orcamento/aperta': HandCoins,
-  'morar/alugar': KeyRound, 'morar/comprar': House, 'morar/tenho': Check, 'morar/naosei': CircleHelp,
+  'trajeto/curto': Timer, 'trajeto/meia': Clock, 'trajeto/longo': Hourglass,
+  'locomocao/carro': Car, 'locomocao/coletivo': Bus, 'locomocao/ativo': Bike, 'locomocao/menoscarro': Footprints, 'locomocao/misto': Shuffle,
   'casa/so': User, 'casa/casal': Users, 'casa/escola': School, 'casa/pequenos': Baby, 'casa/idosos': HeartHandshake,
   'escola/publica': Building, 'escola/particular': GraduationCap, 'escola/naosei': CircleHelp,
-  'locomocao/carro': Car, 'locomocao/coletivo': Bus, 'locomocao/ativo': Bike, 'locomocao/misto': Shuffle,
+  'saude/pouco': Minus, 'saude/rotina': Stethoscope, 'saude/grave': Hospital, 'saude/mental': Brain,
+  'morar/alugar': KeyRound, 'morar/comprar': House, 'morar/tenho': Check, 'morar/naosei': CircleHelp,
+  'orcamento/sobra': PiggyBank, 'orcamento/certo': Wallet, 'orcamento/aperta': HandCoins,
+  'troca/barata': Tag, 'troca/perto': Store, 'troca/depende': Scale,
   'viagem/nunca': Ban, 'viagem/ano': Plane, 'viagem/mes': PlaneTakeoff,
-  'perto/sim': MapPin, 'perto/nao': Minus,
   'livre/sair': Coffee, 'livre/cultura': Drama, 'livre/esporte': Dumbbell, 'livre/natureza': Trees, 'livre/casa': Sofa,
-  'clima/calor': Sun, 'clima/frio': Snowflake, 'clima/ar': Wind, 'clima/nada': Minus,
+  'clima/calor': Sun, 'clima/ar': Wind, 'clima/nada': Minus,
   'tempo/pouco': CalendarClock, 'tempo/muito': CalendarRange, 'tempo/naosei': CircleHelp,
-  'prioridade/seguranca': ShieldCheck, 'prioridade/custo': Wallet, 'prioridade/perto': MapPin, 'prioridade/oportunidade': TrendingUp,
-  'prioridade/saude': Hospital, 'prioridade/educacao': GraduationCap, 'prioridade/cuidada': Building,
+  'incomoda/transito': TrafficCone, 'incomoda/violencia': Siren, 'incomoda/custo': Wallet, 'incomoda/parada': Moon,
+  'incomoda/rua': Footprints, 'incomoda/chuva': CloudRain, 'incomoda/servicos': Hospital, 'incomoda/emprego': Briefcase,
+  'incomoda/longe': Route, 'incomoda/casa': House,
 };
+
+const NOME_CATEGORIA = Object.fromEntries(CATEGORIAS.map((k) => [k.id, k.nome]));
+const ORDEM_CATEGORIA = Object.fromEntries(CATEGORIAS.map((k, i) => [k.id, i]));
+const lista = (ids: string[]) => ids.map((k) => NOME_CATEGORIA[k]).join(', ');
 
 /** Quantas cidades aparecem no resultado (e vão para o lado a lado). */
 const TOPO = 3;
@@ -72,8 +79,16 @@ export function Questionario({ cmp, onBack, onLadoALado, onRanking, onMapa }: {
     if (i + 1 >= lista.length) concluir(r);
     else setPasso(i + 1);
   };
-  // "sim" em "precisa ficar perto de algum lugar" abre a busca de município: não avança sozinho
-  const ficaParado = (id: string) => p.id === 'perto' && id === 'sim';
+  // a categoria de cada item, para mostrar embaixo da resposta o que ela passa a pesar
+  const categoriaDe = useMemo(() => {
+    const m = new Map(cmp.indicadores.map((i) => [i.id, i.categoria as string]));
+    return (id: string) => m.get(id);
+  }, [cmp.indicadores]);
+  const efeitoDe = (o: Opcao) => {
+    const e = efeito(o, categoriaDe);
+    const ordena = (a: string, b: string) => (ORDEM_CATEGORIA[a] ?? 99) - (ORDEM_CATEGORIA[b] ?? 99);
+    return { mais: e.mais.filter((k) => k in NOME_CATEGORIA).sort(ordena), menos: e.menos.filter((k) => k in NOME_CATEGORIA).sort(ordena) };
+  };
 
   const marcar = (id: string) => {
     let lista: string[];
@@ -83,7 +98,7 @@ export function Questionario({ cmp, onBack, onLadoALado, onRanking, onMapa }: {
     else lista = [...marcadas, id];
     const r = { ...resp, [p.id]: lista };
     setResp(r);
-    if (p.max === 1 && !ficaParado(id)) setTimeout(() => avancar(r), 180);
+    if (p.max === 1) setTimeout(() => avancar(r), 180);
   };
 
   const ultima = passo + 1 >= ativas.length;
@@ -118,27 +133,32 @@ export function Questionario({ cmp, onBack, onLadoALado, onRanking, onMapa }: {
                 {p.opcoes.map((o) => {
                   const Icone = ICONES[`${p.id}/${o.id}`] ?? Minus;
                   const on = marcadas.includes(o.id);
+                  const e = efeitoDe(o);
+                  const dica = [e.mais.length ? `Pesa mais: ${lista(e.mais)}.` : '', e.menos.length ? `Pesa menos: ${lista(e.menos)}.` : '']
+                    .filter(Boolean).join(' ') || 'Não muda os pesos.';
                   return (
                     <li key={o.id}>
-                      <button type="button" aria-pressed={on} className="opcao" onClick={() => marcar(o.id)}>
+                      <button type="button" aria-pressed={on} className="opcao" title={dica} onClick={() => marcar(o.id)}>
                         <Icone size={26} strokeWidth={1.75} />
                         <span>{o.rotulo}</span>
+                        {e.mais.length > 0 && (
+                          <span className="opcao-efeito" aria-label={`Pesa mais: ${lista(e.mais)}`}>
+                            {e.mais.map((k) => {
+                              const I = ICONE_CATEGORIA[k];
+                              return I ? <I key={k} {...ICON_SMALL} /> : null;
+                            })}
+                          </span>
+                        )}
                       </button>
                     </li>
                   );
                 })}
               </ul>
-              {p.id === 'perto' && marcadas.includes('sim') && (
-                <div className="quiz-lugares">
-                  <h3>Quais lugares?</h3>
-                  <Lugares cmp={cmp} />
-                </div>
-              )}
               <footer className="quiz-pe">
                 <button type="button" className="btn" title="Sem resposta, esta pergunta não muda os pesos" onClick={() => avancar({ ...resp, [p.id]: [] })}>
                   Pular
                 </button>
-                {(p.max > 1 || ficaParado(marcadas[0] ?? '')) && (
+                {p.max > 1 && (
                   <button type="button" className="btn btn-tinta" onClick={() => avancar(resp)}>
                     {ultima ? 'Ver cidades' : 'Próxima'}
                   </button>

@@ -2,8 +2,8 @@
 // organizam a leitura; a nota final continua a média das categorias.
 
 import {
-  Briefcase, Building2, Bus, CloudSun, Footprints, GraduationCap, HeartPulse, House, Info, Route, ShieldCheck,
-  Umbrella, Users, Wallet, Wind,
+  Briefcase, Building2, Bus, CloudSun, Footprints, GraduationCap, HeartPulse, House, Info, LifeBuoy, Plane, Route,
+  ShieldCheck, Umbrella, Users, Wallet, Wind,
   type LucideIcon,
 } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
@@ -20,14 +20,16 @@ export const ICONE_CATEGORIA: Record<string, LucideIcon> = {
   basico: Building2,
   protecao: Umbrella,
   andar: Footprints,
-  chegar: Bus,
+  circular: Bus,
   encontrar: Users,
+  ligacao: Plane,
   morar: House,
   pagar: Wallet,
-  ganhar: Briefcase,
+  trabalhar: Briefcase,
   aprender: GraduationCap,
   cuidar: HeartPulse,
   salvo: ShieldCheck,
+  resistir: LifeBuoy,
   respirar: Wind,
   clima: CloudSun,
   info: Info,

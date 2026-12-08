@@ -1,6 +1,6 @@
-// Questionário de estilo de vida: perguntas sobre o dia a dia da pessoa (como trabalha, o orçamento,
-// alugar ou comprar, com quem mora, como se locomove, se viaja, o tempo livre, quanto tempo vai ficar)
-// que viram pesos na nota. Algumas só aparecem quando fazem sentido (a escola, para quem tem filhos).
+// Questionário de estilo de vida: perguntas sobre o dia a dia da pessoa (como trabalha, quanto trajeto aceita,
+// como quer se locomover, com quem mora, a saúde da casa, alugar ou comprar, o orçamento, se voa, o tempo
+// livre, o clima, quanto tempo vai ficar e o que incomoda onde mora hoje) que viram pesos na nota. Algumas só aparecem quando fazem sentido (a escola, para quem tem filhos).
 // Cada resposta multiplica o peso de categorias e indicadores (1 de início). O resultado fica entre
 // 0 e 3, como os pesos da tabela. Nenhuma resposta inventa dado: só muda o que importa mais.
 
@@ -32,66 +32,62 @@ export interface Pergunta {
 
 const marcou = (r: Respostas, pergunta: string, ...opcoes: string[]) => (r[pergunta] ?? []).some((x) => opcoes.includes(x));
 
-/** O mercado de trabalho, dentro de Ganhar a vida. */
+/** O mercado de trabalho, dentro de Trabalhar. */
 const TRABALHO = (m: number) => ({ renda: m, formalidade: m, nivelOcupacao: m });
 
 // Refeito em 2026-12-05, a pedido do dono, para cobrir o que a nota mede hoje: comprar ou alugar (e o
 // IPTU), o orçamento, quem precisa de escola pública, o calor de 2050 para quem vai ficar muitos anos.
-// Em 2026-12-06 passou para as nove categorias novas (o que a pessoa faz na cidade); como o Custo de vida se
-// dividiu entre Morar e Ganhar a vida, o orçamento pesava os preços um a um. Desde 2026-12-07 o custo é a
-// categoria Pagar, e o orçamento pesa a categoria inteira.
+// Desde 2026-12-07 o custo é a categoria Pagar, e o orçamento pesa a categoria inteira.
+//
+// Refeito de novo em 2026-12-08, a pedido do dono ("meio vago", "queria um questionário mais esperto"), junto com
+// as doze categorias. Saíram as perguntas vagas: "em que área?" (puxava itens que nem estão na nota), "precisa
+// ficar perto de algum lugar?" (o dono: "só de ter conexões já ajuda muito") e "o que mais pesa?" (abstrata).
+// Entraram perguntas da vida concreta, que a pessoa sabe responder sem pensar em categoria: quanto tempo aceita
+// gastar até o trabalho, se alguém da casa precisa de cuidado de saúde frequente, a troca entre casa mais barata
+// e longe ou mais cara e perto, e, no fim, o que mais incomoda onde mora hoje. Todas as doze categorias são
+// puxadas por alguma resposta, e cada resposta mostra, com os ícones das categorias, o que passa a pesar mais.
 export const PERGUNTAS: Pergunta[] = [
   {
     id: 'trabalho', titulo: 'Como você trabalha?', max: 1,
-    dica: 'Quem sai todo dia sente o trajeto. Quem trabalha de casa ou já parou traz a renda junto: o mercado de trabalho da cidade pesa menos e o preço das coisas pesa mais.',
+    dica: 'Quem sai todo dia sente o trajeto. Quem trabalha de casa ou já parou traz a renda junto: o mercado de trabalho da cidade pesa menos, e o preço das coisas e a internet pesam mais.',
     opcoes: [
-      { id: 'presencial', rotulo: 'Presencial, todo dia', ind: { ate30: 3, distCentro: 2, trabalhaAqui: 2 } },
-      { id: 'hibrido', rotulo: 'Alguns dias em casa', ind: { ate30: 2, internetRapida: 2 } },
-      { id: 'remoto', rotulo: 'De casa, remoto', cat: { pagar: 2 }, ind: { ...TRABALHO(0), ate30: 0, trabalhaAqui: 0, internetRapida: 3 } },
-      { id: 'buscando', rotulo: 'Procurando trabalho', cat: { ganhar: 2 }, ind: TRABALHO(2) },
-      { id: 'parado', rotulo: 'Não trabalho mais', cat: { cuidar: 2, pagar: 2 }, ind: { ...TRABALHO(0), ate30: 0, trabalhaAqui: 0 } },
+      { id: 'presencial', rotulo: 'Presencial, todo dia', ind: { trabalhaAqui: 2 } },
+      { id: 'hibrido', rotulo: 'Alguns dias em casa', ind: { internetRapida: 2 } },
+      { id: 'remoto', rotulo: 'De casa, remoto', cat: { pagar: 2, ligacao: 2 }, ind: { ...TRABALHO(0), ate30: 0, trabalhaAqui: 0, internetRapida: 3 } },
+      { id: 'buscando', rotulo: 'Procurando trabalho', cat: { trabalhar: 3 }, ind: TRABALHO(2) },
+      { id: 'parado', rotulo: 'Aposentado ou não trabalho', cat: { cuidar: 2, pagar: 2 }, ind: { ...TRABALHO(0), ate30: 0, trabalhaAqui: 0 } },
     ],
   },
   {
-    id: 'area', titulo: 'Em que área?', max: 1,
-    dica: 'O mercado de trabalho da cidade conta mais para quem depende dele.',
+    id: 'trajeto', titulo: 'Quanto tempo até o trabalho você aceita?', max: 1,
+    dica: 'De porta a porta, num dia comum. Quem quer chegar rápido precisa de cidade compacta, com o trabalho e a casa perto.',
     quando: (r) => marcou(r, 'trabalho', 'presencial', 'hibrido', 'buscando'),
     opcoes: [
-      { id: 'tecnologia', rotulo: 'Tecnologia, ciência ou finanças', ind: { renda: 2, internetRapida: 2, tempoVoo: 2 } },
-      { id: 'profissional', rotulo: 'Saúde, educação ou serviço público', ind: { formalidade: 2 } },
-      { id: 'negocio', rotulo: 'Comércio, serviços ou negócio próprio', ind: { renda: 2, nivelOcupacao: 2 } },
-      { id: 'industria', rotulo: 'Indústria, agro ou construção', ind: { formalidade: 2, nivelOcupacao: 2 } },
-      { id: 'nenhuma', rotulo: 'Outra' },
+      { id: 'curto', rotulo: 'Até 15 minutos', cat: { circular: 2 }, ind: { ate30: 3, distCentro: 3, cidadeContinua: 2 } },
+      { id: 'meia', rotulo: 'Até meia hora', ind: { ate30: 2, distCentro: 2 } },
+      { id: 'longo', rotulo: 'Uma hora não me incomoda', ind: { ate30: 0 } },
     ],
   },
   {
-    id: 'orcamento', titulo: 'Como fica o orçamento?', max: 1,
-    dica: 'Quanto mais apertado, mais pesam aluguel, compra, cesta, contas e IPTU, em reais.',
+    id: 'locomocao', titulo: 'Como você quer se locomover?', max: 1,
+    dica: 'No dia a dia, como você gostaria de ir e vir. Sem carro, a forma da cidade decide o dia: tudo perto e junto, ou bairros soltos e longe.',
     opcoes: [
-      { id: 'sobra', rotulo: 'Sobra no fim do mês' },
-      { id: 'certo', rotulo: 'Dá certinho', cat: { pagar: 2 } },
-      { id: 'aperta', rotulo: 'Aperta', cat: { pagar: 3 } },
+      { id: 'carro', rotulo: 'De carro', ind: { transito: 2, pontoOnibus: 0, coletivoAtivo: 0 } },
+      { id: 'coletivo', rotulo: 'Ônibus, metrô ou trem', cat: { circular: 2 }, ind: { pontoOnibus: 3, cidadeContinua: 3, coletivoAtivo: 2, gentePerto: 2 } },
+      { id: 'ativo', rotulo: 'A pé ou de bicicleta', cat: { andar: 2 }, ind: { calcadaLivre: 3, ciclovia: 3, arvores: 2, distCentro: 3, cidadeContinua: 2, comercioPerto: 3, coletivoAtivo: 2, confortaveis: 2 } },
+      { id: 'menoscarro', rotulo: 'Quero depender menos do carro', cat: { andar: 2, circular: 2 }, ind: { coletivoAtivo: 3, pontoOnibus: 2, comercioPerto: 2 } },
+      { id: 'misto', rotulo: 'Um pouco de tudo' },
     ],
   },
   {
-    id: 'morar', titulo: 'Vai alugar ou comprar?', max: 1,
-    dica: 'Quem aluga sente o aluguel; quem compra sente o preço do metro quadrado e o IPTU todo ano.',
-    opcoes: [
-      { id: 'alugar', rotulo: 'Alugar', ind: { custoAluguel: 2, custoCompra: 0 } },
-      { id: 'comprar', rotulo: 'Comprar', ind: { custoCompra: 2, custoAluguel: 0, iptu: 2 } },
-      { id: 'tenho', rotulo: 'Já tenho onde morar', ind: { custoAluguel: 0, custoCompra: 0, iptu: 2 } },
-      { id: 'naosei', rotulo: 'Ainda não sei' },
-    ],
-  },
-  {
-    id: 'casa', titulo: 'Quem mora com você?', max: 1,
-    dica: 'Com crianças, escola, creche, saúde e segurança pesam mais. Com alguém idoso, o hospital, o posto de saúde e a calçada em que dá para andar.',
+    id: 'casa', titulo: 'Quem mora com você?', max: 2,
+    dica: 'Com crianças pequenas pesam creche, posto de saúde e calçada para o carrinho; na escola, a escola e o trânsito. Com alguém idoso, o hospital, a calçada sem obstáculo, o calor e o ar seco.',
     opcoes: [
       { id: 'so', rotulo: 'Moro só' },
-      { id: 'casal', rotulo: 'Casal, sem filhos' },
-      { id: 'escola', rotulo: 'Filhos na escola', cat: { aprender: 2, salvo: 2 }, ind: { creche: 0, pracaPerto: 2 } },
-      { id: 'pequenos', rotulo: 'Filhos pequenos ou a caminho', cat: { cuidar: 2, aprender: 2 }, ind: { creche: 3, mortinf: 3, aps: 2, pracaPerto: 3, calcadaLivre: 2 } },
-      { id: 'idosos', rotulo: 'Alguém idoso', cat: { cuidar: 3 }, ind: { leitos: 2, uti: 2, aps: 2, expectativaVida: 2, calcadaLivre: 2, rampa: 2 } },
+      { id: 'casal', rotulo: 'Com companheiro ou amigos' },
+      { id: 'pequenos', rotulo: 'Filhos pequenos ou a caminho', cat: { cuidar: 2, aprender: 2 }, ind: { creche: 3, mortinf: 3, aps: 2, calcadaLivre: 2 } },
+      { id: 'escola', rotulo: 'Filhos na escola', cat: { aprender: 2, salvo: 2 }, ind: { creche: 0, transito: 2 } },
+      { id: 'idosos', rotulo: 'Alguém idoso', cat: { cuidar: 3 }, ind: { leitos: 2, uti: 2, aps: 2, expectativaVida: 2, calcadaLivre: 3, confortaveis: 2, arSeco: 2 } },
     ],
   },
   {
@@ -105,13 +101,41 @@ export const PERGUNTAS: Pergunta[] = [
     ],
   },
   {
-    id: 'locomocao', titulo: 'Como você se locomove?', max: 1,
-    dica: 'Sem carro, a forma da cidade decide o dia: tudo perto e junto, ou bairros soltos e longe.',
+    id: 'saude', titulo: 'Alguém da casa precisa de cuidado de saúde?', max: 2,
+    dica: 'O posto de saúde é o de todo dia; o hospital e a UTI, o da doença séria; o CAPS, o da saúde mental, pelo SUS.',
     opcoes: [
-      { id: 'carro', rotulo: 'De carro', ind: { transito: 2, cidadeContinua: 0, pontoOnibus: 0 } },
-      { id: 'coletivo', rotulo: 'Ônibus, metrô ou trem', ind: { cidadeContinua: 3, pontoOnibus: 3, distCentro: 2, ate30: 2, gentePerto: 2 } },
-      { id: 'ativo', rotulo: 'A pé ou de bicicleta', ind: { distCentro: 3, cidadeContinua: 2, arvores: 2, semCalcada: 3, calcadaLivre: 3, ciclovia: 3, coletivoAtivo: 2, confortaveis: 2, pracaPerto: 2, comercioPerto: 3 } },
-      { id: 'misto', rotulo: 'Um pouco de tudo' },
+      { id: 'pouco', rotulo: 'Quase não usamos' },
+      { id: 'rotina', rotulo: 'Consulta e exame com frequência', cat: { cuidar: 2 }, ind: { aps: 3, leitos: 2 } },
+      { id: 'grave', rotulo: 'Tratamento sério ou doença crônica', cat: { cuidar: 3 }, ind: { uti: 3, leitos: 3 } },
+      { id: 'mental', rotulo: 'Cuidado com a saúde mental', cat: { cuidar: 2 }, ind: { caps: 3 } },
+    ],
+  },
+  {
+    id: 'morar', titulo: 'Vai alugar ou comprar?', max: 1,
+    dica: 'Quem aluga sente o aluguel; quem compra sente o preço do metro quadrado e o IPTU todo ano.',
+    opcoes: [
+      { id: 'alugar', rotulo: 'Alugar', ind: { custoAluguel: 2, custoCompra: 0 } },
+      { id: 'comprar', rotulo: 'Comprar', ind: { custoCompra: 2, custoAluguel: 0, iptu: 2 } },
+      { id: 'tenho', rotulo: 'Já tenho onde morar', ind: { custoAluguel: 0, custoCompra: 0, iptu: 2 } },
+      { id: 'naosei', rotulo: 'Ainda não sei' },
+    ],
+  },
+  {
+    id: 'orcamento', titulo: 'Como fica o orçamento?', max: 1,
+    dica: 'Quanto mais apertado, mais pesam aluguel, compra, cesta, contas e IPTU, em reais.',
+    opcoes: [
+      { id: 'sobra', rotulo: 'Sobra no fim do mês' },
+      { id: 'certo', rotulo: 'Dá certinho', cat: { pagar: 2 } },
+      { id: 'aperta', rotulo: 'Aperta', cat: { pagar: 3 } },
+    ],
+  },
+  {
+    id: 'troca', titulo: 'Casa mais barata ou tudo perto?', max: 1,
+    dica: 'Quase sempre é uma troca: perto do centro, do comércio e do movimento, a casa custa mais.',
+    opcoes: [
+      { id: 'barata', rotulo: 'Mais barata, mesmo longe de tudo', cat: { pagar: 2 } },
+      { id: 'perto', rotulo: 'Pago mais para ter tudo perto', cat: { circular: 2, encontrar: 2 }, ind: { comercioPerto: 2, distCentro: 2 } },
+      { id: 'depende', rotulo: 'Depende' },
     ],
   },
   {
@@ -120,26 +144,18 @@ export const PERGUNTAS: Pergunta[] = [
     opcoes: [
       { id: 'nunca', rotulo: 'Quase nunca', ind: { tempoVoo: 0, passagem: 0 } },
       { id: 'ano', rotulo: 'Algumas vezes por ano', ind: { passagem: 2 } },
-      { id: 'mes', rotulo: 'Todo mês', ind: { tempoVoo: 3, passagem: 3 } },
-    ],
-  },
-  {
-    id: 'perto', titulo: 'Precisa ficar perto de algum lugar?', max: 1,
-    dica: 'Família, trabalho, uma cidade que você visita sempre. A distância até os lugares que você escolher entra na nota, em Chegar.',
-    opcoes: [
-      { id: 'sim', rotulo: 'Sim', cat: { chegar: 2 } },
-      { id: 'nao', rotulo: 'Não' },
+      { id: 'mes', rotulo: 'Todo mês', cat: { ligacao: 2 }, ind: { tempoVoo: 3, passagem: 3 } },
     ],
   },
   {
     id: 'livre', titulo: 'E no tempo livre?', max: 3,
-    dica: 'Marque até três. O que você faz fora do trabalho diz que cidade vai te fazer bem.',
+    dica: 'O que você faz fora do trabalho diz que cidade vai te fazer bem.',
     opcoes: [
-      { id: 'sair', rotulo: 'Sair, bares e cafés', cat: { encontrar: 2 }, ind: { cidadeContinua: 2, distCentro: 2, encontro: 3, comercioPerto: 2, gentePerto: 2 } },
-      { id: 'cultura', rotulo: 'Shows, teatro e museus', cat: { encontrar: 2 }, ind: { cultura: 3, artes: 2 } },
+      { id: 'sair', rotulo: 'Sair, bares e cafés', cat: { encontrar: 2 }, ind: { encontro: 3, comercioPerto: 2, gentePerto: 2, cidadeContinua: 2 } },
+      { id: 'cultura', rotulo: 'Shows, teatro e museus', cat: { encontrar: 2 }, ind: { cultura: 3, artes: 3 } },
       { id: 'esporte', rotulo: 'Esporte e exercício', ind: { artes: 2, arvores: 2, ciclovia: 2, confortaveis: 2, pm25: 2 } },
-      { id: 'natureza', rotulo: 'Natureza e ar livre', cat: { respirar: 2 }, ind: { arvores: 3, pm25: 2, pracaPerto: 2 } },
-      { id: 'casa', rotulo: 'Em casa, com calma', cat: { salvo: 2, morar: 2 } },
+      { id: 'natureza', rotulo: 'Natureza e ar livre', cat: { respirar: 2 }, ind: { arvores: 3, pm25: 2 } },
+      { id: 'casa', rotulo: 'Em casa, com calma', cat: { salvo: 2, morar: 2 }, ind: { internetRapida: 2 } },
     ],
   },
   {
@@ -149,33 +165,49 @@ export const PERGUNTAS: Pergunta[] = [
       // desde 2026-12-07 o clima conta num item só (dias confortáveis), e calor e frio viraram uma resposta;
       // quem tinha marcado "Frio" fica com ela (antigos)
       { id: 'calor', rotulo: 'Calor, frio ou abafado', cat: { respirar: 2 }, ind: { confortaveis: 3 }, antigos: ['frio'] },
-      { id: 'ar', rotulo: 'Ar poluído', ind: { pm25: 3 } },
+      { id: 'ar', rotulo: 'Ar poluído ou seco', cat: { respirar: 2 }, ind: { pm25: 3, arSeco: 3 } },
       { id: 'nada', rotulo: 'Tanto faz' },
     ],
   },
   {
     id: 'tempo', titulo: 'Quanto tempo pretende ficar?', max: 1,
-    dica: 'Para quem vai ficar muitos anos, pesa o que vem pela frente: a água e a rede que a leva, as contas da prefeitura, a receita que pode acabar, o risco de desastre e a terra baixa perto do mar.',
+    dica: 'Para quem vai ficar muitos anos, pesa o que pode dar problema mais adiante: a enchente, o mar que sobe, a chuva que não escoa, a rede que perde água, as contas da prefeitura e a receita que pode acabar.',
     opcoes: [
       { id: 'pouco', rotulo: 'Uns poucos anos', ind: { capag: 0, royalties: 0 } },
-      { id: 'muito', rotulo: 'Muitos anos', ind: { segurancaAgua: 3, perdasAgua: 2, capag: 3, royalties: 3, forarisco: 2, naoAtingidos: 2, foraTerraBaixa: 2 } },
+      { id: 'muito', rotulo: 'Muitos anos', cat: { resistir: 3 } },
       { id: 'naosei', rotulo: 'Não sei' },
     ],
   },
   {
-    id: 'prioridade', titulo: 'O que mais pesa?', max: 2,
-    dica: 'Marque até duas.',
+    id: 'incomoda', titulo: 'O que mais te incomoda hoje?', max: 2,
+    dica: 'Na cidade onde você mora agora. O que pesa no dia a dia é o que você vai querer diferente na próxima.',
     opcoes: [
-      { id: 'seguranca', rotulo: 'Segurança', cat: { salvo: 3 }, ind: { homicidios: 2 } },
-      { id: 'custo', rotulo: 'Custo de vida', cat: { pagar: 3 } },
-      { id: 'perto', rotulo: 'Ter tudo perto', cat: { chegar: 3 } },
-      { id: 'oportunidade', rotulo: 'Oportunidade de trabalho', cat: { ganhar: 2 }, ind: TRABALHO(2) },
-      { id: 'saude', rotulo: 'Ser bem atendido na saúde', cat: { cuidar: 2 }, ind: { aps: 2, uti: 2 } },
-      { id: 'educacao', rotulo: 'Boa educação', cat: { aprender: 3 } },
-      { id: 'cuidada', rotulo: 'Cidade cuidada por igual', cat: { morar: 2 }, ind: { semCalcada: 2, semPavimento: 2, semEsgoto: 2, desigualdade: 3 } },
+      { id: 'transito', rotulo: 'Trânsito e tempo perdido no caminho', cat: { circular: 3 }, ind: { ate30: 2 } },
+      { id: 'violencia', rotulo: 'Violência', cat: { salvo: 3 }, ind: { homicidios: 2 } },
+      { id: 'custo', rotulo: 'O preço de tudo', cat: { pagar: 3 } },
+      { id: 'parada', rotulo: 'Pouco para fazer, cidade parada', cat: { encontrar: 3 } },
+      { id: 'rua', rotulo: 'Calçada ruim, rua sem árvore', cat: { andar: 3 } },
+      { id: 'chuva', rotulo: 'Enchente, deslizamento ou falta d’água', cat: { resistir: 3 }, ind: { forarisco: 3, segurancaAgua: 3 } },
+      { id: 'servicos', rotulo: 'Saúde ou escola pública ruim', cat: { cuidar: 2, aprender: 2 } },
+      { id: 'emprego', rotulo: 'Pouco emprego', cat: { trabalhar: 3 }, ind: TRABALHO(2) },
+      { id: 'longe', rotulo: 'Longe de tudo, difícil sair da cidade', cat: { ligacao: 3 } },
+      { id: 'casa', rotulo: 'Bairro sem esgoto ou casa apertada', cat: { morar: 3 } },
     ],
   },
 ];
+
+/**
+ * O que uma resposta faz com a nota: as categorias que passam a pesar mais e as que pesam menos, pelo peso da
+ * categoria ou de algum item dela (categoriaDe dá a categoria de um item). Aparece embaixo de cada resposta.
+ */
+export function efeito(o: Opcao, categoriaDe: (ind: string) => string | undefined): { mais: string[]; menos: string[] } {
+  const mais = new Set<string>(), menos = new Set<string>();
+  const marca = (k: string | undefined, v: number) => { if (k && v > 1) mais.add(k); else if (k && v < 1) menos.add(k); };
+  for (const [k, v] of Object.entries(o.cat ?? {})) marca(k, v);
+  for (const [id, v] of Object.entries(o.ind ?? {})) marca(categoriaDe(id), v);
+  for (const k of mais) menos.delete(k);
+  return { mais: [...mais], menos: [...menos] };
+}
 
 /** As perguntas que valem com estas respostas (as condicionais só quando fazem sentido). */
 export const perguntasAtivas = (r: Respostas) => PERGUNTAS.filter((p) => !p.quando || p.quando(r));

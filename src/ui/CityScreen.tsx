@@ -1,5 +1,5 @@
 // Uma cidade em tela cheia. No alto: o nome, os fatos básicos (cada um com ícone), a nota com a posição e
-// a confiança, e o mapinha de onde ela fica (com o link para o OpenStreetMap). Depois as dez categorias,
+// a confiança, e o mapinha de onde ela fica (com o link para o OpenStreetMap). Depois as doze categorias,
 // os diferenciais e a região. O detalhe (cada indicador, o clima mês a mês, o resto) fica em
 // abas, para a tela não virar uma parede de números.
 

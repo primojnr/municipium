@@ -33,9 +33,12 @@ export const MAX_LADO_A_LADO = 4;
  * 2 = as nove categorias de 2026-12-06 (Andar, Chegar, Encontrar…); 3 = Pagar, a décima, de 2026-12-07; 4 = o
  * tempo até um voo no lugar do aeroporto e dos destinos, também de 2026-12-07 (o questionário pesava esses dois);
  * 5 = a terra baixa, que "muitos anos" passou a puxar, ainda em 2026-12-07; 6 = os dias confortáveis no lugar
- * de dias sem calor, noites sem frio e dias sem abafamento, no mesmo dia (calor e frio viraram uma resposta).
+ * de dias sem calor, noites sem frio e dias sem abafamento, no mesmo dia (calor e frio viraram uma resposta);
+ * 7 = as doze categorias de 2026-12-08 (Circular e Chegar, Estar a salvo e Resistir, Trabalhar); 8 = a área de
+ * risco e a segurança da água em Estar a salvo, no mesmo dia ("enchente, deslizamento ou falta d’água" passou a
+ * puxar os dois itens); 9 = os dias de ar seco em Respirar, também no mesmo dia ("Ar poluído ou seco" puxa o item).
  */
-const VERSAO = 6;
+const VERSAO = 9;
 
 const VAZIO: Preferencias = { pesos: {}, pesosInd: {}, desligados: [], lugares: [], escolhidas: [], perfil: null, versao: VERSAO };
 
