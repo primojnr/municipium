@@ -46,20 +46,70 @@ function medirPouso(): Pouso | null {
 /** Como o mapa está posto na tela: o ponto do mapa (cx, cy) vai para (X0, Y0), s pixels por grau, deitado `tilt`. */
 interface Pose { cx: number; cy: number; X0: number; Y0: number; s: number; tilt: number; giro: number }
 
-/** O mapa deitado da tela inicial, conforme o tamanho da tela. */
-function poseDeCasa(vw: number, vh: number, t: number): Pose {
-  const estreito = vw < 640;
-  const s = Math.min((vw * (estreito ? 1.04 : 1.06)) / W, (vh * (estreito ? 1.05 : 1.48)) / H);
-  return {
-    cx: W / 2 - 1,
-    cy: H / 2 - 1,
-    X0: vw * 0.52,
-    Y0: vh * (estreito ? 0.44 : 0.56),
-    s,
-    tilt: ((estreito ? 48 : 57) * Math.PI) / 180,
-    // um giro de leve, que respira devagar
-    giro: ((-8 + 1.6 * Math.sin(t / 9000)) * Math.PI) / 180,
+/** O vão entre o nome e os botões da tela inicial (Home.tsx), onde o mapa deitado cabe. */
+function medirVao(): Caixa | null {
+  const el = document.querySelector<HTMLElement>('.home-vao');
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 ? { x: r.x, y: r.y, w: r.width, h: r.height } : null;
+}
+
+/** Ponto (x, y) do mapa, a h graus acima do chão, posto conforme a pose: posição na tela e o quanto a
+ * perspectiva aumenta. */
+function projetor(pose: Pose) {
+  const foco = 2 * H * pose.s;
+  const cosT = Math.cos(pose.tilt), sinT = Math.sin(pose.tilt);
+  const cosG = Math.cos(pose.giro), sinG = Math.sin(pose.giro);
+  return (x: number, y: number, h = 0): [number, number, number] => {
+    const dx = (x - pose.cx) * pose.s, dy = (y - pose.cy) * pose.s;
+    const px = dx * cosG - dy * sinG, py = dx * sinG + dy * cosG;
+    const hz = h * pose.s;
+    const yy = py * cosT - hz * sinT;
+    const zz = -py * sinT - hz * cosT;
+    const k = foco / (foco + zz);
+    return [pose.X0 + px * k, pose.Y0 + yy * k, k];
   };
+}
+
+/** Até onde o contorno do país vai na tela com um pixel por grau, centrado em zero (a perspectiva não muda com
+ * a escala: o mapa maior é o mesmo desenho ampliado). */
+const extensoes = new Map<number, { x0: number; x1: number; y0: number; y1: number }>();
+function extensao(tilt: number, giro: number) {
+  const chave = tilt * 1000 + giro;
+  let e = extensoes.get(chave);
+  if (!e) {
+    const ver = projetor({ cx: W / 2 - 1, cy: H / 2 - 1, X0: 0, Y0: 0, s: 1, tilt, giro });
+    e = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+    for (const [x, y] of CONTORNO) {
+      const [sx, sy] = ver(x, y);
+      e.x0 = Math.min(e.x0, sx);
+      e.x1 = Math.max(e.x1, sx);
+      e.y0 = Math.min(e.y0, sy);
+      e.y1 = Math.max(e.y1, sy);
+    }
+    extensoes.set(chave, e);
+  }
+  return e;
+}
+
+/** O mapa deitado da tela inicial: o maior que cabe no vão entre o nome e os botões (desde 2026-12-13, quando
+ * eles foram para o eixo da tela; antes, uma parte fixa da tela, e o sul do país ficava atrás dos botões). */
+function poseDeCasa(vw: number, vh: number, t: number, vao: Caixa | null): Pose {
+  const estreito = vw < 640;
+  // no celular o vão é alto e estreito: o mapa deita menos e passa um pouco das bordas, como antes
+  const tilt = ((estreito ? 42 : 57) * Math.PI) / 180;
+  const giro0 = (-8 * Math.PI) / 180;
+  // um giro de leve, que respira devagar
+  const giro = giro0 + ((1.6 * Math.sin(t / 9000)) * Math.PI) / 180;
+  const centro = { cx: W / 2 - 1, cy: H / 2 - 1, tilt, giro };
+  if (!vao) {
+    // sem a tela inicial à vista (não deveria acontecer): o jeito antigo
+    const s = Math.min((vw * (estreito ? 1.04 : 1.06)) / W, (vh * (estreito ? 1.05 : 1.48)) / H);
+    return { ...centro, X0: vw * 0.52, Y0: vh * (estreito ? 0.44 : 0.56), s };
+  }
+  const e = extensao(tilt, giro0);
+  const s = Math.min((vao.w * (estreito ? 1.08 : 1)) / (e.x1 - e.x0), vao.h / (e.y1 - e.y0));
+  return { ...centro, s, X0: vao.x + vao.w / 2 - (s * (e.x0 + e.x1)) / 2, Y0: vao.y + vao.h / 2 - (s * (e.y0 + e.y1)) / 2 };
 }
 
 /** O mapa reto, do jeito que o painel o mostra. */
@@ -112,22 +162,27 @@ function sprites(cor: string, miolo: string) {
   b.fillStyle = borda;
   b.fillRect(0, 0, 64, 64);
 
+  // o facho é uma coluna, não uma cauda (2026-12-13, a pedido do dono: com a bola larga embaixo e o fio
+  // sumindo logo, a luz parecia "uma gota caindo"): a cor segura até o meio da altura e só então se apaga
   const facho = document.createElement('canvas');
   facho.width = 16;
   facho.height = 256;
   const f = facho.getContext('2d')!;
-  const v = f.createLinearGradient(0, 256, 0, 0);
-  v.addColorStop(0, nucleo);
-  v.addColorStop(0.06, cor);
-  v.addColorStop(1, 'transparent');
-  f.fillStyle = v;
+  // sem o miolo claro na base: um ponto branco embaixo do fio fazia a luz parecer gota de chuva
+  f.fillStyle = cor;
   f.fillRect(0, 0, 16, 256);
+  f.globalCompositeOperation = 'destination-in';
   const lado = f.createLinearGradient(0, 0, 16, 0);
   lado.addColorStop(0, 'transparent');
   lado.addColorStop(0.5, 'black');
   lado.addColorStop(1, 'transparent');
-  f.globalCompositeOperation = 'destination-in';
   f.fillStyle = lado;
+  f.fillRect(0, 0, 16, 256);
+  const altura = f.createLinearGradient(0, 256, 0, 0);
+  altura.addColorStop(0, 'black');
+  altura.addColorStop(0.45, 'rgb(0 0 0 / 0.7)');
+  altura.addColorStop(1, 'transparent');
+  f.fillStyle = altura;
   f.fillRect(0, 0, 16, 256);
   return { brilho, facho };
 }
@@ -233,7 +288,7 @@ export function Palco({ cmp, modo, onFim }: {
         if (!pouso) u = 1;
       }
 
-      const casa = poseDeCasa(vw, vh, t);
+      const casa = poseDeCasa(vw, vh, t, medirVao());
       const reto = pouso ? poseDoPainel(pouso) : casa;
       const pose: Pose = {
         cx: mistura(reto.cx, casa.cx, u),
@@ -244,19 +299,8 @@ export function Palco({ cmp, modo, onFim }: {
         tilt: casa.tilt * u,
         giro: casa.giro * u,
       };
-      const foco = 2 * H * pose.s;
-      const cosT = Math.cos(pose.tilt), sinT = Math.sin(pose.tilt);
-      const cosG = Math.cos(pose.giro), sinG = Math.sin(pose.giro);
-      /** Ponto (x, y) do mapa, a h graus acima do chão: posição na tela e o quanto a perspectiva aumenta. */
-      const ver = (x: number, y: number, h = 0): [number, number, number] => {
-        const dx = (x - pose.cx) * pose.s, dy = (y - pose.cy) * pose.s;
-        const px = dx * cosG - dy * sinG, py = dx * sinG + dy * cosG;
-        const hz = h * pose.s;
-        const yy = py * cosT - hz * sinT;
-        const zz = -py * sinT - hz * cosT;
-        const k = foco / (foco + zz);
-        return [pose.X0 + px * k, pose.Y0 + yy * k, k];
-      };
+      const sinT = Math.sin(pose.tilt);
+      const ver = projetor(pose);
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = 'source-over';
@@ -320,35 +364,46 @@ export function Palco({ cmp, modo, onFim }: {
       if (brilho > 0) {
         ctx.globalCompositeOperation = C.mistura;
         const ciclo = ONDA + PAUSA;
+        /** Um facho de pé sobre a cidade, `alto` graus acima do chão. */
+        const fachoEm = (img: HTMLCanvasElement, bx: number, by: number, k: number, x: number, y: number, alto: number, larg: number) => {
+          if (alto * sinT <= 0.02) return;
+          const [tx, ty] = ver(x, y, alto);
+          const comp = Math.hypot(tx - bx, ty - by);
+          const l = Math.max(larg * pose.s * k, 1.2);
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(Math.atan2(tx - bx, by - ty));
+          ctx.drawImage(img, -l / 2, -comp, l, comp);
+          ctx.restore();
+        };
         for (const ci of cidades) {
-          let flash = 0;
+          // o clarão: acende e se apaga no lugar; o facho do clarão sobe depressa e fica na altura dele enquanto
+          // some. Antes ele encolhia de volta para o chão, e o topo descendo parecia "uma gota caindo" (o dono)
+          let flash = 0, sobe = 0;
           if (!parado) {
             let tau = (t % ciclo) - ci.onda * ONDA;
             if (tau < 0) tau += ciclo;
             flash = tau < 90 ? tau / 90 : Math.exp(-(tau - 90) / 950);
+            sobe = 1 - (1 - Math.min(tau / 260, 1)) ** 3;
             // a primeira passada só começa depois que a tela aparece
             if (t < ci.onda * ONDA) flash = 0;
           }
           const respira = parado ? 1 : 0.86 + 0.14 * Math.sin(t / 1700 + ci.fase);
           const { brilho: sb, facho } = C.luzes[ci.faixa];
           const [bx, by, k] = ver(ci.x, ci.y);
-          // o brilho no chão, achatado pela inclinação
-          const r = (0.3 + 0.3 * ci.nota) * (1 + 1.2 * flash) * pose.s * k;
-          ctx.globalAlpha = Math.min((0.2 + 0.3 * ci.nota + 0.65 * flash) * respira * brilho, 1);
-          const achata = Math.max(cosT, 0.3);
-          ctx.drawImage(sb, bx - r, by - r * achata, r * 2, r * 2 * achata);
-          // o facho de luz, de pé sobre a cidade
-          const alto = (0.15 + 0.8 * ci.nota * ci.nota) * 1.3 + flash * (1.4 + 4.6 * ci.nota);
-          if (alto * sinT > 0.02) {
-            const [tx, ty] = ver(ci.x, ci.y, alto);
-            const comp = Math.hypot(tx - bx, ty - by);
-            const larg = Math.max((0.1 + 0.12 * flash) * pose.s * k, 1);
-            ctx.globalAlpha = Math.min((0.2 + 0.32 * ci.nota + 0.65 * flash) * respira * brilho, 1);
-            ctx.save();
-            ctx.translate(bx, by);
-            ctx.rotate(Math.atan2(tx - bx, by - ty));
-            ctx.drawImage(facho, -larg / 2, -comp, larg, comp);
-            ctx.restore();
+          // o brilho no pé do facho: pequeno e em pé, um oval mais alto que largo que emenda no facho (a bola
+          // larga e achatada no chão fazia a luz parecer uma gota). No voo para o painel ele se arredonda
+          const r = (0.1 + 0.08 * ci.nota) * pose.s * k;
+          const estica = 1 + 1.4 * Math.min(sinT / Math.sin((57 * Math.PI) / 180), 1);
+          ctx.globalAlpha = Math.min((0.3 + 0.35 * ci.nota + 0.6 * flash) * respira * brilho, 1);
+          ctx.drawImage(sb, bx - r, by - r * (2 * estica - 1), r * 2, r * 2 * estica);
+          // o facho de sempre, mais alto quanto melhor a nota
+          ctx.globalAlpha = Math.min((0.28 + 0.4 * ci.nota) * respira * brilho, 1);
+          fachoEm(facho, bx, by, k, ci.x, ci.y, (0.2 + 0.85 * ci.nota * ci.nota) * 1.3, 0.09);
+          // e o do clarão por cima, que se apaga sem descer
+          if (flash > 0.01) {
+            ctx.globalAlpha = Math.min(0.7 * flash * respira * brilho, 1);
+            fachoEm(facho, bx, by, k, ci.x, ci.y, (1.2 + 3.4 * ci.nota) * sobe, 0.11);
           }
         }
         ctx.globalCompositeOperation = 'source-over';

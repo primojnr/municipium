@@ -18,6 +18,8 @@ export function Home({ onRanking, onQuiz, fase }: {
     <div className={`home${fase ? ` ${fase}` : ''}`} inert={fase === 'saindo' ? true : undefined}>
       <h1 className="marca"><span>Municipium</span></h1>
       <div className="home-tema"><BotaoTema /></div>
+      {/* o vão entre o nome e os botões: o palco encaixa o mapa deitado nele */}
+      <div className="home-vao" aria-hidden="true" />
       <div className="home-acoes">
         <button type="button" className="btn btn-tinta" onClick={onRanking}>
           <ListOrdered {...ICON} /> Ver ranking
