@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: editorial · theme: Brutal (deal 2/3, seed comparador-cidades-brasileiras-com-7bf9·49f073d8·2026-12-05·r0) · redesign: full, revised 2026-12-05 (softer rules, score colours)
- * nav: top bar per screen (back, title, actions), hash routes · signature: the real Brazil outline with one square per city, growing on hover · states: loading, error and empty where the screens have logic (climate, municipality list, search)
+ * nav: top bar per screen (back, title, actions), hash routes · signature: the night stage (2026-12-12): Brazil lying tilted in the dark, a beam of light rising from each city in its score colour and pulsing down the ranking, that flattens into the map panel beside the ranking · states: loading, error and empty where the screens have logic (climate, municipality list, search)
  * axes: light/grotesk-heavy/chromatic-teal-amber · posture: committed · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P3 H3 E3 S3 R2 V3 · weakest: R (the city screen still carries many numbers), the detail stays in tabs and the info-only numbers became cards and columns */
 @import url("./tokens.css");
@@ -37,6 +37,16 @@
   --tinta-escura: oklch(10% 0.006 95);
   --tinta-escura-2: oklch(22% 0.006 95);
   --apoio-escuro: oklch(36% 0.008 95);
+  /* o palco da tela inicial (Palco.tsx) no tema claro: o próprio papel, e uma luz por faixa de nota na cor do
+     quadradinho. As luzes se cobrem umas às outras (source-over): somar luz no papel claro só daria branco */
+  --palco-fundo: var(--color-paper);
+  --luz-0: var(--color-tom-3);
+  --luz-1: var(--color-tom-2);
+  --luz-2: var(--color-tom-1);
+  --luz-3: var(--color-tom-0);
+  --luz-4: var(--color-tom-fim);
+  --palco-mistura: source-over;
+  --z-palco: 350;
 }
 
 /*
@@ -56,6 +66,16 @@
   --color-clima-quente: oklch(68% 0.15 40);
   --color-clima-chuva: oklch(64% 0.1 245);
   --sombra-dura: 4px 4px 0 var(--color-rule);
+  /* o palco: a noite, o miolo branco das luzes e uma luz por faixa, mais clara que a cor do quadradinho para
+     brilhar no escuro; aqui as luzes somam, e onde há muitas cidades juntas a luz fica mais branca */
+  --palco-fundo: oklch(12.5% 0.008 95);
+  --palco-nucleo: oklch(98% 0.03 95);
+  --luz-0: oklch(80% 0.13 182);
+  --luz-1: oklch(88% 0.1 175);
+  --luz-2: oklch(88% 0.14 88);
+  --luz-3: oklch(76% 0.16 55);
+  --luz-4: oklch(66% 0.2 32);
+  --palco-mistura: lighter;
 }
 
 /* cada faixa do ranking leva a sua cor e a tinta que se lê em cima dela */
@@ -175,24 +195,53 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   color: var(--color-muted); font-size: var(--text-xs); line-height: 1.5; max-width: 110ch;
 }
 
-/* ------------------------------------------------------------------ tela inicial */
+/* ------------------------------------------------------------------ o palco e a tela inicial */
+/* o palco (Palco.tsx) é um canvas na tela toda; em casa ele tem o fundo do tema já antes do primeiro quadro */
+.palco { position: fixed; inset: 0; z-index: var(--z-palco); display: block; width: 100%; height: 100%; pointer-events: none; }
+.palco.em-casa { background: var(--palco-fundo); }
+/* a tela inicial fica por cima do palco: o nome em cima, o tema ao lado dele, as ações embaixo, as fontes no canto */
 .home {
-  display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  grid-template-areas: "marca marca" "intro mapa" "creditos creditos";
-  column-gap: var(--space-2xl); row-gap: var(--space-lg); align-items: start;
-  padding-top: var(--space-xl);
+  position: fixed; inset: 0; z-index: calc(var(--z-palco) + 1);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "marca tema" ". ." "acoes fontes";
+  column-gap: var(--space-lg); padding: var(--space-xl) var(--gutter); pointer-events: none;
 }
-.home-marca { grid-area: marca; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-width: 0; }
-.home-marca .btn-icone { flex: none; }
+.home > * { pointer-events: auto; }
 .marca {
-  font-size: var(--text-mega); text-transform: uppercase; line-height: 0.82; letter-spacing: -0.05em;
+  grid-area: marca; font-size: var(--text-mega); text-transform: uppercase; line-height: 0.82; letter-spacing: -0.05em;
   max-width: none; overflow-wrap: break-word; min-width: 0;
+  /* o nome sobe de dentro da própria linha ao chegar e sai por cima ao ir para o ranking */
+  overflow: clip; overflow-clip-margin: 0.04em; padding-top: 0.04em;
 }
-.home-intro { grid-area: intro; position: sticky; top: var(--space-xl); display: grid; gap: var(--space-xl); padding-top: var(--space-md); }
-.home .creditos { grid-area: creditos; }
-.home .lead { font-size: var(--text-xl); line-height: 1.35; max-width: 26ch; }
-.acoes { display: flex; flex-direction: column; gap: var(--space-sm); }
-.acoes .btn { min-height: 60px; justify-content: flex-start; font-size: var(--text-lg); padding: 0 var(--space-lg); border-radius: var(--raio); }
+.marca span { display: block; }
+.home-tema { grid-area: tema; align-self: start; justify-self: end; }
+/* indo para o ranking, o botão do tema da inicial some: o do topo do ranking está no mesmo lugar */
+.home.saindo .home-tema { visibility: hidden; }
+.home-acoes { grid-area: acoes; align-self: end; display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.home-acoes .btn { min-height: 60px; font-size: var(--text-lg); padding: 0 var(--space-lg); border-radius: var(--raio); }
+.home-fontes { grid-area: fontes; align-self: end; position: relative; color: var(--color-muted); font-size: var(--text-sm); }
+.home-fontes summary {
+  display: flex; align-items: center; min-height: var(--controle); padding: 0 var(--space-sm);
+  list-style: none; cursor: pointer; border-radius: var(--raio-p);
+}
+.home-fontes summary::-webkit-details-marker { display: none; }
+.home-fontes summary:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: 0.16em; }
+.home-fontes summary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.home-fontes .creditos {
+  position: absolute; right: 0; bottom: calc(100% + var(--space-xs)); width: min(60ch, 86vw); margin: 0;
+  padding: var(--space-md); background: var(--color-paper); border: var(--rule-bar) solid var(--color-rule); border-radius: var(--raio);
+}
+@keyframes marca-entra { from { transform: translateY(105%); } }
+@keyframes marca-sai { to { transform: translateY(-105%); } }
+@keyframes pe-entra { from { transform: translateY(calc(100% + var(--space-2xl))); } }
+@keyframes pe-sai { to { transform: translateY(calc(100% + var(--space-2xl))); } }
+.home .marca span { animation: marca-entra 760ms var(--ease-out) 120ms backwards; }
+.home :is(.home-acoes, .home-fontes) { animation: pe-entra 620ms var(--ease-out) 380ms backwards; }
+/* voltando do ranking, o nome e as ações chegam quando o palco já cobriu a tela */
+.home.chegando .marca span { animation-delay: 820ms; }
+.home.chegando :is(.home-acoes, .home-fontes) { animation-delay: 960ms; }
+.home.saindo .marca span { animation: marca-sai 420ms var(--ease-in) forwards; }
+.home.saindo :is(.home-acoes, .home-fontes) { animation: pe-sai 380ms var(--ease-in) forwards; }
 
 .legenda { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm) var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
 .legenda li { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--space-xs); }
@@ -201,8 +250,57 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .legenda li .num { line-height: 1.2; }
 .amostra { width: 20px; height: 20px; flex: none; border: 1.5px solid var(--color-rule); border-radius: var(--raio-s); background: var(--cor); }
 
-.home-mapa { grid-area: mapa; min-width: 0; }
-.mapa { position: relative; width: 100%; max-width: min(100%, calc((100dvh - 210px) * 0.97)); margin-inline: auto; }
+/* ------------------------------------------------------------------ o painel do mapa */
+/*
+ * Ao lado do ranking e do questionário (desde 2026-12-12): preso enquanto a lista rola, da altura da janela. O
+ * mapa cabe inteiro nele (as unidades cq medem o painel). Enquanto o palco voa, o painel fica escondido: o palco
+ * desenha o lugar dele. Na troca entre o ranking e o questionário ele fica parado (view-transition-name).
+ */
+.painel-mapa {
+  position: sticky; top: calc(var(--topo-h) + var(--space-lg)); align-self: start;
+  height: calc(100dvh - var(--topo-h) - 2 * var(--space-lg)); min-height: 420px;
+  container-type: size; display: grid; place-items: start center;
+  view-transition-name: painel-mapa;
+}
+.voando .painel-mapa { visibility: hidden; }
+/* o painel não tem caixa: a caixa é a do próprio mapa, a mesma de quando ele está de perto */
+.painel-mapa .mapa { width: min(100cqw, 100cqh * var(--razao)); }
+.painel-mapa .mapa svg { overflow: hidden; border: var(--rule-bar) solid var(--color-rule); border-radius: var(--raio); }
+/* a legenda fica guardada no canto de baixo do mapa, do lado oposto ao do zoom: as cinco cores e, ao abrir, o que cada uma quer dizer */
+.mapa-legenda { position: absolute; left: var(--space-xs); bottom: var(--space-xs); z-index: 2; }
+.mapa-legenda summary {
+  display: flex; align-items: center; gap: var(--space-3xs); min-height: var(--controle); padding: 0 var(--space-xs);
+  list-style: none; cursor: pointer; background: var(--color-paper); border: var(--rule-bar) solid var(--color-rule); border-radius: var(--raio-p);
+}
+.mapa-legenda summary::-webkit-details-marker { display: none; }
+.mapa-legenda summary .amostra { width: 12px; height: 12px; border-width: 1px; }
+.mapa-legenda summary:hover { background: var(--color-accent); }
+.mapa-legenda summary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.mapa-legenda[open] summary { background: var(--color-paper-2); }
+.mapa-legenda .legenda {
+  position: absolute; left: 0; bottom: calc(100% + var(--space-2xs)); width: max-content;
+  grid-template-columns: auto; gap: var(--space-2xs); padding: var(--space-sm);
+  font-size: var(--text-xs); background: var(--color-paper); border: var(--rule-bar) solid var(--color-rule); border-radius: var(--raio-p);
+}
+.mapa-legenda .legenda li { grid-template-columns: auto auto 1fr; column-gap: var(--space-xs); }
+.mapa-legenda .legenda li .amostra { grid-row: auto; width: 14px; height: 14px; }
+.cidade-q.apagada { opacity: 0.14; }
+/* a posição das que mais combinam (o questionário), em cima do quadradinho */
+.marca-mapa {
+  position: absolute; z-index: 1; transform: translate(-50%, calc(-100% - 6px)); pointer-events: none;
+  display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 var(--space-2xs);
+  background: var(--cor); color: var(--cor-tinta); border: var(--rule-bar) solid var(--color-ink); border-radius: var(--raio-p);
+  font-weight: 900; font-size: var(--text-sm); line-height: 1;
+}
+::view-transition-old(painel-mapa), ::view-transition-new(painel-mapa) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(painel-mapa) { display: none; }
+/* só de um lado (indo para uma cidade ou voltando dela): desliza junto com a tela */
+:is(.vai, .volta)::view-transition-old(painel-mapa):only-child { display: block; animation: sai 320ms var(--ease-in-out) both; }
+:is(.vai, .volta)::view-transition-new(painel-mapa):only-child { animation: entra 320ms var(--ease-in-out) both; }
+/* abrindo uma cidade pelo mapa, o painel fica na foto da tela, embaixo da cidade que cresce */
+.abrindo-cidade .painel-mapa { view-transition-name: none; }
+
+.mapa { position: relative; width: 100%; margin-inline: auto; }
 .mapa svg { width: 100%; height: auto; overflow: visible; cursor: pointer; touch-action: manipulation; }
 /* de perto, o mapa é recortado na sua moldura e se arrasta */
 .mapa svg.perto { overflow: hidden; touch-action: none; cursor: grab; border: var(--rule-bar) solid var(--color-rule); border-radius: var(--raio); user-select: none; }
@@ -282,6 +380,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 
 /* ------------------------------------------------------------------ ranking */
 .ranking-corpo { display: grid; grid-template-columns: minmax(270px, 330px) minmax(0, 1fr); gap: var(--space-2xl); align-items: start; }
+/* com o mapa: a lista à esquerda, o mapa à direita (os pesos ficam no ranking completo, sem o mapa) */
+/* com o mapa, a lista é só posição, nome e nota: ela fica mais estreita e o mapa maior */
+.ranking-corpo.com-mapa { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: var(--space-xl); }
+.com-mapa :is(.linhas-cabeca, .linha) { grid-template-columns: var(--linha-col) minmax(0, 1fr) 4.5rem; }
 .pesos { position: sticky; top: calc(var(--topo-h) + var(--space-lg)); display: grid; gap: var(--space-md); }
 .pesos-cabeca { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 .pesos h2 { font-size: var(--text-xl); text-transform: uppercase; }
@@ -558,12 +660,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .climate-charts .axis.on { fill: var(--color-ink); font-weight: 700; }
 
 /* ------------------------------------------------------------------ questionário */
-.quiz-conta { font-weight: 900; font-size: var(--text-lg); }
+.quiz-conta { align-self: center; font-weight: 900; font-size: var(--text-lg); white-space: nowrap; }
 .quiz-trilha { display: flex; gap: var(--space-2xs); margin: calc(var(--space-xl) * -1 + var(--space-md)) 0 var(--space-xl); }
 .quiz-trilha i { flex: 1; height: 6px; border-radius: 999px; background: var(--color-paper-3); }
 .quiz-trilha i.feito { background: var(--color-tom-3); }
 .quiz-trilha i.agora { background: var(--color-accent); box-shadow: inset 0 0 0 2px var(--color-rule); }
 .quiz-corpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: var(--space-2xl); align-items: start; }
+/* com o mapa: a pergunta à esquerda e, embaixo dela, o que combina agora; o mapa à direita */
+.quiz-corpo.com-mapa { grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr); gap: var(--space-xl); }
+.quiz-corpo.com-mapa > :not(.painel-mapa) { grid-column: 1; }
+.quiz-corpo.com-mapa > .painel-mapa { grid-column: 2; grid-row: 1 / span 2; }
+.quiz-corpo.com-mapa .quiz-vivo { position: static; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .quiz-principal { display: grid; gap: var(--space-lg); min-width: 0; }
 .quiz-pergunta { font-size: clamp(2rem, 4.2vw, 3.4rem); text-transform: uppercase; line-height: 0.98; max-width: 18ch; }
 .quiz-dica { color: var(--color-muted); max-width: 60ch; }
@@ -646,12 +753,11 @@ table.compare td.text { text-align: left; white-space: normal; min-width: 140px;
 
 /* ------------------------------------------------------------------ tablet */
 @media (max-width: 70rem) {
-  .home { grid-template-columns: minmax(0, 1fr); grid-template-areas: "marca" "intro" "mapa" "creditos"; row-gap: var(--space-xl); }
-  .home-intro { position: static; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; column-gap: var(--space-xl); padding-top: 0; }
-  .home-intro .lead { grid-column: 1 / -1; }
-  .acoes { flex-direction: row; flex-wrap: wrap; }
-  .mapa { max-width: 760px; }
-  .ranking-corpo, .quiz-corpo { grid-template-columns: minmax(0, 1fr); }
+  .ranking-corpo, .quiz-corpo, .ranking-corpo.com-mapa, .quiz-corpo.com-mapa { grid-template-columns: minmax(0, 1fr); }
+  /* o mapa não cabe ao lado: vai para cima da lista (no questionário, para baixo das respostas) */
+  .painel-mapa { position: relative; top: auto; height: min(64dvh, 620px); min-height: 360px; order: -2; }
+  .quiz-corpo.com-mapa > .painel-mapa { grid-column: 1; grid-row: auto; order: 0; }
+  .quiz-corpo.com-mapa .quiz-vivo { order: 1; }
   .pesos, .quiz-vivo { position: static; }
   /* sem a coluna ao lado, a lista vem primeiro e os pesos depois dela */
   .ranking-corpo .lista { order: -1; }
@@ -672,24 +778,25 @@ table.compare td.text { text-align: left; white-space: normal; min-width: 140px;
   .topo-titulo { font-size: var(--text-xl); }
   /* no celular os botões do topo ficam só com o ícone; o texto continua para leitores de tela */
   .topo-acoes .btn { width: var(--controle); padding: 0; gap: 0; font-size: 0; }
+  /* o contador do questionário e o botão do mapa numa linha só, ao lado do título */
+  .topo-acoes { flex-wrap: nowrap; align-items: center; }
+  .quiz-conta { font-size: var(--text-md); }
   .topo-titulo { overflow-wrap: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .topo-cidade { gap: var(--space-xs); }
   .topo-cidade strong { font-size: var(--text-md); min-width: 0; }
   .topo-cidade small { display: none; }
   .topo-cidade .topo-nota { margin-left: auto; }
-  /* no celular o mapa vem logo depois dos botões */
-  .home { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-lg); padding-top: var(--space-md); }
-  .home-intro { display: contents; }
-  .home-marca { order: 1; }
-  .home-marca { gap: var(--space-sm); }
-  /* a letra cabe na linha junto com o botão do tema (44 px), sem quebrar a palavra */
-  .marca { font-size: clamp(2rem, 11.2vw, 5rem); }
-  .home-intro .lead { order: 2; font-size: var(--text-lg); }
-  .acoes { order: 3; flex-direction: column; }
-  .home-mapa { order: 4; }
-  .legenda { order: 5; grid-template-columns: 1fr 1fr; font-size: var(--text-xs); }
-  .home .creditos { order: 6; }
-  .acoes .btn { width: 100%; min-height: 52px; font-size: var(--text-md); }
+  /* no celular: o nome em cima, sem quebrar a palavra; as ações embaixo, uma por linha, e as fontes por último */
+  .home { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "marca marca" ". ." "acoes acoes" "fontes tema"; grid-template-rows: auto minmax(0, 1fr) auto auto; padding: var(--space-lg) var(--space-md); row-gap: var(--space-xs); }
+  .marca { font-size: clamp(2rem, 14.4vw, 5rem); }
+  .home-acoes { flex-direction: column; }
+  .home-acoes .btn { width: 100%; min-height: 56px; font-size: var(--text-md); }
+  .home-fontes { justify-self: start; }
+  .home-tema { align-self: center; }
+  /* no celular o mapa ocupa a largura toda */
+  .painel-mapa { height: auto; min-height: 0; container-type: normal; place-items: stretch; }
+  .painel-mapa .mapa { width: 100%; }
+  .quiz-corpo.com-mapa .quiz-vivo { grid-template-columns: minmax(0, 1fr); }
   .linhas-cabeca { display: none; }
   .ranking { --linha-col: 2.8rem; --linha-pad: var(--space-sm); --cabeca-h: 0px; }
   .linha { grid-template-columns: var(--linha-col) minmax(0, 1fr) auto; gap: var(--space-sm); }
@@ -721,4 +828,5 @@ table.compare td.text { text-align: left; white-space: normal; min-width: 140px;
 
 @media (prefers-reduced-motion: reduce) {
   .etiqueta-corpo, .bandeja, .bandeja-lista li.nova { animation: none; }
+  .home .marca span, .home :is(.home-acoes, .home-fontes) { animation: none; }
 }

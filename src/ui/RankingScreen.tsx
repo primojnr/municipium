@@ -1,15 +1,20 @@
 // Ranking: a lista das cidades da melhor para a pior, só com o essencial (posição, nome, as doze categorias
-// num tom cada e a nota). Os pesos ficam num painel à parte: cada categoria de 0 (fora da nota) a 3.
+// num tom cada e a nota). Desde 2026-12-12 o mapa fica ao lado, num painel (o botão Mapa mostra ou esconde): a
+// linha em que o mouse está acende a cidade no mapa, e a busca e os filtros apagam as que saíram da lista. Com o
+// mapa, a lista fica só com a posição, o nome e a nota (o dono: as categorias só no ranking completo, sem dois
+// tamanhos de quadradinho). Sem o mapa, o ranking completo: as doze categorias e os pesos num painel à parte,
+// cada categoria de 0 (fora da nota) a 3.
 // Dá para procurar pelo nome, filtrar pela região do país e esconder as cidades coladas numa maior. Clicar numa cidade abre a tela dela; o botão
 // de mais no fim da linha adiciona à comparação (a bandeja do canto).
 
-import { Check, Link2, Plus, RotateCcw, Search, Sparkles, X } from 'lucide-react';
+import { Check, Link2, Map as MapaIcone, Plus, RotateCcw, Search, Sparkles, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { CATEGORIAS, coladaEm } from '../rank/indicators';
 import { Creditos, Lugares, Topo } from './Comum';
 import { MAX_LADO_A_LADO, type Comparacao } from './compare';
 import { ICONE_CATEGORIA } from './grupos';
 import { ICON, ICON_SMALL } from './icons';
+import { PainelMapa, vistaDe } from './Mapa';
 import { faixaCidade, notaFinal, notaParcial, tomDe } from './Ranking';
 
 const PESO_MAX = 3;
@@ -49,8 +54,11 @@ function useLembrado<T>(nome: string, inicial: T): [T, (v: T) => void] {
   return [v, setV];
 }
 
-export function RankingScreen({ cmp, onBack, onCity, onQuiz }: {
+export function RankingScreen({ cmp, mapa, onMapa, onBack, onCity, onQuiz }: {
   cmp: Comparacao;
+  /** o mapa ao lado, à vista ou não */
+  mapa: boolean;
+  onMapa: () => void;
   onBack: () => void;
   onCity: (code: string) => void;
   onQuiz: () => void;
@@ -79,16 +87,25 @@ export function RankingScreen({ cmp, onBack, onCity, onQuiz }: {
     }
     return gs;
   }, [linhas]);
+  // no mapa: a cidade da linha em que o mouse (ou o foco) está, e só as cidades que a lista mostra
+  const [sobre, setSobre] = useState<string | null>(null);
+  const filtrada = !!busca.trim() || !!regiao || semColadas;
+  const acesas = useMemo(() => (filtrada ? new Set(linhas.map((l) => l.code)) : null), [filtrada, linhas]);
+  const vista = useMemo(() => vistaDe(cmp), [cmp]);
 
   return (
     <div className="tela ranking">
       <Topo onBack={onBack} titulo="Ranking">
+        <button type="button" className="btn" aria-pressed={mapa} title={mapa ? 'Esconder o mapa e ver o ranking completo, com os pesos' : 'Mostrar o mapa ao lado da lista'} onClick={onMapa}>
+          <MapaIcone {...ICON_SMALL} /> Mapa
+        </button>
         <button type="button" className="btn btn-cor" title="Qual combina comigo" onClick={onQuiz}>
           <Sparkles {...ICON_SMALL} /> Qual combina comigo
         </button>
       </Topo>
 
-      <div className="ranking-corpo">
+      <div className={`ranking-corpo${mapa ? ' com-mapa' : ''}`}>
+        {!mapa && (
         <aside className="pesos" aria-labelledby="pesos-titulo">
           <div className="pesos-cabeca">
             <h2 id="pesos-titulo">O que pesa</h2>
@@ -134,6 +151,7 @@ export function RankingScreen({ cmp, onBack, onCity, onQuiz }: {
             <Lugares cmp={cmp} />
           </div>
         </aside>
+        )}
 
         <section className="lista" aria-label="Cidades em ordem de nota">
           <div className="filtros">
@@ -161,18 +179,20 @@ export function RankingScreen({ cmp, onBack, onCity, onQuiz }: {
           <div className="linhas-cabeca" aria-hidden="true">
             <span>Posição</span>
             <span>Cidade</span>
-            <span className="faixa-cats">
-              {CATEGORIAS.map((k) => {
-                const Icone = ICONE_CATEGORIA[k.id];
-                return <i key={k.id} title={k.nome}><Icone size={19} strokeWidth={1.9} /></i>;
-              })}
-            </span>
+            {!mapa && (
+              <span className="faixa-cats">
+                {CATEGORIAS.map((k) => {
+                  const Icone = ICONE_CATEGORIA[k.id];
+                  return <i key={k.id} title={k.nome}><Icone size={19} strokeWidth={1.9} /></i>;
+                })}
+              </span>
+            )}
             <span>Nota</span>
             <span />
           </div>
 
           {linhas.length ? (
-            <ol className="linhas">
+            <ol className="linhas" onMouseLeave={() => setSobre(null)}>
               {grupos.map((g) => (
               <li key={g[0].code} className={`grupo${g.length > 1 ? ' empate' : ''}`}>
                 <span className={`grupo-pos faixa-${faixaCidade(cmp, g[0].code)}`} aria-hidden="true">
@@ -187,8 +207,8 @@ export function RankingScreen({ cmp, onBack, onCity, onQuiz }: {
                 const marcada = cmp.prefs.escolhidas.includes(code);
                 const cheio = !marcada && cmp.prefs.escolhidas.length >= MAX_LADO_A_LADO;
                 return (
-                  <li key={code}>
-                    <button type="button" className="linha" onClick={() => onCity(code)}>
+                  <li key={code} onMouseEnter={() => setSobre(code)}>
+                    <button type="button" className="linha" onClick={() => onCity(code)} onFocus={() => setSobre(code)} onBlur={() => setSobre(null)}>
                       <span className="linha-pos"><span className="visually-hidden">{pos}º</span></span>
                       <span className="linha-nome">
                         <strong>{c.nome}</strong>
@@ -199,12 +219,14 @@ export function RankingScreen({ cmp, onBack, onCity, onQuiz }: {
                           </span>
                         )}
                       </span>
-                      <span className="faixa-cats">
-                        {CATEGORIAS.map((k) => {
-                          const v = r.categorias[k.id];
-                          return <i key={k.id} className={tomDe(v, cmp.cortes.categorias[k.id])} title={`${k.nome}: ${notaParcial(v)}`} />;
-                        })}
-                      </span>
+                      {!mapa && (
+                        <span className="faixa-cats">
+                          {CATEGORIAS.map((k) => {
+                            const v = r.categorias[k.id];
+                            return <i key={k.id} className={tomDe(v, cmp.cortes.categorias[k.id])} title={`${k.nome}: ${notaParcial(v)}`} />;
+                          })}
+                        </span>
+                      )}
                       <span className="linha-nota num">{notaFinal(r.final)}</span>
                     </button>
                     <button
@@ -232,10 +254,15 @@ export function RankingScreen({ cmp, onBack, onCity, onQuiz }: {
             </p>
           )}
 
-          <p className="apoio legenda-tons">
-            Os quadradinhos são as doze categorias, quatro de cada grupo, na ordem do painel de pesos. A cor compara com a média das cidades em cada categoria: verde-escuro é muito acima da média, laranja é muito abaixo.
-          </p>
+          {!mapa && (
+            <p className="apoio legenda-tons">
+              Os quadradinhos são as doze categorias, quatro de cada grupo, na ordem do painel de pesos. A cor compara com a média das cidades em cada categoria: verde-escuro é muito acima da média, laranja é muito abaixo.
+            </p>
+          )}
         </section>
+
+        {/* o mapa vem depois da lista na ordem do teclado; na tela larga fica à direita, na estreita em cima */}
+        {mapa && <PainelMapa cmp={cmp} vista={vista} onCity={onCity} destaque={sobre} acesas={acesas} />}
       </div>
 
       <Creditos />

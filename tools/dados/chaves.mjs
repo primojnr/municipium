@@ -36,6 +36,13 @@ export const MIN_MEDIANA = 20;
 export const MIN_QUARTOS = 40;
 /** Faixas plausíveis do metro quadrado (fora disso é erro de digitação). */
 const FAIXA = { venda: [800, 60000], aluguel: [5, 400] };
+/**
+ * Aluguel de um ano abaixo disso do preço de compra (por m²) não existe: é diária de temporada misturada com aluguel
+ * por mês, nas cidades de praia (2026-12-12, com as 503: Torres e Capão da Canoa saíam com 0,7% e 0,9%, e anúncios
+ * de R$ 220 por 50 m²; a mediana do grupo é perto de 7%, a terceira mais baixa, Itapema, 3,1%). O aluguel do Chaves
+ * dessas cidades fica de fora.
+ */
+const RENDA_MINIMA = 0.02;
 
 let id = 1;
 let ultimo = 0;
@@ -154,9 +161,14 @@ export function precosChaves(cidades, set) {
     const casas = tr === 'venda' ? 0 : 2;
     const r = (x) => Math.round((x / fator) * 10 ** casas) / 10 ** casas;
     let novas = 0, faixas = 0;
+    const temporada = [];
     for (const c of cidades) {
       const q = m2.get(c);
       if (c.valores[id] || q.mediana == null) continue;
+      if (tr === 'aluguel' && c.valores.compraM2 && (r(q.mediana) * 12) / c.valores.compraM2.v < RENDA_MINIMA) {
+        temporada.push(c.nome);
+        continue;
+      }
       const ano = mesDaColeta(c, tr);
       set(c, id, r(q.mediana), ano, `Chaves na Mão, mediana do m² de ${q.n} apartamentos anunciados para ${verbo}`);
       c.valores[id].obs = obs;
@@ -168,7 +180,7 @@ export function precosChaves(cidades, set) {
       c.valores[`${id}Barata`].obs = c.valores[`${id}Cara`].obs = obs;
       faixas++;
     }
-    resumo[id] = { comparadas: razoes.length, fator, novas, faixas };
+    resumo[id] = { comparadas: razoes.length, fator, novas, faixas, temporada };
   }
   return resumo;
 }

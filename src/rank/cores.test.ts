@@ -47,7 +47,7 @@ describe('cores pela distância do comum', () => {
     expect(posicoes(['a', 'b', 'c', 'd', 'e', 'f', 'g'], res)).toEqual({ a: 1, b: 1, c: 1, d: 1, e: 5, f: 5, g: 7 });
   });
 
-  it('nas 247 cidades, toda categoria tem as quatro cores e nenhuma fica com quase tudo numa só', () => {
+  it('em todas as cidades, toda categoria tem as quatro cores e nenhuma fica com quase tudo numa só', () => {
     const cidades = dados.cidades as unknown as Cidade[];
     const res = pontuar(INDICADORES, tabela(cidades, INDICADORES));
     const g = cortesDoGrupo(res);

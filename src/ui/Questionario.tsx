@@ -1,5 +1,7 @@
 // Questionário de estilo de vida, em tela própria: uma pergunta por vez, com respostas grandes e ícones;
 // ao lado (embaixo, no celular), ao vivo, o peso de cada categoria e as cidades que mais combinam até ali.
+// Com o mapa à vista (desde 2026-12-12), ele fica ao lado e pinta, ao vivo, a nota que as respostas dão, com a
+// posição das cinco que mais combinam; o painel ao vivo desce para baixo das respostas.
 // Algumas perguntas só aparecem quando fazem sentido (src/rank/lifestyle.ts). No fim, as respostas viram
 // os pesos do ranking e aparecem as três que mais combinam, com os motivos.
 
@@ -11,12 +13,14 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { cortesDoTopo } from '../rank/cores';
 import { CATEGORIAS, nomeBom } from '../rank/indicators';
 import { efeito, motivos, perguntasAtivas, pesosDoPerfil, type Opcao, type Respostas } from '../rank/lifestyle';
 import { Creditos, Topo } from './Comum';
 import { MAX_LADO_A_LADO, type Comparacao } from './compare';
 import { ICONE_CATEGORIA } from './grupos';
 import { ICON_SMALL } from './icons';
+import { PainelMapa, vistaDe, type VistaMapa } from './Mapa';
 import { notaFinal } from './Ranking';
 
 const ICONES: Record<string, LucideIcon> = {
@@ -48,13 +52,16 @@ const TOPO = 3;
 const AO_VIVO = 5;
 const PESO_MAX = 3;
 
-export function Questionario({ cmp, onBack, onLadoALado, onRanking, onMapa }: {
+export function Questionario({ cmp, mapa, onMapa, onBack, onCity, onLadoALado, onRanking }: {
   cmp: Comparacao;
+  /** o mapa ao lado, à vista ou não */
+  mapa: boolean;
+  onMapa: () => void;
   onBack: () => void;
+  onCity: (code: string) => void;
   /** abre o lado a lado com as cidades do resultado */
   onLadoALado: () => void;
   onRanking: () => void;
-  onMapa: () => void;
 }) {
   const [resp, setResp] = useState<Respostas>(() => cmp.prefs.perfil ?? {});
   const [passo, setPasso] = useState(0);
@@ -67,6 +74,13 @@ export function Questionario({ cmp, onBack, onLadoALado, onRanking, onMapa }: {
   const pp = useMemo(() => pesosDoPerfil(resp), [resp]);
   const { simular } = cmp;
   const sim = useMemo(() => simular(pp), [simular, pp]);
+  // o mapa pinta a nota simulada; no fim, a do ranking (as respostas já viraram os pesos)
+  const vistaSim = useMemo<VistaMapa>(
+    () => ({ ...sim, cortesFinal: cortesDoTopo(Object.values(sim.resultados).map((r) => r.final).filter((v): v is number => v !== null)) }),
+    [sim],
+  );
+  const vistaFim = useMemo(() => vistaDe(cmp), [cmp]);
+  const vista = fim ? vistaFim : vistaSim;
 
   const concluir = (r: Respostas) => {
     cmp.aplicarPerfil(r);
@@ -111,6 +125,9 @@ export function Questionario({ cmp, onBack, onLadoALado, onRanking, onMapa }: {
             {passo + 1} de {ativas.length}
           </span>
         )}
+        <button type="button" className="btn" aria-pressed={mapa} title={mapa ? 'Esconder o mapa' : 'Mostrar o mapa ao lado, com as cidades que combinam'} onClick={onMapa}>
+          <MapaIcone {...ICON_SMALL} /> Mapa
+        </button>
       </Topo>
 
       {!fim && (
@@ -121,10 +138,10 @@ export function Questionario({ cmp, onBack, onLadoALado, onRanking, onMapa }: {
         </div>
       )}
 
-      <div className="quiz-corpo">
+      <div className={`quiz-corpo${mapa ? ' com-mapa' : ''}`}>
         <section className="quiz-principal">
           {fim ? (
-            <Resultado cmp={cmp} resp={resp} onRefazer={() => { setFim(false); setPasso(0); }} onRanking={onRanking} onMapa={onMapa} onLadoALado={onLadoALado} />
+            <Resultado cmp={cmp} resp={resp} onRefazer={() => { setFim(false); setPasso(0); }} onRanking={onRanking} onLadoALado={onLadoALado} />
           ) : (
             <>
               <h2 className="quiz-pergunta">{p.titulo}</h2>
@@ -209,18 +226,21 @@ export function Questionario({ cmp, onBack, onLadoALado, onRanking, onMapa }: {
             </section>
           </aside>
         )}
+
+        {mapa && (
+          <PainelMapa cmp={cmp} vista={vista} onCity={onCity} marcas={vista.ordem.slice(0, fim ? TOPO : AO_VIVO)} />
+        )}
       </div>
       <Creditos />
     </div>
   );
 }
 
-function Resultado({ cmp, resp, onRefazer, onRanking, onMapa, onLadoALado }: {
+function Resultado({ cmp, resp, onRefazer, onRanking, onLadoALado }: {
   cmp: Comparacao;
   resp: Respostas;
   onRefazer: () => void;
   onRanking: () => void;
-  onMapa: () => void;
   onLadoALado: () => void;
 }) {
   const pp = pesosDoPerfil(resp);
@@ -255,7 +275,6 @@ function Resultado({ cmp, resp, onRefazer, onRanking, onMapa, onLadoALado }: {
       <footer className="quiz-pe">
         <button type="button" className="btn" onClick={onRefazer}><RotateCcw {...ICON_SMALL} /> Refazer</button>
         <span className="cresce" />
-        <button type="button" className="btn" onClick={onMapa}><MapaIcone {...ICON_SMALL} /> Mapa</button>
         <button type="button" className="btn" onClick={onRanking}><ListOrdered {...ICON_SMALL} /> Ranking</button>
         <button
           type="button"

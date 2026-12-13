@@ -42,7 +42,54 @@ const CACHE = path.join(ROOT, 'tools/dados/cache');
 const UF = { 11: 'RO', 12: 'AC', 13: 'AM', 14: 'RR', 15: 'PA', 16: 'AP', 17: 'TO', 21: 'MA', 22: 'PI', 23: 'CE', 24: 'RN', 25: 'PB', 26: 'PE', 27: 'AL', 28: 'SE', 29: 'BA', 31: 'MG', 32: 'ES', 33: 'RJ', 35: 'SP', 41: 'PR', 42: 'SC', 43: 'RS', 50: 'MS', 51: 'MT', 52: 'GO', 53: 'DF' };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/**
+ * Pedido à API de agregados do IBGE com muitas cidades: o endereço tem limite (uns 4.200 caracteres) e com as
+ * 503 cidades passa dele (HTTP 500, desde 2026-12-12). Vai em lotes de 250, e as séries se juntam como se
+ * fosse um pedido só (cada variável e cada combinação de categorias com as cidades de todos os lotes).
+ */
+const LOTE_IBGE = 250;
+/**
+ * Nas tabelas do IBGE o traço é zero ("dado numérico igual a zero não resultante de arredondamento"), e não falta
+ * de dado: até 2026-12-12 o script o lia como "sem informação", e a cidade sem nenhuma rua com ciclovia (São
+ * Lourenço, Santa Adélia, Barra do Piraí e 34 das novas) ficava fora da conta em vez de valer zero.
+ */
+function tracoEZero(j) {
+  for (const v of Array.isArray(j) ? j : []) for (const r of v.resultados ?? []) for (const s of r.series ?? [])
+    for (const k of Object.keys(s.serie ?? {})) if (s.serie[k] === '-') s.serie[k] = '0';
+  return j;
+}
 async function get(url, kind = 'json', tries = 4) {
+  const agregado = kind === 'json' && /\/api\/v3\/agregados\//.test(url);
+  const m = agregado ? /localidades=N6%5B([\d,]+)%5D/.exec(url) : null;
+  const codigos = m ? m[1].split(',') : [];
+  if (codigos.length <= LOTE_IBGE) {
+    const j = await get1(url, kind, tries);
+    return agregado ? tracoEZero(j) : j;
+  }
+  const chave = (r) => r.classificacoes.map((c) => `${c.id}:${Object.keys(c.categoria).join(',')}`).join('|');
+  let out = null;
+  for (let i = 0; i < codigos.length; i += LOTE_IBGE) {
+    const j = await get1(url.replace(m[0], `localidades=N6%5B${codigos.slice(i, i + LOTE_IBGE).join(',')}%5D`), kind, tries);
+    if (!out) {
+      out = j;
+      continue;
+    }
+    for (const v of j) {
+      const alvo = out.find((x) => x.id === v.id);
+      if (!alvo) {
+        out.push(v);
+        continue;
+      }
+      for (const r of v.resultados) {
+        const ra = alvo.resultados.find((x) => chave(x) === chave(r));
+        if (ra) ra.series.push(...r.series);
+        else alvo.resultados.push(r);
+      }
+    }
+  }
+  return tracoEZero(out);
+}
+async function get1(url, kind = 'json', tries = 4) {
   for (let i = 0; i < tries; i++) {
     try {
       const res = await fetch(url, { headers: { 'User-Agent': 'municipium-comparador' } });
@@ -156,8 +203,9 @@ function mancha(codigo) {
   if (!a) return { membros: [codigo], nucleo: codigo, arranjo: null };
   return { membros: membros.get(a), nucleo: nucleoDe.get(a), arranjo: a };
 }
-// os polos: Metrópoles, Capitais Regionais e Centros Subregionais A; de cada arranjo, só o núcleo
-const POLOS = new Set(['1A', '1B', '1C', '2A', '2B', '2C', '3A']);
+// os polos: Metrópoles, Capitais Regionais e Centros Subregionais A e B; de cada arranjo, só o núcleo (o B
+// entrou em 2026-12-12, a pedido do dono: mais 256 cidades, as que atendem as vizinhas em volta)
+const POLOS = new Set(['1A', '1B', '1C', '2A', '2B', '2C', '3A', '3B']);
 const polos = municipios
   .filter((m) => POLOS.has(nivelDe.get(m.codigo)) && mancha(m.codigo).nucleo === m.codigo)
   .sort((x, y) => (popDe.get(String(y.codigo)) ?? 0) - (popDe.get(String(x.codigo)) ?? 0));
@@ -497,12 +545,19 @@ log('Leitos (CNES)…');
     return out;
   };
   const rowsL = lines.slice(1).filter(Boolean).map(split);
+  // o CNES escreve o município sem apóstrofo ("SANTANA DO LIVRAMENTO") e, às vezes, com o nome antigo ("ITAPAGE",
+  // que virou Itapajé): compara só as letras, e o nome antigo vale pelo novo (com as 503, em 2026-12-12)
+  const NOME_ANTIGO_CNES = { itapage: 'itapaje' };
+  const chaveCnes = (nome) => {
+    const k = norm(nome).replace(/[^a-z]/g, '');
+    return NOME_ANTIGO_CNES[k] ?? k;
+  };
   // último mês do ano: retrato de dezembro
   const comp = rowsL.reduce((m, r) => (r[iComp] > m ? r[iComp] : m), '');
   const soma = new Map();
   for (const r of rowsL) {
     if (r[iComp] !== comp) continue;
-    const k = `${norm(r[iMun])}/${r[iUf]}`;
+    const k = `${chaveCnes(r[iMun])}/${r[iUf]}`;
     const s = soma.get(k) ?? { sus: 0, tot: 0, uti: 0, utiT: 0 };
     s.sus += Number(r[iSus]) || 0;
     s.tot += Number(r[iTot]) || 0;
@@ -519,7 +574,7 @@ log('Leitos (CNES)…');
     let sus = 0, tot = 0, uti = 0, utiT = 0, pop = 0, achou = false;
     for (const k of mc.membros) {
       const m = municipioDe.get(k);
-      const s = m && soma.get(`${norm(m.nome)}/${m.uf}`);
+      const s = m && soma.get(`${chaveCnes(m.nome)}/${m.uf}`);
       if (s) { sus += s.sus; tot += s.tot; uti += s.uti; utiT += s.utiT; achou = true; }
       pop += popDe.get(String(k)) ?? 0;
     }
@@ -1338,7 +1393,7 @@ try {
   if (process.argv.includes('--chaves')) await baixarChaves(cities);
   const r = precosChaves(cities, set);
   for (const [id, x] of Object.entries(r)) {
-    log(`  ${id} pelo Chaves na Mão: ${x.novas} cidades (${x.faixas} com parte barata e cara); comparadas com o FipeZAP: ${x.comparadas}, fator ${x.fator?.toFixed(3) ?? '-'}`);
+    log(`  ${id} pelo Chaves na Mão: ${x.novas} cidades (${x.faixas} com parte barata e cara); comparadas com o FipeZAP: ${x.comparadas}, fator ${x.fator?.toFixed(3) ?? '-'}${x.temporada?.length ? `; fora, com diária de temporada: ${x.temporada.join(', ')}` : ''}`);
   }
 } catch (e) {
   log('  Chaves na Mão falhou:', e.message);
@@ -2118,8 +2173,26 @@ function gravar() {
     })),
     cidades: cities.map(({ codigo, nome, uf, lat, lon, capital, regiao, arranjo, valores }) => ({ codigo, nome, uf, lat, lon, capital, regiao, ...(arranjo ? { arranjo } : {}), valores })),
   };
-  fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
+  escreverComCalma(OUT, JSON.stringify(out, null, 1));
   return out;
+}
+/**
+ * No Windows, gravar o arquivo enquanto outro programa o lê (o servidor do app, um teste) às vezes falha com
+ * "UNKNOWN" (2026-12-12: derrubou a rodada no meio do clima). Grava num arquivo ao lado e troca; se falhar,
+ * espera um pouco e tenta de novo.
+ */
+function escreverComCalma(arquivo, texto) {
+  for (let i = 1; ; i++) {
+    try {
+      fs.writeFileSync(arquivo + '.novo', texto);
+      fs.renameSync(arquivo + '.novo', arquivo);
+      return;
+    } catch (e) {
+      if (i >= 8) throw e;
+      log(`  não consegui gravar ${path.basename(arquivo)} (${e.code}); de novo em ${i * 2} s`);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, i * 2000);
+    }
+  }
 }
 gravar();
 log('  gravado (sem clima novo ainda)');
@@ -2224,6 +2297,18 @@ for (const c of cities) {
   }
   // altitude do ponto da sede no modelo de relevo que o Open-Meteo usa (Copernicus, 90 m)
   if (typeof j.elevation === 'number') set(c, 'altitude', j.elevation, '', 'Copernicus DEM via Open-Meteo');
+  await sleep(400);
+}
+// a qualidade do ar vem logo depois do clima, antes do calor de 2050 e do sol, que só informam: quando a
+// cota acaba no meio (as cidades novas), o que dá nota chega primeiro
+log('Qualidade do ar (CAMS)…');
+for (const c of cities) {
+  const url = 'https://air-quality-api.open-meteo.com/v1/air-quality' +
+    `?latitude=${c.lat.toFixed(4)}&longitude=${c.lon.toFixed(4)}&hourly=pm2_5&start_date=${LAST}-01-01&end_date=${LAST}-12-31`;
+  const j = await meteo(`ar-${c.codigo}-${LAST}.json`, url);
+  if (!j) continue;
+  const v = j.hourly.pm2_5.filter((x) => x !== null);
+  if (v.length) set(c, 'pm25', v.reduce((s, x) => s + x, 0) / v.length, String(LAST), 'CAMS via Open-Meteo');
   await sleep(400);
 }
 // ---------------------------------------------------------------- calor por volta de 2050
@@ -2338,16 +2423,6 @@ for (const c of cities) {
     });
     if (m) set(c, 'diasEncobertos', (enc / m) * 365, String(LAST), 'ERA5 via Open-Meteo');
   }
-  await sleep(400);
-}
-log('Qualidade do ar (CAMS)…');
-for (const c of cities) {
-  const url = 'https://air-quality-api.open-meteo.com/v1/air-quality' +
-    `?latitude=${c.lat.toFixed(4)}&longitude=${c.lon.toFixed(4)}&hourly=pm2_5&start_date=${LAST}-01-01&end_date=${LAST}-12-31`;
-  const j = await meteo(`ar-${c.codigo}-${LAST}.json`, url);
-  if (!j) continue;
-  const v = j.hourly.pm2_5.filter((x) => x !== null);
-  if (v.length) set(c, 'pm25', v.reduce((s, x) => s + x, 0) / v.length, String(LAST), 'CAMS via Open-Meteo');
   await sleep(400);
 }
 }
