@@ -134,12 +134,14 @@ describe('indicadores com os dados públicos', () => {
     // Brasília não tem eleição municipal, então fica sem comparecimento; a cesta do DIEESE só existe nas
     // capitais, o aluguel e a compra só onde o FipeZAP mede ou o Chaves na Mão tem anúncios bastantes (com as 503 cidades, desde 2026-12-12, faltam perto de três quartos e dois terços do grupo, e com as 956, desde 2026-12-13, 85% e 79%: as cidades menores têm poucos anúncios) e a água do SINISA (nas contas da casa) perde valores impossíveis e falta em algumas cidades (até 10% do grupo; com as 956, 13%: até 14%); a passagem só existe onde o aeroporto vende 300 assentos ou mais para os grandes centros (até 5%; com as 956, 49 cidades, 5,1%: até 6%); a CAPAG do Tesouro não sai para o DF nem para quem não mandou as contas a tempo (até 5%; com as 956, 6,5%: até 7%); as perdas de água do SINISA perdem os valores impossíveis (Belém e as vizinhas com 99,9%; até 8%; com as 956, 11,6%: até 13%); a área de risco só existe onde o IBGE e o Cemaden mapearam ou o Serviço Geológico fez o mapa novo (o de 2010 cobre perto de 40% do grupo; com as 956, desde 2026-12-13, só 30%: as cidades pequenas nunca foram mapeadas, e o do Serviço Geológico cobre 47%); o resto precisa estar completo
     const semMapa = cidades.filter((c) => c.valores.risco?.obs === 'Sem área de risco mapeada').length;
-    const parciais: Record<string, number> = { custoCesta: cidades.filter((c) => !c.capital).length, custoAluguel: Math.ceil(cidades.length * 0.87), custoCompra: Math.ceil(cidades.length * 0.81), custoContas: Math.ceil(cidades.length * 0.14), passagem: Math.ceil(cidades.length * 0.06), capag: Math.ceil(cidades.length * 0.07), perdasAgua: Math.ceil(cidades.length * 0.13), forarisco: semMapa,
+    const parciais: Record<string, number> = { custoCesta: cidades.filter((c) => !c.capital).length, custoAluguel: Math.ceil(cidades.length * 0.87), custoCompra: Math.ceil(cidades.length * 0.81), custoContas: Math.ceil(cidades.length * 0.14), capag: Math.ceil(cidades.length * 0.07), perdasAgua: Math.ceil(cidades.length * 0.13), forarisco: semMapa,
       // Eirunepé (AM): nenhuma estrada sai dela e o voo regular parou em maio de 2025 (ver o teste do avião)
       tempoVoo: 1,
-      // a prefeitura que não manda a declaração de contas ao Tesouro há três anos fica sem IPTU e sem royalties
+      // a prefeitura que não manda a declaração de contas ao Tesouro há três anos fica sem royalties
       // (Caetité, BA, a última em 2022; com as 956, em 2026-12-13)
-      iptu: Math.ceil(cidades.length * 0.01), royalties: Math.ceil(cidades.length * 0.01) };
+      royalties: Math.ceil(cidades.length * 0.01),
+      // o INEP não tem o número da rede municipal de Mauá, Alegrete e Serro
+      criancaAlfabetizada: 3 };
     expect(semMapa).toBeLessThan(cidades.length * 0.75);
     for (const i of INDICADORES.filter((x) => x.direcao !== 'info')) {
       // quem não tem a coisa medida (sem ônibus urbano) pode ficar sem o número, mas com a porta fechada
@@ -148,21 +150,27 @@ describe('indicadores com os dados públicos', () => {
     }
   });
 
-  it('não ter não é não saber: quem não tem a coisa vale zero, quem tem conta pelo número', () => {
+  it('UTI ao alcance: o leito do polo conta para as vizinhas, e quem não tem UTI a duas horas vale zero', () => {
     const cidade = (nome: string) => cidades.find((c) => c.nome === nome)!;
     const codigo = (nome: string) => String(cidade(nome).codigo);
     const ind = (id: string) => INDICADORES.find((i) => i.id === id)!;
     const r = pontuar(INDICADORES, tabela(cidades, INDICADORES));
-    // Patos não tem ônibus urbano (MUNIC 2024) e quase não tem ponto: vale zero, com selo; Mossoró tem ônibus e ponto em 2% das ruas
-    expect(ind('pontoOnibus').porta?.(cidade('Patos'))?.fator).toBe(0);
-    expect(r[codigo('Patos')].indicadores.pontoOnibus).toBe(0);
-    expect(selos(cidade('Patos')).map((x) => x.selo)).toContain('Sem ônibus urbano');
-    expect(ind('pontoOnibus').porta?.(cidade('Mossoró'))).toBeNull();
-    expect(r[codigo('Mossoró')].indicadores.pontoOnibus).toBeGreaterThan(0);
-    // Santa Adélia não tem UTI nenhuma nem CAPS; Tangará tem UTI, só que fora do SUS, e continua com o número
-    expect(r[codigo('Santa Adélia')].indicadores.uti).toBe(0);
-    expect(r[codigo('Santa Adélia')].indicadores.caps).toBe(0);
-    expect(ind('uti').porta?.(cidade('Tangará da Serra'))).toBeNull();
+    const v = (nome: string) => ind('utiAlcance').valor(cidade(nome))!.v;
+    // Santa Adélia não tem UTI, mas tem a de Catanduva e das vizinhas ao alcance
+    expect(v('Santa Adélia')).toBeGreaterThan(10);
+    // Minaçu (GO): nenhuma UTI do SUS a até duas horas de estrada; o número já é zero, sem porta
+    expect(v('Minaçu')).toBe(0);
+    expect(r[codigo('Minaçu')].indicadores.utiAlcance).toBe(0);
+    // Carangola, polo de uma região pequena, não fica com os leitos só para os seus moradores (eram 112 por 100 mil)
+    expect(v('Carangola')).toBeLessThan(v('Juiz de Fora'));
+    // a UTI de hospital público conta, mesmo marcada como "não SUS" no cadastro (Cruzeiro do Sul, Tangará da Serra)
+    expect(v('Cruzeiro do Sul')).toBeGreaterThan(5);
+    expect(v('Tangará da Serra')).toBeGreaterThan(5);
+    // desde 2026-12-14 nenhum item usa a porta: o ponto de ônibus e o CAPS só informam
+    expect(INDICADORES.filter((i) => i.porta).map((i) => i.id)).toEqual([]);
+    expect(cidades.flatMap((c) => selos(c))).toEqual([]);
+    for (const id of ['distCentro', 'trabalhaAqui', 'pontoOnibus', 'uti', 'caps', 'emFavela', 'iptu', 'passagem', 'alfabetizacao', 'semBueiro', 'gentePerto', 'comercioPerto'])
+      expect(ind(id).direcao, id).toBe('info');
   });
 
   it('o avião conta pelo tempo até um voo, que cai aos poucos e nunca zera', () => {
@@ -231,12 +239,19 @@ describe('indicadores com os dados públicos', () => {
 
   it('as notas ficam entre 0 e 1000 e cobrem todas as categorias', () => {
     const r = pontuar(INDICADORES, tabela(cidades, INDICADORES));
+    // Pagar só onde há algum preço medido: sem o IPTU (fora da nota desde 2026-12-14), 107 das 956 cidades não têm
+    // aluguel, compra, cesta nem as contas da casa (falta a água do SINISA), e Pagar fica fora da conta delas
+    const todas = CATEGORIAS.map((k) => k.id).filter((k) => k !== 'pagar').sort();
+    let semPagar = 0;
     for (const c of cidades) {
       const x = r[String(c.codigo)];
       expect(x.final).toBeGreaterThan(0);
       expect(x.final).toBeLessThanOrEqual(1000);
-      expect(Object.keys(x.categorias).sort()).toEqual(CATEGORIAS.map((k) => k.id).sort());
+      const cats = Object.keys(x.categorias);
+      expect(cats.filter((k) => k !== 'pagar').sort()).toEqual(todas);
+      if (!cats.includes('pagar')) semPagar++;
     }
+    expect(semPagar).toBeLessThanOrEqual(Math.ceil(cidades.length * 0.12));
   });
 
   it('distância em linha reta: São Paulo a Rio dá uns 360 km', () => {
@@ -303,6 +318,16 @@ describe('cidade colada numa metrópole', () => {
     // Santos, contínua e vertical, contra Botucatu, de casas soltas
     expect(v('Santos', 'gentePerto')).toBeGreaterThan(3 * v('Botucatu', 'gentePerto'));
     expect(v('Santos', 'comercioPerto')).toBeGreaterThan(2 * v('Botucatu', 'comercioPerto'));
+  });
+
+  it('tem perto de casa conta se tem, e não quantos', () => {
+    const v = (nome: string) => t[String(achar(nome).codigo)].temPerto as number;
+    for (const c of cidades) expect(t[String(c.codigo)].temPerto, c.nome).toBeGreaterThan(10);
+    // Pomerode, de casas soltas ao longo das estradas, contra São Lourenço, pequena e compacta
+    expect(v('Pomerode')).toBeLessThan(30);
+    expect(v('São Lourenço')).toBeGreaterThan(70);
+    // a cidade pequena e compacta passa da grande e espalhada
+    expect(v('São Lourenço')).toBeGreaterThan(v('Brasília'));
   });
 
   it('o núcleo do arranjo é a cidade que dá nome a ele (Vitória, não Serra)', () => {

@@ -15,6 +15,8 @@
 // - MapBiomas, Coleção 11: vegetação nativa por município. Natural Earth: linha de costa.
 // - Open-Meteo: clima de dez anos (reanálise ERA5) e qualidade do ar (CAMS).
 // - Coordenadas da sede: kelvins/municipios-brasileiros (derivado do IBGE).
+// - INEP, Indicador Criança Alfabetizada: alunos do 2º ano alfabetizados, por município e por estado.
+// - CNES e OSRM: UTI ao alcance, os leitos de UTI do SUS a até duas horas de estrada (tools/dados/uti.mjs).
 // - FipeZAP: aluguel e venda por m²; onde ele não mede, os anúncios do Chaves na Mão pelo servidor MCP que o
 //   próprio site abre aos agentes (tools/dados/chaves.mjs; com --chaves, pergunta o que falta no cache).
 
@@ -23,7 +25,8 @@ import zlib from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formaDasCidades } from './forma.mjs';
-import { lugaresDasCidades } from './cnefe.mjs';
+import { lugaresDasCidades, COMERCIO_PERTO } from './cnefe.mjs';
+import { utiAoAlcance, LONGE_MIN } from './uti.mjs';
 import { pracasPerto } from './vizinhanca.mjs';
 import { terraBaixa } from './relevo.mjs';
 import { setoresDeRisco, riscoPorCidade, avisoRisco } from './risco.mjs';
@@ -583,7 +586,8 @@ log('Leitos (CNES)…');
   const rowsL = lines.slice(1).filter(Boolean).map(split);
   // o CNES escreve o município sem apóstrofo ("SANTANA DO LIVRAMENTO") e, às vezes, com o nome antigo ("ITAPAGE",
   // que virou Itapajé): compara só as letras, e o nome antigo vale pelo novo (com as 503, em 2026-12-12)
-  const NOME_ANTIGO_CNES = { itapage: 'itapaje' };
+  // MOJI MIRIM é Mogi Mirim (achado em 2026-12-14, com a UTI ao alcance, que lê o país inteiro)
+  const NOME_ANTIGO_CNES = { itapage: 'itapaje', mojimirim: 'mogimirim' };
   const chaveCnes = (nome) => {
     const k = norm(nome).replace(/[^a-z]/g, '');
     return NOME_ANTIGO_CNES[k] ?? k;
@@ -635,6 +639,41 @@ log('Leitos (CNES)…');
     }
   }
   if (semLeito.length) log(`  sem leito nenhum no CNES (contam zero): ${semLeito.join(', ')}`);
+
+  // UTI ao alcance (tools/dados/uti.mjs), desde 2026-12-14, a pedido do dono, na revisão do que é injusto por
+  // natureza: os leitos de UTI do SUS a até duas horas de estrada, divididos por toda a gente que conta com eles.
+  // Lê o país inteiro, não só as cidades do grupo: o leito do polo serve as vizinhas. No hospital público conta
+  // toda a UTI que ele tem: o cadastro marca como "não SUS" a UTI de hospital público sem habilitação federal (o
+  // Regional do Juruá, em Cruzeiro do Sul, tem 10 leitos e aparece com zero do SUS), e ela atende pelo SUS; no
+  // privado e no filantrópico, só os leitos do SUS. Estabelecimento desativado fica de fora.
+  log('UTI ao alcance (CNES e OSRM)…');
+  const iNat = head.indexOf('NATUREZA_JURIDICA'), iDes = head.indexOf('MOTIVO_DESABILITACAO');
+  const codigoCnes = new Map(municipios.map((m) => [`${chaveCnes(m.nome)}/${m.uf}`, m.codigo]));
+  const utiMun = new Map();
+  for (const r of rowsL) {
+    if (r[iComp] !== comp || r[iDes]) continue;
+    const n = r[iNat]?.startsWith('1') ? Math.max(Number(r[iUtiT]) || 0, Number(r[iUti]) || 0) : Number(r[iUti]) || 0;
+    if (!n) continue;
+    const k = codigoCnes.get(`${chaveCnes(r[iMun])}/${r[iUf]}`);
+    if (k) utiMun.set(k, (utiMun.get(k) ?? 0) + n);
+    else log(`  UTI: município do CNES sem código: ${r[iMun]}/${r[iUf]}`);
+  }
+  const popNum = new Map([...popDe].map(([k, v]) => [Number(k), v]));
+  const alcance = await utiAoAlcance(municipios, popNum, utiMun, cities.map((c) => c.codigo), { pasta: path.join(CACHE, 'uti'), log });
+  for (const c of cities) {
+    const a = alcance.get(c.codigo);
+    if (!a) continue;
+    set(c, 'utiAlcance', a.porCemMil, mes, 'CNES/DataSUS, OpenDataSUS; estrada pelo OSRM sobre o OpenStreetMap');
+    const proprios = utiMun.get(c.codigo) ?? 0;
+    const onde = a.onde != null ? municipioDe.get(a.onde) : null;
+    const outros = Math.max(0, a.alcance - 1); // fora a própria cidade ou a mais perto
+    const em = outros ? ` Mais ${outros} ${outros === 1 ? 'município' : 'municípios'} com UTI do SUS a até duas horas de estrada.` : '';
+    c.valores.utiAlcance.obs = proprios
+      ? `${proprios.toLocaleString('pt-BR')} ${proprios === 1 ? 'leito' : 'leitos'} de UTI do SUS na própria cidade.${em}`
+      : onde && a.maisPerto != null && a.maisPerto < LONGE_MIN
+        ? `Sem UTI do SUS na cidade: a mais perto fica em ${onde.nome}, a ${Math.round(a.maisPerto)} minutos de estrada.${em}`
+        : `Nenhuma UTI do SUS a até duas horas de estrada${onde ? `: a mais perto fica em ${onde.nome}` : ''}.`;
+  }
 }
 
 // ---------------------------------------------------------------- TSE: comparecimento na eleição municipal
@@ -1025,6 +1064,12 @@ log('Comércio e serviços perto de casa (CNEFE)…');
   for (const c of cities) {
     const l = lugares.get(c.codigo);
     if (l) set(c, 'comercioPerto', l.lugares, 2022, 'IBGE, CNEFE e Grade Estatística do Censo 2022');
+    // tem perto de casa (desde 2026-12-14): escola, saúde e comércio a até 500 m, pela presença (cnefe.mjs)
+    if (l?.perto) {
+      set(c, 'temPerto', l.perto.tudo, 2022, 'IBGE, CNEFE e Grade Estatística do Censo 2022');
+      const p = (x) => Math.round(l.perto[x]);
+      c.valores.temPerto.obs = `A até 500 m de casa: escola para ${p('escola')}% dos moradores, serviço de saúde para ${p('saude')}% e ${COMERCIO_PERTO} lugares de comércio ou serviço para ${p('comercio')}%.`;
+    }
   }
 }
 
@@ -1235,6 +1280,45 @@ try {
   log(`  IDEB do ensino médio: ${n} cidades (divulgação de ${anoIdeb})`);
 } catch (e) {
   log(`  IDEB do ensino médio falhou: ${e.message}`);
+}
+
+// Criança alfabetizada (INEP, Indicador Criança Alfabetizada), desde 2026-12-14, a pedido do dono, na revisão do que
+// é injusto por natureza: no lugar da alfabetização dos adultos do Censo, que mede a escola de décadas atrás e anda
+// com a idade da população (o Nordeste, onde os mais velhos estudaram menos, saía atrás por isso). É a parte dos
+// alunos do 2º ano da rede municipal que chegam ao nível de alfabetizado na avaliação do estado, ligada ao Saeb.
+// Vale a média dos anos com número (de 2023 a 2025): na cidade pequena, poucas crianças por ano fazem o número
+// pular. O DF não tem rede municipal: Brasília fica com a rede pública do DF, da planilha dos estados.
+log('Criança alfabetizada (INEP)…');
+try {
+  const ICA = 'https://download.inep.gov.br/avaliacao_da_alfabetizacao/resultados/';
+  // as colunas de cada ano: PC_ALUNO_ALFABETIZADO_AAAA, na segunda linha do cabeçalho
+  const colunas = (linhas) => Object.entries(linhas.find((r) => r.A === 'ANO'))
+    .filter(([, v]) => /^PC_ALUNO_ALFABETIZADO_\d{4}$/.test(v)).map(([k, v]) => [k, v.slice(-4)]).sort((a, b) => a[1] - b[1]);
+  const anos = (r, cols) => cols.filter(([k]) => r[k] != null && r[k] !== '' && Number.isFinite(Number(r[k]))).map(([k, ano]) => ({ v: Number(r[k]), ano }));
+  const guardar = (c, vs, fonte, obs) => {
+    if (!vs.length) return false;
+    const ano = vs.length > 1 ? `${vs[0].ano}–${vs[vs.length - 1].ano}` : vs[0].ano;
+    set(c, 'criancaAlfabetizada', vs.reduce((s, x) => s + x.v, 0) / vs.length, ano, fonte);
+    c.valores.criancaAlfabetizada.obs = [`${vs.map((x) => `${x.ano}: ${x.v}%`).join('; ')}.`, obs].filter(Boolean).join(' ');
+    return true;
+  };
+  const mun = xlsx(await arquivo('ica-municipios-2025.xlsx', `${ICA}resultados_e_metas_municipios_2025_3.xlsx`, CACHE_NOVOS));
+  const lm = mun.linhas(mun.abas[0]);
+  const cm = colunas(lm);
+  let n = 0;
+  for (const r of lm) {
+    const c = r.F === 'MUNICIPAL' && byCode.get(String(r.D));
+    if (c && guardar(c, anos(r, cm), 'INEP, Indicador Criança Alfabetizada, rede municipal')) n++;
+  }
+  const uf = xlsx(await arquivo('ica-ufs-2025.xlsx', `${ICA}resultados_e_metas_ufs_2025_v3.xlsx`, CACHE_NOVOS));
+  const lu = uf.linhas(uf.abas[0]);
+  const df = lu.find((r) => r.C === 'DF' && r.E === 'PÚBLICA');
+  for (const c of cities) {
+    if (c.uf === 'DF' && df) guardar(c, anos(df, colunas(lu)), 'INEP, Indicador Criança Alfabetizada, rede pública do DF', 'O Distrito Federal não tem rede municipal: é a rede pública dele.');
+  }
+  log(`  criança alfabetizada: ${n} cidades e o DF`);
+} catch (e) {
+  log(`  criança alfabetizada falhou: ${e.message}`);
 }
 
 // Desigualdade de renda: índice de Gini da renda por pessoa da casa, estimado pelas faixas de renda do

@@ -23,6 +23,11 @@ const BASE = 'https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_E
 const COLUNA = { 1: 0, 4: 1, 5: 2, 6: 3, 8: 4 };
 /** Coordenada do próprio endereço (1 original, 2 ajustada no mesmo número, 3 estimada); 4 a 6 são da face, da localidade ou do setor. */
 const NIVEL_ENDERECO = 3;
+/**
+ * "Tem perto de casa": quantos lugares de comércio ou serviço (espécie 6) contam como ter comércio perto. Com 1, 5
+ * ou 10, as 956 cidades ficam na mesma ordem (simulado em 2026-12-14); 5 para um ponto isolado não contar.
+ */
+export const COMERCIO_PERTO = 5;
 
 const chave = (e, n) => e * 200000 + n; // como em forma.mjs: e, n em unidades de 100 m, cantos em números pares
 
@@ -127,8 +132,10 @@ export async function resumo(codigo, uf, cache, log) {
 /**
  * Lugares perto de casa de cada cidade. `cidades` = [{codigo, uf}]; `vizinhos(codigo)` = [{codigo, uf}] dos
  * municípios cujos lugares também contam (a mancha urbana e os de sede perto); `celulasDe(codigo)` = os
- * quadrados com gente da grade (forma.mjs). Devolve Map(código → {lugares, porTipo, mistura}): lugares = média,
- * pelos moradores, dos que não são casa a até 500 m; mistura = parte deles entre todos os endereços a até 500 m.
+ * quadrados com gente da grade (forma.mjs). Devolve Map(código → {lugares, porTipo, mistura, perto}): lugares = média,
+ * pelos moradores, dos que não são casa a até 500 m; mistura = parte deles entre todos os endereços a até 500 m;
+ * perto = parte dos moradores (%) com escola, com saúde, com comércio (COMERCIO_PERTO lugares) e com os três
+ * (tudo) a até 500 m.
  */
 export async function lugaresDasCidades(cidades, { vizinhos, celulasDe, cache, log, raio = 500 }) {
   fs.mkdirSync(cache, { recursive: true });
@@ -157,6 +164,11 @@ export async function lugaresDasCidades(cidades, { vizinhos, celulasDe, cache, l
     }
     let pop = 0, soma = 0, somaMistura = 0;
     const tipos = [0, 0, 0, 0];
+    // "tem perto de casa" (desde 2026-12-14, a pedido do dono, na revisão do que é injusto por natureza): moradores
+    // com escola, saúde e comércio a até 500 m, contados pela presença e não pela quantidade. Contar quantos lugares
+    // há perto (o comércio perto de casa) e quanta gente (a densidade) punha as cidades grandes na frente só pelo
+    // tamanho: de 24 a 94 pontos entre as de menos de 30 mil moradores e as de mais de 1 milhão
+    const perto = { escola: 0, saude: 0, comercio: 0, tudo: 0 };
     for (const q of celulas) {
       const e = 2 * Math.floor((q.x - 100) / 200), n = 2 * Math.floor((q.y - 100) / 200);
       const s = [0, 0, 0, 0, 0];
@@ -169,12 +181,19 @@ export async function lugaresDasCidades(cidades, { vizinhos, celulasDe, cache, l
       soma += naoCasa * q.pop;
       for (let i = 0; i < 4; i++) tipos[i] += s[i + 1] * q.pop;
       if (naoCasa + s[0] > 0) somaMistura += (naoCasa / (naoCasa + s[0])) * q.pop;
+      const escola = s[1] > 0, saude = s[2] > 0;
+      if (escola) perto.escola += q.pop;
+      if (saude) perto.saude += q.pop;
+      const comercio = s[3] >= COMERCIO_PERTO;
+      if (comercio) perto.comercio += q.pop;
+      if (escola && saude && comercio) perto.tudo += q.pop;
     }
     if (!pop) continue;
     out.set(c.codigo, {
       lugares: soma / pop,
       porTipo: { ensino: tipos[0] / pop, saude: tipos[1] / pop, outras: tipos[2] / pop, religioso: tipos[3] / pop },
       mistura: (somaMistura / pop) * 100,
+      perto: Object.fromEntries(Object.entries(perto).map(([k, x]) => [k, (x / pop) * 100])),
     });
     if (++feitas % 20 === 0) log(`  CNEFE: ${feitas} cidades`);
   }

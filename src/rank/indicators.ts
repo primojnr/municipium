@@ -110,7 +110,7 @@ export type GrupoId = (typeof GRUPOS)[number]['id'];
  */
 export const CATEGORIAS = [
   { id: 'andar', peso: 1, nome: 'Andar', curto: 'Andar', grupo: 'rua', pergunta: 'Dá para andar a pé e de bicicleta, em calçada boa e na sombra?' },
-  { id: 'circular', peso: 1.5, nome: 'Circular', curto: 'Circular', grupo: 'rua', pergunta: 'Chego aonde preciso no dia a dia sem gastar a vida no caminho?' },
+  { id: 'circular', peso: 1, nome: 'Circular', curto: 'Circular', grupo: 'rua', pergunta: 'Chego aonde preciso no dia a dia sem gastar a vida no caminho?' },
   { id: 'encontrar', peso: 1.5, nome: 'Encontrar', curto: 'Encontrar', grupo: 'rua', pergunta: 'Tenho gente, comércio e o que fazer perto de casa, e a cidade é de todos?' },
   { id: 'ligacao', peso: 0.5, nome: 'Chegar', curto: 'Chegar', grupo: 'rua', pergunta: 'A cidade está ligada ao resto do país?' },
   { id: 'morar', peso: 0.75, nome: 'Morar', curto: 'Morar', grupo: 'basico', pergunta: 'Tenho casa digna?' },
@@ -138,7 +138,9 @@ export const CATEGORIAS = [
  *   entre o esgoto e a água. Separado, cada item de custo vale perto de 2%. Ver também "o que falta não infla o
  *   vizinho" em score.ts: sem a regra, onde falta o aluguel e a compra o IPTU valeria metade de Pagar.
  * Nas doze categorias (2026-12-08), cada item vale de 1,2% a 3,3% da nota (antes, de 0,7% a 3,6%):
- * - Circular e Encontrar 1,5, pelo mesmo motivo da antiga Chegar: os itens variam pouco.
+ * - Circular e Encontrar 1,5, pelo mesmo motivo da antiga Chegar: os itens variam pouco. Circular voltou a 1 em
+ *   2026-12-14, quando ficou com três itens (a distância até o centro, o trabalho na própria cidade e o ponto de
+ *   ônibus saíram da nota): com 1,5, cada item que sobrou valeria o dobro.
  * - Chegar 0,5: com 1, o avião pesaria três vezes o que pesava, e o dono não quer que estar perto de cidade grande
  *   seja mérito ("se já tiver acesso a aeroporto já tá ótimo").
  * - Morar 0,75: ficou com quatro itens, que andam juntos e com a renda.
@@ -291,14 +293,21 @@ function contasDaCasa(c: Cidade): Valor | null {
  * dependem dela valem zero, e a tela mostra um selo. Quem tem a coisa e a tem mal (ônibus com ponto em 2% das
  * ruas) continua medido pelo número. O aeroporto foi porta até 2026-12-07 (zerava tudo a partir de 120 km em
  * linha reta); agora conta o tempo até um voo, que cai aos poucos e nunca zera.
+ *
+ * Desde 2026-12-14 nenhum item usa a porta (o campo `porta` do indicador, que score.ts continua lendo): o ponto
+ * de ônibus e o CAPS saíram da nota, e a UTI virou a UTI ao alcance, em que a cidade sem leito a até duas horas
+ * de estrada já vale zero pelo próprio número. Para pôr uma porta num item: `{ ...ind(...), porta: (c) => ... }`.
  */
-function comPorta(i: Indicador, porta: (c: Cidade) => Porta | null): Indicador {
-  return { ...i, porta };
-}
 /** A cidade colada: do arranjo populacional do IBGE, sem ser o núcleo dele (Osasco, Canoas, Contagem). */
 export const colada = (c: Cidade) => !!c.arranjo && c.arranjo.nucleo !== c.codigo;
 
-const VALE_ZERO = 'o item vale zero na nota.';
+/**
+ * Os itens injustos por natureza (2026-12-14, a pedido do dono: "quais informações podem ser injustas… para não
+ * favorecer cidades muito específicas"): os que dependem do tamanho, da idade ou da região da cidade, e não de ela
+ * estar preparada para quem mora. Saíram da nota e só informam; três foram trocados por medidas justas (UTI ao
+ * alcance, criança alfabetizada, tem perto de casa).
+ */
+const INJUSTO = 'Fica fora da nota desde 2026-12-14:';
 
 /** Indicadores que já existem no código mas esperam o dado de quase todas as cidades para entrar. */
 export const EM_ESPERA = new Set(['pracaPerto']);
@@ -339,24 +348,22 @@ export const INDICADORES: Indicador[] = [
   // ------------------------------------------------ circular, o trajeto e a forma da cidade
   ind('ate30', 'Trabalho a até 30 minutos', 'circular', 'maior', '%', 1,
     'Parte de quem sai de casa para trabalhar que chega em até meia hora, por qualquer meio.', bruto('ate30min')),
-  ind('distCentro', 'Distância até o centro', 'circular', 'menor', 'km', 1,
-    'Metade dos moradores mora a até esta distância da sede do município, em linha reta, pelos quadrados de 200 m da grade do Censo 2022. Até 2 km conta como igual.',
-    bruto('distCentro'), 2),
   ind('cidadeContinua', 'Mora na cidade contínua', 'circular', 'maior', '%', 0,
     'Parte dos moradores que mora na mancha densa e contínua em volta da sede (quadrados de 200 m com 1.500 hab/km² ou mais, ligados entre si) pela grade do Censo 2022. Baixa quando a cidade é feita de bairros soltos, longe uns dos outros.',
     bruto('cidadeContinua')),
-  ind('trabalhaAqui', 'Trabalha na própria cidade', 'circular', 'maior', '%', 1,
-    'Parte de quem trabalha que trabalha no próprio município. Baixa na cidade dormitório, de onde muita gente sai todo dia para trabalhar na vizinha.',
-    complemento('outroMunicipio')),
   ind('coletivoAtivo', 'A pé, de bicicleta ou coletivo', 'circular', 'maior', '%', 1,
     'Parte de quem sai de casa para trabalhar que vai a pé, de bicicleta, de ônibus, BRT, trem ou metrô: a cidade que não depende do carro. Sozinho seria ambíguo (alto também onde muita gente não tem carro e anda longe); por isso conta junto com o trabalho a até 30 minutos, que pesa contra o trajeto longo.',
     bruto('coletivoAtivo')),
-  comPorta(ind('pontoOnibus', 'Ponto de ônibus na rua', 'circular', 'maior', '%', 1,
-    'Domicílios urbanos com ponto de ônibus ou van na própria rua (Censo 2022, entorno). A cidade sem ônibus urbano vale zero: quando a prefeitura diz que não tem (MUNIC 2024) e o Censo achou ponto em menos de 3% das ruas.', bruto('pontoOnibus')),
-    (c) => (n(c, 'onibusUrbano')?.v === 0 && ((n(c, 'pontoOnibus')?.v as number | undefined) ?? 0) < 3
-      ? { fator: 0, selo: 'Sem ônibus urbano', texto: `A prefeitura informa que a cidade não tem ônibus urbano (IBGE, MUNIC 2024), e o Censo achou ponto de ônibus em menos de 3% das ruas: sem ônibus, ${VALE_ZERO}` }
-      : null)),
   // só informam
+  ind('distCentro', 'Distância até o centro', 'circular', 'info', 'km', 1,
+    `Metade dos moradores mora a até esta distância da sede do município, em linha reta, pelos quadrados de 200 m da grade do Censo 2022. ${INJUSTO} cresce com o tamanho da cidade (mediana de 1,3 km nas de menos de 30 mil moradores, 7,2 km nas de mais de 1 milhão), e a cidade grande tem subcentros: quem mora longe da sede não precisa ir até ela. O que a pessoa sente está no tempo até o trabalho.`,
+    bruto('distCentro')),
+  ind('trabalhaAqui', 'Trabalha na própria cidade', 'circular', 'info', '%', 1,
+    `Parte de quem trabalha que trabalha no próprio município. Baixa na cidade dormitório, de onde muita gente sai todo dia para trabalhar na vizinha. ${INJUSTO} depende do tamanho do município e de onde passa a divisa (Brasília, um município do tamanho de uma região, sai com quase todos), e não do trajeto, que está no tempo até o trabalho.`,
+    complemento('outroMunicipio')),
+  ind('pontoOnibus', 'Ponto de ônibus na rua', 'circular', 'info', '%', 1,
+    `Domicílios urbanos com ponto de ônibus ou van na própria rua (Censo 2022, entorno). ${INJUSTO} a cidade pequena, em que tudo fica perto e se anda a pé, não precisa de ônibus urbano (362 das 956 não têm), e a nota a punia por isso. Quem vai de ônibus, a pé ou de bicicleta conta em "A pé, de bicicleta ou coletivo".`,
+    bruto('pontoOnibus')),
   ind('perto', 'Trabalho a até 1 hora', 'circular', 'info', '%', 1,
     'Parte de quem sai de casa para trabalhar que chega em até uma hora.', complemento('longe')),
   ind('carro', 'Vai de carro', 'circular', 'info', '%', 1, 'Parte de quem sai de casa para trabalhar que vai de automóvel.', bruto('carro')),
@@ -365,14 +372,14 @@ export const INDICADORES: Indicador[] = [
   ind('tempoVoo', 'Tempo até um voo', 'ligacao', 'menor', 'h', 1,
     `Horas de estrada de carro, sem trânsito, até o aeroporto que dá o menor tempo até um voo (OSRM, sobre o mapa do OpenStreetMap). Até 1 hora conta como igual, e a nota cai aos poucos: 2 horas valem metade, 4 horas um quarto. O aeroporto com voo em menos de 7 dias por semana conta como mais longe, na proporção: com voo em metade dos dias, vale o dobro do tempo.`,
     bruto('tempoVoo'), 1),
-  ind('passagem', 'Passagem para os grandes centros', 'ligacao', 'menor', 'R$', 0,
-    `Preço médio das passagens vendidas nos últimos 6 meses para São Paulo, Rio ou Brasília (ida, com ou sem conexão), pesado pelos assentos, saindo do aeroporto do tempo até um voo. Sem informação quando o aeroporto vendeu poucas.`,
-    bruto('passagemCentros')),
   // a internet rápida (em Morar até 2026-12-08): a cidade ligada ao mundo, para trabalhar e estudar de longe
   ind('internetRapida', 'Internet rápida em casa', 'ligacao', 'maior', '%', 1,
     'Acessos de banda larga fixa residenciais de 100 Mbps ou mais (Anatel, mês mais recente) para cada 100 domicílios do Censo 2022, até 100. É o que permite trabalhar ou estudar de casa, e liga ao mundo a cidade longe dos grandes centros.',
     bruto('internetRapida')),
   // só informam
+  ind('passagem', 'Passagem para os grandes centros', 'ligacao', 'info', 'R$', 0,
+    `Preço médio das passagens vendidas nos últimos 6 meses para São Paulo, Rio ou Brasília (ida, com ou sem conexão), pesado pelos assentos, saindo do aeroporto do tempo até um voo. Sem informação quando o aeroporto vendeu poucas. ${INJUSTO} mede a distância até São Paulo, o Rio e Brasília, e não o acesso ao avião, que conta no tempo até um voo.`,
+    bruto('passagemCentros')),
   // a metrópole saiu da nota em 2026-12-06, a pedido do dono: estar perto dela não diz se a cidade está preparada
   // para quem mora; a ligação com o resto do país fica no avião
   ind('metropole', 'Metrópole mais perto', 'ligacao', 'info', 'km', 0,
@@ -414,13 +421,20 @@ export const INDICADORES: Indicador[] = [
   ind('artes', 'Gente em arte, cultura, esporte e lazer', 'encontrar', 'maior', '%', 1,
     'Parte de quem trabalha que trabalha em arte, cultura, esporte e recreação, com ou sem carteira (Censo 2022): teatros, shows, museus, clubes, academias, estádios. Mede o tamanho do que acontece: um estádio grande ou um teatro cheio empregam mais gente que um campinho de bairro.',
     bruto('artes')),
-  // a densidade e o comércio perto de casa entraram em 2026-12-07, a pedido do dono: a nota punha no topo cidades
-  // pequenas e espalhadas, "quase como se fosse um condomínio", e não a cidade pulsante, com coisa acontecendo
-  ind('gentePerto', 'Gente perto de casa', 'encontrar', 'maior', 'hab/km²', 0,
-    'Quanta gente mora a até 500 m de casa (uns 6 a 7 minutos a pé), por km², na média dos moradores: a densidade que a pessoa sente no bairro, contando também quem mora do outro lado da divisa. Sai da grade do Censo 2022 (quadrados de 200 m). Rua com gente é rua com movimento, comércio e ônibus que passa. Não é o tamanho da cidade: uma cidade pequena e compacta pode ser densa. A periferia dormitório também é densa, e por isso o comércio perto de casa conta junto.',
+  // tem perto de casa (desde 2026-12-14, a pedido do dono, no lugar da gente e do comércio perto de casa): se há
+  // escola, saúde e comércio a uma caminhada, e não quantos. Contar quantos lugares e quanta gente há perto punha a
+  // cidade grande na frente só pelo tamanho (de 24 a 94 pontos entre as de menos de 30 mil moradores e as de mais de
+  // 1 milhão); pela presença, a mediana vai de 55% a 80%
+  ind('temPerto', 'Tem perto de casa', 'encontrar', 'maior', '%', 0,
+    'Parte dos moradores com escola, serviço de saúde (posto, clínica ou consultório) e pelo menos 5 lugares de comércio ou serviço a até 500 m de casa (uns 6 a 7 minutos a pé), contando também o que fica do outro lado da divisa. Sai do cadastro de endereços do Censo 2022 (CNEFE), que traz cada endereço com a coordenada e o tipo, e da grade do Censo. Conta se tem, e não quantos: o bairro onde se resolve a vida a pé, seja numa cidade pequena e compacta, seja numa grande.',
+    bruto('temPerto')),
+  // a densidade e o comércio perto de casa entraram em 2026-12-07, a pedido do dono (a nota punha no topo cidades
+  // pequenas e espalhadas, "quase como se fosse um condomínio"), e saíram em 2026-12-14, trocados pelo tem perto
+  ind('gentePerto', 'Gente perto de casa', 'encontrar', 'info', 'hab/km²', 0,
+    `Quanta gente mora a até 500 m de casa (uns 6 a 7 minutos a pé), por km², na média dos moradores: a densidade que a pessoa sente no bairro, contando também quem mora do outro lado da divisa. Sai da grade do Censo 2022 (quadrados de 200 m). ${INJUSTO} cresce com o tamanho da cidade; na nota conta o tem perto de casa.`,
     bruto('gentePerto')),
-  ind('comercioPerto', 'Comércio e serviços perto de casa', 'encontrar', 'maior', 'lugares', 0,
-    'Quantos lugares que não são casa (lojas, bares, escritórios, oficinas, escolas, postos de saúde, igrejas) ficam a até 500 m de casa (uns 6 a 7 minutos a pé), na média dos moradores, contando também os do outro lado da divisa. Sai do cadastro de endereços do Censo 2022 (CNEFE), que traz cada endereço com a coordenada e o tipo. É a mistura de usos: o bairro onde se resolve a vida a pé e a rua tem movimento o dia todo, e não só a casa. Conta o endereço, não o tamanho: um prédio de salas comerciais vale um.',
+  ind('comercioPerto', 'Comércio e serviços perto de casa', 'encontrar', 'info', 'lugares', 0,
+    `Quantos lugares que não são casa (lojas, bares, escritórios, oficinas, escolas, postos de saúde, igrejas) ficam a até 500 m de casa (uns 6 a 7 minutos a pé), na média dos moradores, contando também os do outro lado da divisa. Sai do cadastro de endereços do Censo 2022 (CNEFE), que traz cada endereço com a coordenada e o tipo. É a mistura de usos: o bairro onde se resolve a vida a pé e a rua tem movimento o dia todo, e não só a casa. Conta o endereço, não o tamanho: um prédio de salas comerciais vale um. ${INJUSTO} cresce com o tamanho da cidade; na nota conta o tem perto de casa.`,
     bruto('comercioPerto')),
   // a desigualdade estava em Trabalho e renda até 2026-12-05; mudou a pedido do dono: é sobre a vida em comum
   ind('desigualdade', 'Desigualdade de renda', 'encontrar', 'menor', 'Gini', 2,
@@ -464,11 +478,12 @@ export const INDICADORES: Indicador[] = [
     'Domicílios que não estão ligados à rede de esgoto nem têm fossa séptica: usam fossa rudimentar (buraco), vala, rio ou não têm banheiro (Censo 2022). A fossa séptica conta como adequada, como no Plano Nacional de Saneamento; o tipo de fossa é o que o morador declara. Até 5% conta como igual.', complemento('esgoto'), 5),
   ind('semAgua', 'Sem água encanada', 'morar', 'menor', '%', 1,
     'Domicílios sem água encanada até dentro de casa, da rede geral, de poço ou de nascente. Até 1% conta como igual.', complemento('aguaRede'), 1),
-  ind('emFavela', 'Em favela', 'morar', 'menor', '%', 1,
-    'Parte da população que mora em favela ou comunidade urbana, como o IBGE delimita (Censo 2022). Até 2% conta como igual.', bruto('favela'), 2),
   ind('casaApertada', 'Casa apertada', 'morar', 'menor', '%', 1,
     'Domicílios com mais de três moradores por quarto de dormir: a casa superlotada. Até 2% conta como igual.', bruto('apertados'), 2),
   // só informam
+  ind('emFavela', 'Em favela', 'morar', 'info', '%', 1,
+    `Parte da população que mora em favela ou comunidade urbana, como o IBGE delimita (Censo 2022). ${INJUSTO} o IBGE só delimita favela em cidade grande (zero em 239 das 249 de menos de 30 mil moradores), e a casa precária da cidade pequena ficava de fora. O que falta na casa conta no esgoto, na água encanada e na casa apertada, em toda cidade.`,
+    bruto('favela')),
   ind('lixo', 'Lixo coletado', 'morar', 'info', '%', 1,
     'Domicílios com lixo coletado por serviço de limpeza, na porta ou em caçamba.', bruto('lixoColetado')),
   ind('apartamentos', 'Moram em apartamento', 'morar', 'info', '%', 1, 'Domicílios que são apartamentos.', bruto('apartamentos')),
@@ -485,13 +500,13 @@ export const INDICADORES: Indicador[] = [
   ind('custoContas', 'Contas da casa', 'pagar', 'menor', 'R$/mês', 0,
     'A conta de um mês de uma casa média: 150 kWh de luz (tarifa residencial da distribuidora, sem impostos e sem bandeira), 10 m³ de água (tarifa média de quem atende a cidade, sem esgoto) e um botijão de 13 kg (preço médio da ANP). Só quando há os três preços.',
     contasDaCasa),
-  ind('iptu', 'IPTU por habitante', 'pagar', 'menor', 'R$/ano', 0,
-    'O que a prefeitura arrecadou de IPTU no ano, dividido pela população (Tesouro Nacional, SICONFI). É o único número público por cidade; não é o carnê de uma família: inclui lojas, empresas e terrenos, e a cidade que cobra mal parece barata. Até R$ 250 por habitante conta como igual: abaixo disso (Macapá arrecada R$ 38), é mais cobrança fraca que imposto baixo.',
-    bruto('iptu'), 250),
   ind('custoCesta', 'Cesta básica', 'pagar', 'menor', 'R$/mês', 0,
     'Uma cesta básica do mês (a ração essencial de um adulto que o DIEESE pesquisa). O DIEESE só pesquisa as capitais.',
     emReais('cesta', 1)),
   // só informam
+  ind('iptu', 'IPTU por habitante', 'pagar', 'info', 'R$/ano', 0,
+    `O que a prefeitura arrecadou de IPTU no ano, dividido pela população (Tesouro Nacional, SICONFI). Não é o carnê de uma família: inclui lojas, empresas e terrenos, e a cidade que cobra mal parece barata. ${INJUSTO} anda com a renda da cidade (correlação de postos de 0,78 com a renda mediana: a cidade rica arrecada mais por habitante, e a que cobra mal parece barata), e não com o preço de morar nela.`,
+    bruto('iptu')),
   ind('precoAluguel', 'Aluguel, m²', 'pagar', 'info', 'R$/m²', 2, `Preço pedido por metro quadrado nos anúncios de aluguel residencial. ${PRECO_CASA}`, bruto('aluguelM2')),
   ind('aluguelBarato', 'Aluguel barato, m²', 'pagar', 'info', 'R$/m²', 2, `Um quarto dos apartamentos anunciados para alugar custa até este valor por metro quadrado. ${PARTE_CASA}`, bruto('aluguelM2Barata')),
   ind('aluguelCaro', 'Aluguel caro, m²', 'pagar', 'info', 'R$/m²', 2, `Um quarto dos apartamentos anunciados para alugar custa este valor por metro quadrado ou mais. ${PARTE_CASA}`, bruto('aluguelM2Cara')),
@@ -553,8 +568,14 @@ export const INDICADORES: Indicador[] = [
     bruto('idebFinais'), undefined, 1 / 2),
   ind('idebMedio', 'IDEB, ensino médio', 'aprender', 'maior', 'de 10', 1,
     'Índice de Desenvolvimento da Educação Básica do ensino médio da rede pública (estadual, federal e municipal juntas), pelo INEP: junta a nota do SAEB e a aprovação. A maior parte das escolas de ensino médio é do estado, então reflete também a rede estadual.', bruto('idebMedio')),
-  ind('alfabetizacao', 'Alfabetização', 'aprender', 'maior', '%', 1, 'Pessoas de 15 anos ou mais que sabem ler e escrever.', bruto('alfabetizacao')),
+  // criança alfabetizada (desde 2026-12-14, a pedido do dono, no lugar da alfabetização dos adultos)
+  ind('criancaAlfabetizada', 'Criança alfabetizada', 'aprender', 'maior', '%', 0,
+    'Parte dos alunos do 2º ano das escolas municipais que sabem ler e escrever como se espera na idade (Indicador Criança Alfabetizada do INEP, pela avaliação de cada estado, ligada ao Saeb). Média dos anos com número, de 2023 a 2025: na cidade pequena, poucas crianças por ano fazem o número pular. É a escola de hoje: a alfabetização dos adultos mede a de décadas atrás.',
+    bruto('criancaAlfabetizada')),
   // só informam
+  ind('alfabetizacao', 'Alfabetização', 'aprender', 'info', '%', 1,
+    `Pessoas de 15 anos ou mais que sabem ler e escrever (Censo 2022). ${INJUSTO} mede a escola de décadas atrás e anda com a idade e a região (os mais velhos do Nordeste estudaram menos); a escola de hoje conta na criança alfabetizada.`,
+    bruto('alfabetizacao')),
   ind('superior', 'Adultos com faculdade', 'aprender', 'info', '%', 1,
     'Pessoas de 25 anos ou mais com ensino superior completo (Censo 2022): quanta gente formada mora na cidade. Fica fora da nota desde 2026-12-06: diz quem mora na cidade, não o que ela oferece, e anda junto com a renda.', bruto('superior')),
   ind('stem', 'Formados em exatas e tecnologia', 'aprender', 'info', '%', 1,
@@ -566,13 +587,10 @@ export const INDICADORES: Indicador[] = [
     bruto('aps')),
   ind('mortinf', 'Mortalidade infantil', 'cuidar', 'menor', 'por mil', 1,
     'Mortes de menores de 1 ano por mil nascidos vivos: um resultado real do cuidado com a saúde. Até 5 conta como igual.', bruto('mortalidadeInfantil'), 5),
-  comPorta(ind('caps', 'Atenção psicossocial (CAPS)', 'cuidar', 'maior', 'por 100 mil', 2,
-    'Centros de Atenção Psicossocial ativos (CNES) por 100 mil habitantes: o atendimento do SUS para sofrimento mental grave, álcool e drogas, sem internar. Na cidade colada em outras, conta a mancha urbana inteira. A cidade sem nenhum CAPS vale zero.',
-    bruto('caps')),
-    (c) => (n(c, 'caps')?.v === 0 ? { fator: 0, selo: 'Sem CAPS', texto: `A cidade não tem CAPS (CNES): quem precisa é atendido em outra cidade. Sem CAPS, ${VALE_ZERO}` } : null)),
-  comPorta(ind('uti', 'UTI do SUS', 'cuidar', 'maior', 'por 100 mil', 1,
-    'Leitos de UTI do SUS por 100 mil habitantes (CNES, dezembro): o socorro grave. Na cidade colada em outras (arranjo populacional do IBGE), somam-se os leitos e os moradores da mancha urbana inteira, que usa os mesmos hospitais. A cidade sem nenhum leito de UTI, nem particular, não tem UTI: o item vale zero.', bruto('utiSUS')),
-    (c) => (n(c, 'utiTotal')?.v === 0 ? { fator: 0, selo: 'Sem UTI', texto: `A cidade não tem leito de UTI, nem do SUS nem particular (CNES): quem precisa vai a outra cidade. Sem UTI, ${VALE_ZERO}` } : null)),
+  // a UTI ao alcance (desde 2026-12-14, a pedido do dono, no lugar da UTI do SUS na própria mancha urbana)
+  ind('utiAlcance', 'UTI ao alcance', 'cuidar', 'maior', 'por 100 mil', 1,
+    'Leitos de UTI do SUS a até duas horas de estrada, por 100 mil pessoas que contam com eles: o socorro grave. Cada hospital divide os leitos por toda a gente a até duas horas dele, e a cidade soma a parte de todos os que alcança; até uma hora de estrada o leito conta inteiro, e daí cai aos poucos até zero em duas horas. Assim o leito do polo conta para as cidades em volta, e o polo não fica com os leitos da região só para os seus moradores. No hospital público conta toda a UTI dele, que atende pelo SUS. Leitos do CNES (dezembro); tempo de estrada de carro, sem trânsito, de sede a sede (OSRM, sobre o mapa do OpenStreetMap).',
+    bruto('utiAlcance')),
   ind('leitos', 'Leitos SUS', 'cuidar', 'maior', 'por mil', 2,
     'Leitos de internação do SUS por mil habitantes (CNES, dezembro). Na cidade colada em outras (arranjo populacional do IBGE), somam-se os leitos e os moradores da mancha urbana inteira: quem mora em São Gonçalo interna em Niterói. Hospitais também atendem a região em volta, então cidades-polo saem na frente.',
     bruto('leitosSUS')),
@@ -580,6 +598,12 @@ export const INDICADORES: Indicador[] = [
     'Quantos anos, em média, vive quem nasce na cidade, pelo Atlas do Desenvolvimento Humano (PNUD, Ipea e FJP) com o Censo 2010. É o resumo de tudo o que faz viver mais, da saúde à violência; é de 2010 porque é o último por município (o IBGE calcula hoje só para os estados), e a confiança da nota leva isso em conta.',
     bruto('expectativaVida')),
   // só informam
+  ind('uti', 'UTI do SUS na cidade', 'cuidar', 'info', 'por 100 mil', 1,
+    `Leitos de UTI do SUS na própria cidade por 100 mil habitantes (CNES, dezembro). Na cidade colada em outras (arranjo populacional do IBGE), somam-se os leitos e os moradores da mancha urbana inteira. ${INJUSTO} o SUS põe a UTI na cidade-polo de propósito, para atender a região: o polo saía com os leitos de todos, e a cidade em volta, com zero. Na nota conta a UTI ao alcance.`,
+    bruto('utiSUS')),
+  ind('caps', 'Atenção psicossocial (CAPS)', 'cuidar', 'info', 'por 100 mil', 2,
+    `Centros de Atenção Psicossocial ativos (CNES) por 100 mil habitantes: o atendimento do SUS para sofrimento mental grave, álcool e drogas, sem internar. Na cidade colada em outras, conta a mancha urbana inteira. ${INJUSTO} o CAPS só é previsto a partir de 15 mil moradores, e conta unidades: a cidade pequena com um CAPS saía muito na frente da grande.`,
+    bruto('caps')),
   ind('suicidios', 'Suicídios', 'cuidar', 'info', 'por 100 mil', 1,
     'Mortes por suicídio de moradores por 100 mil habitantes (Atlas da Violência, com o SIM do DataSUS), média dos últimos anos com dado (sem 2020, que tem falhas). Parte dessas mortes é registrada como causa indeterminada, e onde isso acontece mais o número fica por baixo. Só informa.',
     bruto('suicidios')),
@@ -638,10 +662,6 @@ export const INDICADORES: Indicador[] = [
       const t = n(c, 'terraBaixa');
       return t ? { v: Math.max(0, 100 - (t.v as number)), ano: t.ano, fonte: t.fonte, obs: t.obs } : null;
     }),
-  // a chuva que escoa (em Morar até 2026-12-08)
-  ind('semBueiro', 'Sem bueiro', 'resistir', 'menor', '%', 1,
-    'Domicílios urbanos sem bueiro ou boca de lobo na própria rua, por onde a chuva escoaria (Censo 2022, entorno dos domicílios). Até 15% conta como igual: nem toda rua precisa de um.',
-    complemento('bueiro'), 15),
   // a rede que perde água (em Morar até 2026-12-08): a primeira a faltar na seca
   ind('perdasAgua', 'Água perdida na rede', 'resistir', 'menor', '%', 1,
     `Parte da água tratada que sai para a rede e não chega a ser consumida: vazamento, ligação clandestina, medidor errado (SINISA, Ministério das Cidades). A rede que perde muito é a primeira a faltar na seca e custa mais para crescer. Até 10% conta como igual. Abaixo de 5% ou acima de 80% é erro de medição e fica sem informação (Belém e as vizinhas declararam 99,9%).`,
@@ -655,6 +675,9 @@ export const INDICADORES: Indicador[] = [
     'Parte das receitas correntes da prefeitura que vem de royalties do petróleo e da compensação pela mineração (SICONFI). É dinheiro que depende do preço e de a produção continuar: quanto maior, mais a cidade sente quando ele cai ou acaba. Até 2% conta como igual.',
     bruto('royalties'), 2),
   // só informam
+  ind('semBueiro', 'Sem bueiro', 'resistir', 'info', '%', 1,
+    `Domicílios urbanos sem bueiro ou boca de lobo na própria rua, por onde a chuva escoaria (Censo 2022, entorno dos domicílios). ${INJUSTO} onde chove pouco não ter bueiro não é defeito (nas 130 cidades com menos de 800 mm de chuva por ano, a mediana é 8% das casas com bueiro); a enchente que de fato veio conta em "Não atingidos por desastre".`,
+    complemento('bueiro')),
   ind('desastres', 'Desastres reconhecidos', 'resistir', 'info', 'em 10 anos', 0,
     'Vezes que o governo federal reconheceu situação de emergência ou calamidade pública no município em dez anos (chuva forte, enchente, deslizamento, seca, vendaval), pelo Atlas Digital de Desastres. Depende de a prefeitura pedir: cidades grandes pedem pouco. Doenças (a covid) ficam de fora.',
     bruto('desastres')),

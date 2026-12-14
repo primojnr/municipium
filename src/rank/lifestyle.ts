@@ -46,16 +46,20 @@ const TRABALHO = (m: number) => ({ renda: m, formalidade: m, nivelOcupacao: m })
 // gastar até o trabalho, se alguém da casa precisa de cuidado de saúde frequente, a troca entre casa mais barata
 // e longe ou mais cara e perto, e, no fim, o que mais incomoda onde mora hoje. Todas as doze categorias são
 // puxadas por alguma resposta, e cada resposta mostra, com os ícones das categorias, o que passa a pesar mais.
+//
+// Em 2026-12-14, com os itens injustos fora da nota (a distância até o centro, o trabalho na própria cidade, o
+// ponto de ônibus, a passagem, o IPTU, o CAPS e a gente e o comércio perto de casa), as respostas que os puxavam
+// passaram a puxar o que ficou no lugar: o tem perto de casa, a UTI ao alcance e a criança alfabetizada.
 export const PERGUNTAS: Pergunta[] = [
   {
     id: 'trabalho', titulo: 'Como você trabalha?', max: 1,
     dica: 'Quem sai todo dia sente o trajeto. Quem trabalha de casa ou já parou traz a renda junto: o mercado de trabalho da cidade pesa menos, e o preço das coisas e a internet pesam mais.',
     opcoes: [
-      { id: 'presencial', rotulo: 'Presencial, todo dia', ind: { trabalhaAqui: 2 } },
+      { id: 'presencial', rotulo: 'Presencial, todo dia', ind: { ate30: 2 } },
       { id: 'hibrido', rotulo: 'Alguns dias em casa', ind: { internetRapida: 2 } },
-      { id: 'remoto', rotulo: 'De casa, remoto', cat: { pagar: 2, ligacao: 2 }, ind: { ...TRABALHO(0), ate30: 0, trabalhaAqui: 0, internetRapida: 3 } },
+      { id: 'remoto', rotulo: 'De casa, remoto', cat: { pagar: 2, ligacao: 2 }, ind: { ...TRABALHO(0), ate30: 0, internetRapida: 3 } },
       { id: 'buscando', rotulo: 'Procurando trabalho', cat: { trabalhar: 3 }, ind: TRABALHO(2) },
-      { id: 'parado', rotulo: 'Aposentado ou não trabalho', cat: { cuidar: 2, pagar: 2 }, ind: { ...TRABALHO(0), ate30: 0, trabalhaAqui: 0 } },
+      { id: 'parado', rotulo: 'Aposentado ou não trabalho', cat: { cuidar: 2, pagar: 2 }, ind: { ...TRABALHO(0), ate30: 0 } },
     ],
   },
   {
@@ -63,8 +67,8 @@ export const PERGUNTAS: Pergunta[] = [
     dica: 'De porta a porta, num dia comum. Quem quer chegar rápido precisa de cidade compacta, com o trabalho e a casa perto.',
     quando: (r) => marcou(r, 'trabalho', 'presencial', 'hibrido', 'buscando'),
     opcoes: [
-      { id: 'curto', rotulo: 'Até 15 minutos', cat: { circular: 2 }, ind: { ate30: 3, distCentro: 3, cidadeContinua: 2 } },
-      { id: 'meia', rotulo: 'Até meia hora', ind: { ate30: 2, distCentro: 2 } },
+      { id: 'curto', rotulo: 'Até 15 minutos', cat: { circular: 2 }, ind: { ate30: 3, cidadeContinua: 2, temPerto: 2 } },
+      { id: 'meia', rotulo: 'Até meia hora', ind: { ate30: 2 } },
       { id: 'longo', rotulo: 'Uma hora não me incomoda', ind: { ate30: 0 } },
     ],
   },
@@ -72,10 +76,10 @@ export const PERGUNTAS: Pergunta[] = [
     id: 'locomocao', titulo: 'Como você quer se locomover?', max: 1,
     dica: 'No dia a dia, como você gostaria de ir e vir. Sem carro, a forma da cidade decide o dia: tudo perto e junto, ou bairros soltos e longe.',
     opcoes: [
-      { id: 'carro', rotulo: 'De carro', ind: { transito: 2, pontoOnibus: 0, coletivoAtivo: 0 } },
-      { id: 'coletivo', rotulo: 'Ônibus, metrô ou trem', cat: { circular: 2 }, ind: { pontoOnibus: 3, cidadeContinua: 3, coletivoAtivo: 2, gentePerto: 2 } },
-      { id: 'ativo', rotulo: 'A pé ou de bicicleta', cat: { andar: 2 }, ind: { calcadaLivre: 3, ciclovia: 3, arvores: 2, distCentro: 3, cidadeContinua: 2, comercioPerto: 3, coletivoAtivo: 2, confortaveis: 2 } },
-      { id: 'menoscarro', rotulo: 'Quero depender menos do carro', cat: { andar: 2, circular: 2 }, ind: { coletivoAtivo: 3, pontoOnibus: 2, comercioPerto: 2 } },
+      { id: 'carro', rotulo: 'De carro', ind: { transito: 2, coletivoAtivo: 0 } },
+      { id: 'coletivo', rotulo: 'Ônibus, metrô ou trem', cat: { circular: 2 }, ind: { cidadeContinua: 3, coletivoAtivo: 3 } },
+      { id: 'ativo', rotulo: 'A pé ou de bicicleta', cat: { andar: 2 }, ind: { calcadaLivre: 3, ciclovia: 3, arvores: 2, cidadeContinua: 2, temPerto: 3, coletivoAtivo: 2, confortaveis: 2 } },
+      { id: 'menoscarro', rotulo: 'Quero depender menos do carro', cat: { andar: 2, circular: 2 }, ind: { coletivoAtivo: 3, temPerto: 2 } },
       { id: 'misto', rotulo: 'Um pouco de tudo' },
     ],
   },
@@ -87,42 +91,42 @@ export const PERGUNTAS: Pergunta[] = [
       { id: 'casal', rotulo: 'Com companheiro ou amigos' },
       { id: 'pequenos', rotulo: 'Filhos pequenos ou a caminho', cat: { cuidar: 2, aprender: 2 }, ind: { creche: 3, mortinf: 3, aps: 2, calcadaLivre: 2 } },
       { id: 'escola', rotulo: 'Filhos na escola', cat: { aprender: 2, salvo: 2 }, ind: { creche: 0, transito: 2 } },
-      { id: 'idosos', rotulo: 'Alguém idoso', cat: { cuidar: 3 }, ind: { leitos: 2, uti: 2, aps: 2, expectativaVida: 2, calcadaLivre: 3, confortaveis: 2, arSeco: 2 } },
+      { id: 'idosos', rotulo: 'Alguém idoso', cat: { cuidar: 3 }, ind: { leitos: 2, utiAlcance: 2, aps: 2, expectativaVida: 2, calcadaLivre: 3, confortaveis: 2, arSeco: 2 } },
     ],
   },
   {
     id: 'escola', titulo: 'Escola pública ou particular?', max: 1,
-    dica: 'O IDEB mede a escola pública. Para quem vai pagar escola, ele pesa pouco e o custo pesa mais.',
+    dica: 'O IDEB e a criança alfabetizada medem a escola pública. Para quem vai pagar escola, ele pesa pouco e o custo pesa mais.',
     quando: (r) => marcou(r, 'casa', 'escola', 'pequenos'),
     opcoes: [
-      { id: 'publica', rotulo: 'Pública', ind: { idebIniciais: 3, idebFinais: 3, idebMedio: 3 } },
-      { id: 'particular', rotulo: 'Particular', cat: { pagar: 2 }, ind: { idebIniciais: 0, idebFinais: 0, idebMedio: 0 } },
-      { id: 'naosei', rotulo: 'Ainda não sei', ind: { idebIniciais: 2, idebFinais: 2, idebMedio: 2 } },
+      { id: 'publica', rotulo: 'Pública', ind: { idebIniciais: 3, idebFinais: 3, idebMedio: 3, criancaAlfabetizada: 3 } },
+      { id: 'particular', rotulo: 'Particular', cat: { pagar: 2 }, ind: { idebIniciais: 0, idebFinais: 0, idebMedio: 0, criancaAlfabetizada: 0 } },
+      { id: 'naosei', rotulo: 'Ainda não sei', ind: { idebIniciais: 2, idebFinais: 2, idebMedio: 2, criancaAlfabetizada: 2 } },
     ],
   },
   {
     id: 'saude', titulo: 'Alguém da casa precisa de cuidado de saúde?', max: 2,
-    dica: 'O posto de saúde é o de todo dia; o hospital e a UTI, o da doença séria; o CAPS, o da saúde mental, pelo SUS.',
+    dica: 'O posto de saúde é o de todo dia; o hospital e a UTI ao alcance, o da doença séria. A saúde mental, no SUS, começa no posto.',
     opcoes: [
       { id: 'pouco', rotulo: 'Quase não usamos' },
       { id: 'rotina', rotulo: 'Consulta e exame com frequência', cat: { cuidar: 2 }, ind: { aps: 3, leitos: 2 } },
-      { id: 'grave', rotulo: 'Tratamento sério ou doença crônica', cat: { cuidar: 3 }, ind: { uti: 3, leitos: 3 } },
-      { id: 'mental', rotulo: 'Cuidado com a saúde mental', cat: { cuidar: 2 }, ind: { caps: 3 } },
+      { id: 'grave', rotulo: 'Tratamento sério ou doença crônica', cat: { cuidar: 3 }, ind: { utiAlcance: 3, leitos: 3 } },
+      { id: 'mental', rotulo: 'Cuidado com a saúde mental', cat: { cuidar: 2 }, ind: { aps: 2 } },
     ],
   },
   {
     id: 'morar', titulo: 'Vai alugar ou comprar?', max: 1,
-    dica: 'Quem aluga sente o aluguel; quem compra sente o preço do metro quadrado e o IPTU todo ano.',
+    dica: 'Quem aluga sente o aluguel; quem compra sente o preço do metro quadrado.',
     opcoes: [
       { id: 'alugar', rotulo: 'Alugar', ind: { custoAluguel: 2, custoCompra: 0 } },
-      { id: 'comprar', rotulo: 'Comprar', ind: { custoCompra: 2, custoAluguel: 0, iptu: 2 } },
-      { id: 'tenho', rotulo: 'Já tenho onde morar', ind: { custoAluguel: 0, custoCompra: 0, iptu: 2 } },
+      { id: 'comprar', rotulo: 'Comprar', ind: { custoCompra: 2, custoAluguel: 0 } },
+      { id: 'tenho', rotulo: 'Já tenho onde morar', ind: { custoAluguel: 0, custoCompra: 0, custoContas: 2 } },
       { id: 'naosei', rotulo: 'Ainda não sei' },
     ],
   },
   {
     id: 'orcamento', titulo: 'Como fica o orçamento?', max: 1,
-    dica: 'Quanto mais apertado, mais pesam aluguel, compra, cesta, contas e IPTU, em reais.',
+    dica: 'Quanto mais apertado, mais pesam aluguel, compra, cesta e contas da casa, em reais.',
     opcoes: [
       { id: 'sobra', rotulo: 'Sobra no fim do mês' },
       { id: 'certo', rotulo: 'Dá certinho', cat: { pagar: 2 } },
@@ -134,24 +138,24 @@ export const PERGUNTAS: Pergunta[] = [
     dica: 'Quase sempre é uma troca: perto do centro, do comércio e do movimento, a casa custa mais.',
     opcoes: [
       { id: 'barata', rotulo: 'Mais barata, mesmo longe de tudo', cat: { pagar: 2 } },
-      { id: 'perto', rotulo: 'Pago mais para ter tudo perto', cat: { circular: 2, encontrar: 2 }, ind: { comercioPerto: 2, distCentro: 2 } },
+      { id: 'perto', rotulo: 'Pago mais para ter tudo perto', cat: { circular: 2, encontrar: 2 }, ind: { temPerto: 3, ate30: 2 } },
       { id: 'depende', rotulo: 'Depende' },
     ],
   },
   {
     id: 'viagem', titulo: 'Você viaja de avião?', max: 1,
-    dica: 'Para quem voa sempre, um voo perto de casa e passagem barata economizam horas e dinheiro.',
+    dica: 'Para quem voa sempre, um voo perto de casa economiza horas a cada viagem.',
     opcoes: [
-      { id: 'nunca', rotulo: 'Quase nunca', ind: { tempoVoo: 0, passagem: 0 } },
-      { id: 'ano', rotulo: 'Algumas vezes por ano', ind: { passagem: 2 } },
-      { id: 'mes', rotulo: 'Todo mês', cat: { ligacao: 2 }, ind: { tempoVoo: 3, passagem: 3 } },
+      { id: 'nunca', rotulo: 'Quase nunca', ind: { tempoVoo: 0 } },
+      { id: 'ano', rotulo: 'Algumas vezes por ano', ind: { tempoVoo: 2 } },
+      { id: 'mes', rotulo: 'Todo mês', cat: { ligacao: 2 }, ind: { tempoVoo: 3 } },
     ],
   },
   {
     id: 'livre', titulo: 'E no tempo livre?', max: 3,
     dica: 'O que você faz fora do trabalho diz que cidade vai te fazer bem.',
     opcoes: [
-      { id: 'sair', rotulo: 'Sair, bares e cafés', cat: { encontrar: 2 }, ind: { encontro: 3, comercioPerto: 2, gentePerto: 2, cidadeContinua: 2 } },
+      { id: 'sair', rotulo: 'Sair, bares e cafés', cat: { encontrar: 2 }, ind: { encontro: 3, temPerto: 2, cidadeContinua: 2 } },
       { id: 'cultura', rotulo: 'Shows, teatro e museus', cat: { encontrar: 2 }, ind: { cultura: 3, artes: 3 } },
       { id: 'esporte', rotulo: 'Esporte e exercício', ind: { artes: 2, arvores: 2, ciclovia: 2, confortaveis: 2, pm25: 2 } },
       { id: 'natureza', rotulo: 'Natureza e ar livre', cat: { respirar: 2 }, ind: { arvores: 3, pm25: 2 } },
