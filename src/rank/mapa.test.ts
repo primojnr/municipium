@@ -5,7 +5,7 @@ import { espalhar, projetar } from './mapa';
 describe('quadradinhos do mapa', () => {
   const lista = (cidades as unknown as { cidades: { lat: number; lon: number }[] }).cidades;
   const pts = lista.map((c) => projetar(c.lon, c.lat));
-  const minimo = 0.34; // o mesmo de src/ui/Mapa.tsx
+  const minimo = 0.26; // o mesmo de src/ui/Mapa.tsx
   const novos = espalhar(pts, minimo);
 
   it('nenhum par de quadrados fica encostado', () => {

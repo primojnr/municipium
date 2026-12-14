@@ -43,6 +43,13 @@ const FAIXA = { venda: [800, 60000], aluguel: [5, 400] };
  * dessas cidades fica de fora.
  */
 const RENDA_MINIMA = 0.02;
+/**
+ * Mediana do m² acima disso vezes o quarto de baixo: os anúncios misturam dois mercados, e a mediana não diz o
+ * preço da cidade (2026-12-13, com as 901: em Porto Feliz, 26 dos 36 apartamentos à venda ficam num condomínio de
+ * luxo na zona rural, de R$ 9 a 15 milhões, e a mediana saía R$ 34 mil o m², contra R$ 3,5 a 6 mil o resto; nas
+ * outras 201 cidades a razão vai até 1,9, e o meio do grupo é 1,3). A cidade fica sem o preço.
+ */
+const MISTURA = 3;
 
 let id = 1;
 let ultimo = 0;
@@ -114,6 +121,7 @@ export function metroQuadrado(cidade, transacao, tipo) {
     .map(([, preco, area]) => preco / area)
     .filter((x) => x >= lo && x <= hi)
     .sort((a, b) => a - b);
+  if (v.length >= MIN_MEDIANA && quantil(v, 0.5) > MISTURA * quantil(v, 0.25)) return { n: v.length, mediana: null, barata: null, cara: null, misturado: true };
   return {
     n: v.length,
     mediana: v.length >= MIN_MEDIANA ? quantil(v, 0.5) : null,
@@ -161,9 +169,10 @@ export function precosChaves(cidades, set) {
     const casas = tr === 'venda' ? 0 : 2;
     const r = (x) => Math.round((x / fator) * 10 ** casas) / 10 ** casas;
     let novas = 0, faixas = 0;
-    const temporada = [];
+    const temporada = [], misturados = [];
     for (const c of cidades) {
       const q = m2.get(c);
+      if (!c.valores[id] && q.misturado) misturados.push(c.nome);
       if (c.valores[id] || q.mediana == null) continue;
       if (tr === 'aluguel' && c.valores.compraM2 && (r(q.mediana) * 12) / c.valores.compraM2.v < RENDA_MINIMA) {
         temporada.push(c.nome);
@@ -180,7 +189,7 @@ export function precosChaves(cidades, set) {
       c.valores[`${id}Barata`].obs = c.valores[`${id}Cara`].obs = obs;
       faixas++;
     }
-    resumo[id] = { comparadas: razoes.length, fator, novas, faixas, temporada };
+    resumo[id] = { comparadas: razoes.length, fator, novas, faixas, temporada, misturados };
   }
   return resumo;
 }

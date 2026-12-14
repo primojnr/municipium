@@ -62,9 +62,18 @@ const pastas = new Map(); // pasta do estado → Map(código → nome do zip)
 async function nomeDoZip(codigo, uf) {
   const pasta = `${String(codigo).slice(0, 2)}_${uf}`;
   if (!pastas.has(pasta)) {
-    const res = await fetch(`${BASE}${pasta}/`);
-    if (!res.ok) throw new Error(`CNEFE ${pasta}: HTTP ${res.status}`);
-    const html = await res.text();
+    // o servidor do IBGE às vezes fecha a conexão no meio (2026-12-13): tenta de novo antes de desistir
+    let html = null;
+    for (let i = 0; html === null; i++) {
+      try {
+        const res = await fetch(`${BASE}${pasta}/`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        html = await res.text();
+      } catch (e) {
+        if (i === 3) throw new Error(`CNEFE ${pasta}: ${e.message}`);
+        await new Promise((r) => setTimeout(r, 3000 * (i + 1)));
+      }
+    }
     pastas.set(pasta, new Map([...html.matchAll(/href="((\d{7})_[^"]+\.zip)"/g)].map((m) => [Number(m[2]), m[1]])));
   }
   const nome = pastas.get(pasta).get(Number(codigo));
@@ -72,7 +81,7 @@ async function nomeDoZip(codigo, uf) {
 }
 
 /** Os endereços de um município resumidos em quadrados de 200 m: Map(chave → [casas, ensino, saúde, outras, religioso]). */
-async function resumo(codigo, uf, cache, log) {
+export async function resumo(codigo, uf, cache, log) {
   const f = path.join(cache, `${codigo}.json`);
   if (fs.existsSync(f)) return new Map(Object.entries(JSON.parse(fs.readFileSync(f, 'utf8'))).map(([k, v]) => [Number(k), v]));
   const url = await nomeDoZip(codigo, uf);

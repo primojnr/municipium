@@ -32,30 +32,71 @@ export function enquadrar(anel: [number, number][]): Quadro {
  * Afasta quadrados de lado `lado` (centros em `pts`) até que nenhum par fique mais perto que `minimo` nos
  * dois eixos ao mesmo tempo. Cada par que se encosta se separa pelo eixo em que já estava mais longe (o
  * menor movimento possível), metade para cada lado. Devolve os centros novos, na mesma ordem.
+ * Os pontos ficam numa grade de casas do tamanho de `minimo` (um par que se encosta está em casas vizinhas), e
+ * cada rodada só olha os pares em que algum dos dois se mexeu na rodada anterior: com as 901 cidades, de
+ * 2026-12-13, comparar todos com todos levava quase um segundo a cada aproximação do mapa.
  */
 export function espalhar(pts: [number, number][], minimo: number, rodadas = 400): [number, number][] {
   const p = pts.map(([x, y]) => [x, y] as [number, number]);
+  const n = p.length;
+  const casaDe = (i: number) => Math.floor(p[i][0] / minimo) * 65536 + Math.floor(p[i][1] / minimo);
+  const grade = new Map<number, number[]>();
+  const casa = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    casa[i] = casaDe(i);
+    const l = grade.get(casa[i]);
+    if (l) l.push(i);
+    else grade.set(casa[i], [i]);
+  }
+  const mudarDeCasa = (i: number) => {
+    const k = casaDe(i);
+    if (k === casa[i]) return;
+    const velha = grade.get(casa[i])!;
+    velha.splice(velha.indexOf(i), 1);
+    const nova = grade.get(k);
+    if (nova) nova.push(i);
+    else grade.set(k, [i]);
+    casa[i] = k;
+  };
+  let ativo = new Uint8Array(n).fill(1);
+  const perto: number[] = [];
   for (let r = 0; r < rodadas; r++) {
-    let moveu = false;
-    for (let i = 0; i < p.length; i++) {
-      for (let j = i + 1; j < p.length; j++) {
-        const dx = p[j][0] - p[i][0], dy = p[j][1] - p[i][1];
+    const mexeu = new Uint8Array(n);
+    let algum = false;
+    for (let i = 0; i < n; i++) {
+      if (!ativo[i]) continue;
+      perto.length = 0;
+      const gx = Math.floor(p[i][0] / minimo), gy = Math.floor(p[i][1] / minimo);
+      for (let ox = -1; ox <= 1; ox++)
+        for (let oy = -1; oy <= 1; oy++) {
+          const l = grade.get((gx + ox) * 65536 + gy + oy);
+          // o par de dois ativos é olhado uma vez só, pelo de índice menor
+          if (l) for (const j of l) if (j > i || (j < i && !ativo[j])) perto.push(j);
+        }
+      perto.sort((a, b) => a - b);
+      for (const j of perto) {
+        const [a, b] = i < j ? [i, j] : [j, i];
+        const dx = p[b][0] - p[a][0], dy = p[b][1] - p[a][1];
         const ax = Math.abs(dx), ay = Math.abs(dy);
         if (ax >= minimo - 1e-9 || ay >= minimo - 1e-9) continue;
-        moveu = true;
         // pontos no mesmo lugar: o de índice maior vai para a direita
         if (ax >= ay) {
           const o = (minimo - ax) / 2 * (dx < 0 ? -1 : 1);
-          p[i][0] -= o;
-          p[j][0] += o;
+          p[a][0] -= o;
+          p[b][0] += o;
         } else {
           const o = (minimo - ay) / 2 * (dy < 0 ? -1 : 1);
-          p[i][1] -= o;
-          p[j][1] += o;
+          p[a][1] -= o;
+          p[b][1] += o;
         }
+        mexeu[a] = mexeu[b] = 1;
+        algum = true;
+        mudarDeCasa(a);
+        mudarDeCasa(b);
       }
     }
-    if (!moveu) break;
+    if (!algum) break;
+    ativo = mexeu;
   }
   return p;
 }

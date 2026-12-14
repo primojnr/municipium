@@ -30,6 +30,7 @@ import { setoresDeRisco, riscoPorCidade, avisoRisco } from './risco.mjs';
 import { minutosAte, aeroportoDaCidade, candidatos, horas, TODO_DIA } from './estrada.mjs';
 import { baixarChaves, precosChaves } from './chaves.mjs';
 import { calorExtremo, avisoOnda, arSeco, avisoSeco } from './calor.mjs';
+import { conferirSedes } from './sedes.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'src/data/cidades.json');
@@ -203,11 +204,18 @@ function mancha(codigo) {
   if (!a) return { membros: [codigo], nucleo: codigo, arranjo: null };
   return { membros: membros.get(a), nucleo: nucleoDe.get(a), arranjo: a };
 }
-// os polos: Metrópoles, Capitais Regionais e Centros Subregionais A e B; de cada arranjo, só o núcleo (o B
-// entrou em 2026-12-12, a pedido do dono: mais 256 cidades, as que atendem as vizinhas em volta)
-const POLOS = new Set(['1A', '1B', '1C', '2A', '2B', '2C', '3A', '3B']);
+// os polos: Metrópoles, Capitais Regionais, Centros Subregionais e Centros de Zona, A e B; de cada arranjo, só o
+// núcleo (o Centro Subregional B entrou em 2026-12-12 e os Centros de Zona em 2026-12-13, a pedido do dono)
+const POLOS = new Set(['1A', '1B', '1C', '2A', '2B', '2C', '3A', '3B', '4A', '4B']);
 const polos = municipios
   .filter((m) => POLOS.has(nivelDe.get(m.codigo)) && mancha(m.codigo).nucleo === m.codigo)
+  .sort((x, y) => (popDe.get(String(y.codigo)) ?? 0) - (popDe.get(String(x.codigo)) ?? 0));
+// e os Centros Locais grandes (desde 2026-12-13, a pedido do dono, que deu por falta de Mariana): a cidade de 50 mil
+// moradores ou mais, fora de arranjo, que o REGIC põe no último nível porque as vizinhas não vão a ela, vão a outra
+// (Mariana a Ouro Preto e a Belo Horizonte; Cametá a Belém). Eram 55; a menor cidade do grupo, Chiapetta, tem 3.913
+const LOCAL_GRANDE = 50000;
+const locaisGrandes = municipios
+  .filter((m) => nivelDe.get(m.codigo) === '5' && !arranjoDe.has(m.codigo) && (popDe.get(String(m.codigo)) ?? 0) >= LOCAL_GRANDE)
   .sort((x, y) => (popDe.get(String(y.codigo)) ?? 0) - (popDe.get(String(x.codigo)) ?? 0));
 
 const escolhidas = [...daLista];
@@ -217,14 +225,22 @@ const capitais = municipios.filter((m) => m.capital).sort((x, y) => x.nome.local
 for (const m of capitais) if (!escolhidas.some((x) => x.codigo === m.codigo)) escolhidas.push(m);
 // e os polos da rede urbana (desde 2026-12-05, a pedido do dono: as cidades que comandam uma região)
 for (const m of polos) if (!escolhidas.some((x) => x.codigo === m.codigo)) escolhidas.push(m);
+for (const m of locaisGrandes) if (!escolhidas.some((x) => x.codigo === m.codigo)) escolhidas.push(m);
 const cities = escolhidas.map((m) => {
   const mc = mancha(m.codigo);
   // arranjo: o núcleo e quantos municípios a mancha tem; a cidade que não é o núcleo é "colada" nele
   const arranjo = mc.arranjo ? { nucleo: mc.nucleo, nome: municipioDe.get(mc.nucleo).nome, uf: municipioDe.get(mc.nucleo).uf, municipios: mc.membros.length } : null;
   return { ...m, arranjo, valores: {} };
 });
-log(`  ${cities.length} cidades (${daLista.length} da lista, as ${MAIORES} maiores, as capitais e os ${polos.length} polos do REGIC)`);
+log(`  ${cities.length} cidades (${daLista.length} da lista, as ${MAIORES} maiores, as capitais, os ${polos.length} polos do REGIC e os ${locaisGrandes.length} Centros Locais de ${LOCAL_GRANDE / 1000} mil ou mais)`);
 log(`  coladas numa maior: ${cities.filter((c) => c.arranjo && c.arranjo.nucleo !== c.codigo).length}`);
+// a sede que não cai na cidade (Sapezal 62 km ao norte, Petrolândia na cidade que a represa cobriu): ver sedes.mjs
+for (const m of await conferirSedes(cities, { unzip, cache: CACHE, log })) {
+  const mun = municipioDe.get(m.cidade.codigo);
+  mun.lat = m.cidade.lat;
+  mun.lon = m.cidade.lon;
+}
+fs.writeFileSync(OUT_MUN, JSON.stringify(municipios.map((m) => [m.codigo, m.nome, m.uf, m.lat, m.lon])));
 const byCode = new Map(cities.map((c) => [String(c.codigo), c]));
 const set = (c, id, v, ano, fonte) => {
   if (v === null || v === undefined || (typeof v === 'number' && !Number.isFinite(v))) return;
@@ -413,6 +429,13 @@ const PANORAMA = {
   78187: ['idebIniciais', 'INEP, IDEB da rede pública, via IBGE Cidades'],
   78192: ['idebFinais', 'INEP, IDEB da rede pública, via IBGE Cidades'],
 };
+// Taxas de casos por ano (mortes de bebês, internações por diarreia): no IBGE o traço é zero, não falta de dado
+// (São José do Ouro, sem morte de bebê em 2023, 2024 e 2025, ficava com os 41 por mil de 2022, o último ano com
+// alguma), e na cidade pequena um ano sozinho vai de 0 a 60 por mil com dois ou três casos (Rio do Campo, 6 mil
+// moradores). Vale a média dos últimos 5 anos publicados (2026-12-13, com as 901).
+const TAXA_ANUAL = new Set(['mortalidadeInfantil', 'diarreia']);
+const ANOS_TAXA = 5;
+const series = new Map(); // id → [{c, res}]
 log('IBGE Cidades…');
 for (const c of cities) {
   const code6 = String(c.codigo).slice(0, 6);
@@ -420,6 +443,10 @@ for (const c of cities) {
   for (const ind of j) {
     const [id, fonte] = PANORAMA[ind.id] ?? [];
     const res = ind.res?.[0]?.res ?? {};
+    if (TAXA_ANUAL.has(id)) {
+      (series.get(id) ?? series.set(id, []).get(id)).push({ c, res, fonte });
+      continue;
+    }
     const anos = Object.keys(res).filter((k) => res[k] !== null && res[k] !== '-' && res[k] !== '').sort();
     if (!id || !anos.length) continue;
     const ano = anos[anos.length - 1];
@@ -430,6 +457,15 @@ for (const c of cities) {
       continue;
     }
     set(c, id, id === 'hierarquia' ? raw : num(raw), ano, fonte);
+  }
+}
+for (const [id, lista] of series) {
+  // o último ano publicado é o último com número em alguma cidade (na cidade sem caso, o ano todo é traço)
+  const ultimo = Math.max(...lista.flatMap(({ res }) => Object.keys(res).filter((k) => Number.isFinite(num(res[k])) && res[k] !== '-').map(Number)));
+  const anos = Array.from({ length: ANOS_TAXA }, (_, i) => String(ultimo - ANOS_TAXA + 1 + i));
+  for (const { c, res, fonte } of lista) {
+    const vs = anos.map((a) => (res[a] === '-' ? 0 : res[a] == null || res[a] === '' ? null : num(res[a]))).filter((v) => Number.isFinite(v));
+    if (vs.length >= 3) set(c, id, vs.reduce((x, y) => x + y, 0) / vs.length, `${anos[0]}–${anos[anos.length - 1]}`, fonte);
   }
 }
 
@@ -569,6 +605,7 @@ log('Leitos (CNES)…');
   // leito atende a mancha urbana inteira: quem mora em São Gonçalo interna em Niterói, e os leitos do Rio
   // servem a Baixada. Na cidade que faz parte de um arranjo populacional, somam-se os leitos e os moradores
   // de todos os municípios do arranjo (desde 2026-12-05, a pedido do dono)
+  const semLeito = [];
   for (const c of cities) {
     const mc = mancha(c.codigo);
     let sus = 0, tot = 0, uti = 0, utiT = 0, pop = 0, achou = false;
@@ -578,7 +615,12 @@ log('Leitos (CNES)…');
       if (s) { sus += s.sus; tot += s.tot; uti += s.uti; utiT += s.utiT; achou = true; }
       pop += popDe.get(String(k)) ?? 0;
     }
-    if (!achou || !pop) continue;
+    if (!pop) continue;
+    // a cidade que não aparece no arquivo não tem leito nenhum no CNES (o arquivo traz todo estabelecimento
+    // com leito): é zero, e não falta de dado, e a porta da UTI fecha. Com as 956, em 2026-12-13, nove
+    // cidades, conferidas pelo código dos 402 estabelecimentos delas (Manduri e Corinto com a Santa Casa
+    // desativada). Um nome que não bate também cai aqui: o registro lista quem ficou com zero
+    if (!achou) semLeito.push(`${c.nome}/${c.uf}`);
     set(c, 'leitosSUS', (sus / pop) * 1000, mes, 'CNES/DataSUS, OpenDataSUS');
     set(c, 'leitosTotal', (tot / pop) * 1000, mes, 'CNES/DataSUS, OpenDataSUS');
     set(c, 'utiSUS', (uti / pop) * 100000, mes, 'CNES/DataSUS, OpenDataSUS');
@@ -588,8 +630,11 @@ log('Leitos (CNES)…');
     if (mc.arranjo) {
       const obs = `Somados no arranjo populacional de ${municipioDe.get(mc.nucleo).nome} (${mc.membros.length} municípios, ${quantos(pop, 'moradores')}): a mancha urbana usa os mesmos hospitais.`;
       for (const id of ['leitosSUS', 'leitosTotal', 'utiSUS', 'utiTotal']) c.valores[id].obs = obs;
+    } else if (!achou) {
+      for (const id of ['leitosSUS', 'leitosTotal', 'utiSUS', 'utiTotal']) c.valores[id].obs = 'Nenhum leito de internação no CNES: quem precisa interna em outra cidade.';
     }
   }
+  if (semLeito.length) log(`  sem leito nenhum no CNES (contam zero): ${semLeito.join(', ')}`);
 }
 
 // ---------------------------------------------------------------- TSE: comparecimento na eleição municipal
@@ -1393,7 +1438,7 @@ try {
   if (process.argv.includes('--chaves')) await baixarChaves(cities);
   const r = precosChaves(cities, set);
   for (const [id, x] of Object.entries(r)) {
-    log(`  ${id} pelo Chaves na Mão: ${x.novas} cidades (${x.faixas} com parte barata e cara); comparadas com o FipeZAP: ${x.comparadas}, fator ${x.fator?.toFixed(3) ?? '-'}${x.temporada?.length ? `; fora, com diária de temporada: ${x.temporada.join(', ')}` : ''}`);
+    log(`  ${id} pelo Chaves na Mão: ${x.novas} cidades (${x.faixas} com parte barata e cara); comparadas com o FipeZAP: ${x.comparadas}, fator ${x.fator?.toFixed(3) ?? '-'}${x.temporada?.length ? `; fora, com diária de temporada: ${x.temporada.join(', ')}` : ''}${x.misturados?.length ? `; fora, com dois mercados nos anúncios: ${x.misturados.join(', ')}` : ''}`);
   }
 } catch (e) {
   log('  Chaves na Mão falhou:', e.message);

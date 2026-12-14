@@ -132,10 +132,15 @@ describe('indicadores com os dados públicos', () => {
 
   it('quase toda cidade tem valor em cada indicador que dá nota', () => {
     // Brasília não tem eleição municipal, então fica sem comparecimento; a cesta do DIEESE só existe nas
-    // capitais, o aluguel e a compra só onde o FipeZAP mede ou o Chaves na Mão tem anúncios bastantes (com as 503 cidades, desde 2026-12-12, faltam perto de três quartos e dois terços do grupo: as cidades menores têm poucos anúncios) e a água do SINISA (nas contas da casa) perde valores impossíveis e falta em algumas cidades (até 10% do grupo); a passagem só existe onde o aeroporto vende 300 assentos ou mais para os grandes centros (até 5%); a CAPAG do Tesouro não sai para o DF nem para quem não mandou as contas a tempo (até 5%); as perdas de água do SINISA perdem os valores impossíveis (Belém e as vizinhas com 99,9%; até 8%); a área de risco só existe onde o IBGE e o Cemaden mapearam ou o Serviço Geológico fez o mapa novo (o de 2010 cobre perto de 40% do grupo); o resto precisa estar completo
+    // capitais, o aluguel e a compra só onde o FipeZAP mede ou o Chaves na Mão tem anúncios bastantes (com as 503 cidades, desde 2026-12-12, faltam perto de três quartos e dois terços do grupo, e com as 956, desde 2026-12-13, 85% e 79%: as cidades menores têm poucos anúncios) e a água do SINISA (nas contas da casa) perde valores impossíveis e falta em algumas cidades (até 10% do grupo; com as 956, 13%: até 14%); a passagem só existe onde o aeroporto vende 300 assentos ou mais para os grandes centros (até 5%; com as 956, 49 cidades, 5,1%: até 6%); a CAPAG do Tesouro não sai para o DF nem para quem não mandou as contas a tempo (até 5%; com as 956, 6,5%: até 7%); as perdas de água do SINISA perdem os valores impossíveis (Belém e as vizinhas com 99,9%; até 8%; com as 956, 11,6%: até 13%); a área de risco só existe onde o IBGE e o Cemaden mapearam ou o Serviço Geológico fez o mapa novo (o de 2010 cobre perto de 40% do grupo; com as 956, desde 2026-12-13, só 30%: as cidades pequenas nunca foram mapeadas, e o do Serviço Geológico cobre 47%); o resto precisa estar completo
     const semMapa = cidades.filter((c) => c.valores.risco?.obs === 'Sem área de risco mapeada').length;
-    const parciais: Record<string, number> = { custoCesta: cidades.filter((c) => !c.capital).length, custoAluguel: Math.ceil(cidades.length * 0.75), custoCompra: Math.ceil(cidades.length * 0.66), custoContas: Math.ceil(cidades.length * 0.1), passagem: Math.ceil(cidades.length * 0.05), capag: Math.ceil(cidades.length * 0.05), perdasAgua: Math.ceil(cidades.length * 0.08), forarisco: semMapa };
-    expect(semMapa).toBeLessThan(cidades.length * 0.65);
+    const parciais: Record<string, number> = { custoCesta: cidades.filter((c) => !c.capital).length, custoAluguel: Math.ceil(cidades.length * 0.87), custoCompra: Math.ceil(cidades.length * 0.81), custoContas: Math.ceil(cidades.length * 0.14), passagem: Math.ceil(cidades.length * 0.06), capag: Math.ceil(cidades.length * 0.07), perdasAgua: Math.ceil(cidades.length * 0.13), forarisco: semMapa,
+      // Eirunepé (AM): nenhuma estrada sai dela e o voo regular parou em maio de 2025 (ver o teste do avião)
+      tempoVoo: 1,
+      // a prefeitura que não manda a declaração de contas ao Tesouro há três anos fica sem IPTU e sem royalties
+      // (Caetité, BA, a última em 2022; com as 956, em 2026-12-13)
+      iptu: Math.ceil(cidades.length * 0.01), royalties: Math.ceil(cidades.length * 0.01) };
+    expect(semMapa).toBeLessThan(cidades.length * 0.75);
     for (const i of INDICADORES.filter((x) => x.direcao !== 'info')) {
       // quem não tem a coisa medida (sem ônibus urbano) pode ficar sem o número, mas com a porta fechada
       const faltam = cidades.filter((c) => !i.valor(c) && i.porta?.(c)?.fator !== 0).map((c) => c.nome);
@@ -166,8 +171,10 @@ describe('indicadores com os dados públicos', () => {
     const ind = (id: string) => INDICADORES.find((i) => i.id === id)!;
     const r = pontuar(INDICADORES, tabela(cidades, INDICADORES));
     const tempo = (nome: string) => ind('tempoVoo').valor(cidade(nome))!.v;
-    // toda cidade tem o tempo, e ninguém fica sem aeroporto: Irecê, a 7 horas de Petrolina, vale pouco, mas não zero
-    expect(cidades.every((c) => ind('tempoVoo').valor(c))).toBe(true);
+    // toda cidade tem o tempo, e ninguém fica sem aeroporto: Irecê, a 7 horas de Petrolina, vale pouco, mas não zero.
+    // A exceção é Eirunepé (AM): nenhuma estrada sai dela, e o voo da Azul para Manaus parou em maio de 2025
+    const semEstrada = new Set(['Eirunepé']);
+    expect(cidades.filter((c) => !ind('tempoVoo').valor(c)).map((c) => c.nome)).toEqual(cidades.filter((c) => semEstrada.has(c.nome)).map((c) => c.nome));
     expect(tempo('Irecê')).toBeGreaterThan(5);
     expect(r[codigo('Irecê')].indicadores.tempoVoo).toBeGreaterThan(0.1);
     expect(r[codigo('Irecê')].indicadores.tempoVoo).toBeLessThan(0.2);
@@ -290,7 +297,8 @@ describe('cidade colada numa metrópole', () => {
     const v = (nome: string, id: string) => t[String(achar(nome).codigo)][id] as number;
     for (const c of cidades) {
       expect(t[String(c.codigo)].gentePerto, c.nome).toBeGreaterThan(500);
-      expect(t[String(c.codigo)].comercioPerto, c.nome).toBeGreaterThan(50);
+      // com as 901, as menores da colonização alemã de Santa Catarina, de casas soltas, ficam perto de 40 (Pomerode 37)
+      expect(t[String(c.codigo)].comercioPerto, c.nome).toBeGreaterThan(30);
     }
     // Santos, contínua e vertical, contra Botucatu, de casas soltas
     expect(v('Santos', 'gentePerto')).toBeGreaterThan(3 * v('Botucatu', 'gentePerto'));

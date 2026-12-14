@@ -24,9 +24,10 @@ import { notaFinal } from './Ranking';
 
 export const QUADRO = enquadrar(brasil.anel as [number, number][]);
 /** Lado do quadradinho e a distância mínima entre dois, em graus (o país tem uns 38 de largura). Eram 0,52 e
- * 0,42 com 247 cidades; com as 503 (2026-12-12), 27 pares ainda se encostavam no mapa inteiro. */
-export const LADO = 0.42;
-const MINIMO = 0.34;
+ * 0,42 com 247 cidades, 0,42 e 0,34 com 503; com as 901 (2026-12-13), a 0,28 de distância 13 pares ainda se
+ * encostavam no mapa inteiro, e a 0,26 nenhum. */
+export const LADO = 0.33;
+const MINIMO = 0.26;
 
 /** O ranking que o mapa pinta: o do usuário, ou o que o questionário simula enquanto a pessoa responde. */
 export interface VistaMapa {
