@@ -114,7 +114,7 @@ export function RankingScreen({ cmp, mapa, onMapa, onBack, onCity, onQuiz }: {
             </button>
           </div>
           <p className="apoio">
-            {cmp.prefs.perfil ? 'Pesos do seu questionário.' : 'A nota olha a cidade preparada para as pessoas: Chegar e Encontrar contam um pouco mais; Ganhar a vida e Respirar, um pouco menos. Aqui você muda cada categoria de 0 (fora) a 3; 1 é o padrão.'}
+            {cmp.prefs.perfil ? 'Pesos do seu questionário.' : 'A nota olha a cidade preparada para as pessoas, e cada categoria vale o mesmo. Aqui você muda cada categoria de 0 (fora) a 3; 1 é o padrão.'}
           </p>
           <ul className="pesos-lista">
             {CATEGORIAS.map((k) => {

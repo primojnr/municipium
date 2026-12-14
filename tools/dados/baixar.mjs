@@ -17,6 +17,7 @@
 // - Coordenadas da sede: kelvins/municipios-brasileiros (derivado do IBGE).
 // - INEP, Indicador Criança Alfabetizada: alunos do 2º ano alfabetizados, por município e por estado.
 // - CNES e OSRM: UTI ao alcance, os leitos de UTI do SUS a até duas horas de estrada (tools/dados/uti.mjs).
+// - IBGE (PNAD Contínua 2021, vitimização) e as polícias de SP, MG, RJ e RS: roubo (tools/dados/roubo.mjs).
 // - FipeZAP: aluguel e venda por m²; onde ele não mede, os anúncios do Chaves na Mão pelo servidor MCP que o
 //   próprio site abre aos agentes (tools/dados/chaves.mjs; com --chaves, pergunta o que falta no cache).
 
@@ -30,6 +31,7 @@ import { utiAoAlcance, LONGE_MIN } from './uti.mjs';
 import { pracasPerto } from './vizinhanca.mjs';
 import { terraBaixa } from './relevo.mjs';
 import { setoresDeRisco, riscoPorCidade, avisoRisco } from './risco.mjs';
+import { rouboPorCidade } from './roubo.mjs';
 import { minutosAte, aeroportoDaCidade, candidatos, horas, TODO_DIA } from './estrada.mjs';
 import { baixarChaves, precosChaves } from './chaves.mjs';
 import { calorExtremo, avisoOnda, arSeco, avisoSeco } from './calor.mjs';
@@ -2033,6 +2035,26 @@ fs.mkdirSync(CACHE_LUGAR, { recursive: true });
     if (pop) set(c, 'atingidos', ((gente.get(String(c.codigo)) ?? 0) / pop) * 100, `${primeiro}–${ultimo}`, 'MIDR, Atlas Digital de Desastres (S2iD); IBGE, Censo 2022');
   }
   log(`  gente atingida: ${cities.filter((c) => gente.get(String(c.codigo))).length} cidades com alguém fora de casa`);
+}
+
+// Roubo: vítimas por mil moradores de 15 anos ou mais, pela pesquisa de vitimização do IBGE (2021), dividida entre as
+// cidades pelo registro da polícia onde o estado publica o roubo por município (ver roubo.mjs; desde 2026-12-14)
+log('Roubo (IBGE e polícias estaduais)…');
+try {
+  const roubo = await rouboPorCidade(cities, { cache: CACHE, xlsx, log });
+  for (const c of cities) {
+    const r = roubo.get(c.codigo);
+    if (!r) continue;
+    set(c, 'roubo', r.v, r.ano, r.fonte);
+    c.valores.roubo.obs = r.obs;
+  }
+  log(`  roubo: ${roubo.size} cidades`);
+} catch (e) {
+  log('  roubo falhou:', e.message);
+  for (const c of cities) {
+    const d = ANTERIOR?.cidades?.find((x) => x.codigo === c.codigo)?.valores?.roubo;
+    if (d) c.valores.roubo = d;
+  }
 }
 
 // Moradores em setor de risco alto ou muito alto, pela setorização do Serviço Geológico do Brasil (ver risco.mjs);

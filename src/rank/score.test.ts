@@ -330,6 +330,21 @@ describe('cidade colada numa metrópole', () => {
     expect(v('São Lourenço')).toBeGreaterThan(v('Brasília'));
   });
 
+  it('roubo: o nível é o da pesquisa do IBGE, e a polícia só divide dentro do estado', () => {
+    const v = (nome: string) => t[String(achar(nome).codigo)].roubo as number;
+    for (const c of cidades) expect(t[String(c.codigo)].roubo, c.nome).toBeGreaterThanOrEqual(0);
+    // a capital é faixa própria, pela pesquisa
+    expect(v('São Luís')).toBeGreaterThan(v('Belo Horizonte'));
+    expect(v('Porto Alegre')).toBeGreaterThan(v('Curitiba'));
+    // dentro do interior de São Paulo, pelo registro da polícia
+    expect(v('Campinas')).toBeGreaterThan(v('Botucatu') * 5);
+    // onde o estado não publica por município, a faixa inteira fica com o mesmo número
+    expect(v('Sobral')).toBeCloseTo(v('Juazeiro do Norte'), 6);
+    // item inteiro, e quem tem até 3 por mil conta como o melhor
+    const i = INDICADORES.find((x) => x.id === 'roubo')!;
+    expect([i.categoria, i.direcao, i.peso ?? 1, i.piso]).toEqual(['salvo', 'menor', 1, 3]);
+  });
+
   it('o núcleo do arranjo é a cidade que dá nome a ele (Vitória, não Serra)', () => {
     expect(achar('Vitória').arranjo?.nucleo).toBe(achar('Vitória').codigo);
   });

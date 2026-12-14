@@ -187,7 +187,7 @@ export const PERGUNTAS: Pergunta[] = [
     dica: 'Na cidade onde você mora agora. O que pesa no dia a dia é o que você vai querer diferente na próxima.',
     opcoes: [
       { id: 'transito', rotulo: 'Trânsito e tempo perdido no caminho', cat: { circular: 3 }, ind: { ate30: 2 } },
-      { id: 'violencia', rotulo: 'Violência', cat: { salvo: 3 }, ind: { homicidios: 2 } },
+      { id: 'violencia', rotulo: 'Violência', cat: { salvo: 3 }, ind: { homicidios: 2, roubo: 2 } },
       { id: 'custo', rotulo: 'O preço de tudo', cat: { pagar: 3 } },
       { id: 'parada', rotulo: 'Pouco para fazer, cidade parada', cat: { encontrar: 3 } },
       { id: 'rua', rotulo: 'Calçada ruim, rua sem árvore', cat: { andar: 3 } },

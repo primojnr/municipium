@@ -111,43 +111,27 @@ export type GrupoId = (typeof GRUPOS)[number]['id'];
 export const CATEGORIAS = [
   { id: 'andar', peso: 1, nome: 'Andar', curto: 'Andar', grupo: 'rua', pergunta: 'Dá para andar a pé e de bicicleta, em calçada boa e na sombra?' },
   { id: 'circular', peso: 1, nome: 'Circular', curto: 'Circular', grupo: 'rua', pergunta: 'Chego aonde preciso no dia a dia sem gastar a vida no caminho?' },
-  { id: 'encontrar', peso: 1.5, nome: 'Encontrar', curto: 'Encontrar', grupo: 'rua', pergunta: 'Tenho gente, comércio e o que fazer perto de casa, e a cidade é de todos?' },
-  { id: 'ligacao', peso: 0.5, nome: 'Chegar', curto: 'Chegar', grupo: 'rua', pergunta: 'A cidade está ligada ao resto do país?' },
-  { id: 'morar', peso: 0.75, nome: 'Morar', curto: 'Morar', grupo: 'basico', pergunta: 'Tenho casa digna?' },
+  { id: 'encontrar', peso: 1, nome: 'Encontrar', curto: 'Encontrar', grupo: 'rua', pergunta: 'Tenho gente, comércio e o que fazer perto de casa, e a cidade é de todos?' },
+  { id: 'ligacao', peso: 1, nome: 'Chegar', curto: 'Chegar', grupo: 'rua', pergunta: 'A cidade está ligada ao resto do país?' },
+  { id: 'morar', peso: 1, nome: 'Morar', curto: 'Morar', grupo: 'basico', pergunta: 'Tenho casa digna?' },
   { id: 'pagar', peso: 1, nome: 'Pagar', curto: 'Pagar', grupo: 'basico', pergunta: 'Consigo pagar a casa, as contas e a comida?' },
-  { id: 'trabalhar', peso: 0.75, nome: 'Trabalhar', curto: 'Trabalhar', grupo: 'basico', pergunta: 'Encontro trabalho com carteira, e o que ganho dá para viver?' },
+  { id: 'trabalhar', peso: 1, nome: 'Trabalhar', curto: 'Trabalhar', grupo: 'basico', pergunta: 'Encontro trabalho com carteira, e o que ganho dá para viver?' },
   { id: 'aprender', peso: 1, nome: 'Aprender', curto: 'Aprender', grupo: 'basico', pergunta: 'A escola pública ensina bem, e há vaga para os pequenos?' },
   { id: 'cuidar', peso: 1, nome: 'Cuidar-se', curto: 'Cuidar-se', grupo: 'protecao', pergunta: 'Se eu ficar doente, sou atendido perto e bem?' },
   { id: 'salvo', peso: 1, nome: 'Estar a salvo', curto: 'Estar a salvo', grupo: 'protecao', pergunta: 'Hoje, estou a salvo da violência, do trânsito, da área de risco e da falta d’água?' },
   { id: 'resistir', peso: 1, nome: 'Resistir', curto: 'Resistir', grupo: 'protecao', pergunta: 'Se vier a enchente, a seca, o mar ou uma crise, a cidade aguenta?' },
-  { id: 'respirar', peso: 0.75, nome: 'Respirar', curto: 'Respirar', grupo: 'protecao', pergunta: 'O ar é limpo e úmido o bastante, e o clima deixa viver bem?' },
+  { id: 'respirar', peso: 1, nome: 'Respirar', curto: 'Respirar', grupo: 'protecao', pergunta: 'O ar é limpo e úmido o bastante, e o clima deixa viver bem?' },
 ] as const;
 /**
- * Peso de base de cada categoria (o usuário e o questionário multiplicam por cima). Os pesos servem para corrigir
- * distorção, não para dizer o que importa: isso a estrutura já diz. Calibrados em 2026-12-06, a pedido do dono
- * ("para não criar distorções absurdas"), olhando quanto cada categoria mexe no ranking quando sai da conta:
- * - Chegar e Encontrar 1,5: os itens delas variam pouco entre as cidades (quase todos trabalham na própria cidade,
- *   quase todos chegam em 30 minutos), e com peso 1 elas quase não falavam (6% e 10% do que separa as cidades).
- * - Ganhar a vida 0,75: é a que mais anda junto com a renda (0,74); com peso cheio, a nota puxa para riqueza.
- * - Respirar 0,75: o clima é geografia, não preparo; a cidade não escolhe o calor que tem.
- * - Andar fica em 1 mesmo sendo o centro da visão: as ruas são onde as cidades mais diferem (os itens andam juntos e
- *   têm média baixa), e já com peso 1 ela é a que mais mexe (27%); com 2, decidia sozinha, como na versão anterior.
- * Com isso, nenhuma cidade de rua fraca (Andar, Chegar ou Encontrar abaixo de 50) fica entre as 15 primeiras.
- * - Pagar 1 (desde 2026-12-07, a pedido do dono): o custo ficava dentro de Morar, com 11 itens, e cada um valia
- *   1% da nota final, contra 2,6% de um item de Encontrar ou de Estar a salvo; o preço da casa de Santos sumia
- *   entre o esgoto e a água. Separado, cada item de custo vale perto de 2%. Ver também "o que falta não infla o
- *   vizinho" em score.ts: sem a regra, onde falta o aluguel e a compra o IPTU valeria metade de Pagar.
- * Nas doze categorias (2026-12-08), cada item vale de 1,2% a 3,3% da nota (antes, de 0,7% a 3,6%):
- * - Circular e Encontrar 1,5, pelo mesmo motivo da antiga Chegar: os itens variam pouco. Circular voltou a 1 em
- *   2026-12-14, quando ficou com três itens (a distância até o centro, o trabalho na própria cidade e o ponto de
- *   ônibus saíram da nota): com 1,5, cada item que sobrou valeria o dobro.
- * - Chegar 0,5: com 1, o avião pesaria três vezes o que pesava, e o dono não quer que estar perto de cidade grande
- *   seja mérito ("se já tiver acesso a aeroporto já tá ótimo").
- * - Morar 0,75: ficou com quatro itens, que andam juntos e com a renda.
- * - Estar a salvo 1, com quatro itens desde que a área de risco e a segurança da água vieram de Resistir (no mesmo
- *   dia; antes, com dois, ficava em 0,75, porque cada um já valia 3,3% da nota). Com 1, cada item vale 2,1%, e as
- *   cidades andam menos do que com 0,75 (5,6 posições em média contra 6,8; 2 andam 20 ou mais, contra 8).
- * - Resistir 1, com seis itens.
+ * Peso de base de cada categoria (o usuário e o questionário multiplicam por cima). Desde 2026-12-14, todas valem 1,
+ * a pedido do dono: "não ficar forçando uma nota irreal". Cada pergunta vale o mesmo, e cada categoria pesa na nota
+ * o quanto as cidades realmente diferem nela; se uma categoria fala pouco, o caminho é medir mais coisa nela, e não
+ * inflar o peso. De 2026-12-06 a 2026-12-14 os pesos corrigiam isso: Encontrar 1,5 (os itens variam pouco, e com 1
+ * quase não falavam), Chegar 0,5 (com 1, o avião pesava o dobro, e estar perto de cidade grande não devia ser mérito;
+ * o dono mudou de ideia: "faz sentido que tenha seus méritos ter conexões"), Morar 0,75 (já é a que mais separa as
+ * cidades), Trabalhar 0,75 (a que mais anda com a renda) e Respirar 0,75 (o clima é geografia). Com todas em 1, as
+ * cidades andam 20 posições em média; Morar responde por um quarto do que separa as cidades, Andar por 16%, Chegar
+ * por 15% e Encontrar por 9%, e a ligação da nota com a renda quase não muda (0,75 para 0,76).
  */
 export const PESO_CATEGORIA: Record<string, number> = Object.fromEntries(CATEGORIAS.map((k) => [k.id, k.peso]));
 /** 'info' = Para saber (o que não é de nenhuma categoria: população, idade) */
@@ -618,6 +602,12 @@ export const INDICADORES: Indicador[] = [
   ind('transito', 'Mortes no trânsito', 'salvo', 'menor', 'por 100 mil', 1,
     'Mortes em acidentes de transporte de moradores do município por 100 mil habitantes, média dos três últimos anos com dado.',
     bruto('mortesTransito'), 5),
+  // a violência que não mata, desde 2026-12-14, a pedido do dono ("alguma coisa que deixe o ambiente um pouco tenso,
+  // mas que não chegue num ponto de morte"); a conta está em tools/dados/roubo.mjs. Item inteiro, decisão do dono
+  // (a recomendação era meio item, porque na maioria das cidades o número é a média de uma faixa do estado)
+  ind('roubo', 'Roubo', 'salvo', 'menor', 'por mil', 1,
+    'Vítimas de roubo (o que é levado com violência ou ameaça) por mil moradores de 15 anos ou mais, por ano. O nível vem da pesquisa de vitimização do IBGE (PNAD Contínua 2021), que faz a mesma pergunta no país todo e conta também quem não foi à polícia, por estado, separando a capital, o resto da região metropolitana e o interior. Em São Paulo, Minas, Rio e Rio Grande do Sul, que publicam o roubo por município, a faixa é dividida entre as cidades pelos roubos que a polícia registrou em 2024 e 2025; nos outros estados, as cidades da mesma faixa ficam com o mesmo número. O registro da polícia sozinho não compara estados: para cada vítima que a pesquisa encontra, a polícia de Minas registra um quarto de roubo, e a do Rio, mais da metade. Até 3 por mil conta como o melhor.',
+    bruto('roubo'), 3),
   // desde 2026-12-07, a pedido do dono, pelo mapa mais novo que a cidade tem: o do Serviço Geológico, que vai a
   // campo e refaz depois dos desastres; onde ele não mapeou, o de 2010
   ind('forarisco', 'Fora de área de risco', 'salvo', 'maior', '%', 1,
@@ -803,6 +793,7 @@ export function formatar(v: number, casas: number): string {
 const BONS: Record<string, string> = {
   mortinf: 'Baixa mortalidade infantil',
   homicidios: 'Poucos homicídios',
+  roubo: 'Pouco roubo',
   pm25: 'Ar mais limpo',
   tempoVoo: 'Voo perto de casa',
   passagem: 'Passagem barata para os grandes centros',
