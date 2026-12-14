@@ -316,6 +316,11 @@ export const INDICADORES: Indicador[] = [
     bruto('arvores3')),
   ind('semPavimento', 'Sem pavimento', 'andar', 'menor', '%', 1,
     'Domicílios urbanos em rua sem pavimentação (Censo 2022, entorno dos domicílios). Até 2% conta como igual.', complemento('pavimentada'), 2),
+  // desde 2026-12-14, a pedido do dono: em Juiz de Fora a ladeira é "um dos grandes impedimentos" de andar e pedalar.
+  // A inclinação mediana (e não a parte no plano nem a subida até o centro) foi escolha dele; ver tools/dados/ladeira.mjs
+  ind('ladeira', 'Ladeira', 'andar', 'menor', '%', 1,
+    'Inclinação do chão onde mora gente, pela mediana dos moradores: metade vive em chão mais inclinado que isso. É por ali que passam as ruas, e onde a cidade é ladeira, ir a pé, de bicicleta, de cadeira de rodas ou empurrando um carrinho é subir e descer. Para comparar: a norma de acessibilidade (NBR 9050) aceita rampa de até 8,33%. Medida em cada quadrado de 200 m da grade do Censo 2022 onde mora gente, pelo FABDEM (o relevo de 30 m sem os prédios e as árvores): é a inclinação do terreno, e a rua que sobe na diagonal sai mais suave que ele. Até 3% conta como igual. A parte dos moradores em chão quase plano está em Para saber.',
+    bruto('ladeira'), 3),
   // só informam
   ind('semCalcada', 'Sem calçada', 'andar', 'info', '%', 1,
     'Domicílios urbanos em rua sem calçada ou passeio (Censo 2022, entorno dos domicílios): servidões, ruas de terra, loteamentos sem acabamento. Na nota, entra na calçada útil.',
@@ -329,6 +334,9 @@ export const INDICADORES: Indicador[] = [
     bruto('ruaCompleta')),
   ind('arborizacao', 'Ruas com alguma árvore', 'andar', 'info', '%', 1,
     'Domicílios em vias com pelo menos uma árvore. Na nota conta a rua com 3 árvores ou mais.', bruto('arborizacao')),
+  ind('chaoPlano', 'Mora em chão plano', 'andar', 'info', '%', 0,
+    'Parte dos moradores em quadrado de 200 m da grade do Censo 2022 com o chão a até 5% de inclinação, pelo FABDEM: a rampa que a bicicleta e o carrinho sobem sem sofrer. Na nota conta a inclinação mediana (Ladeira).',
+    bruto('chaoPlano')),
   // ------------------------------------------------ circular, o trajeto e a forma da cidade
   ind('ate30', 'Trabalho a até 30 minutos', 'circular', 'maior', '%', 1,
     'Parte de quem sai de casa para trabalhar que chega em até meia hora, por qualquer meio.', bruto('ate30min')),
@@ -804,6 +812,7 @@ const BONS: Record<string, string> = {
   emFavela: 'Pouca gente em favela',
   semCalcada: 'Calçada em quase todas as ruas',
   semPavimento: 'Rua pavimentada em quase toda a cidade',
+  ladeira: 'Cidade plana',
   semAgua: 'Água encanada em quase todas as casas',
   casaApertada: 'Poucas casas superlotadas',
   semBueiro: 'Bueiro em quase todas as ruas',

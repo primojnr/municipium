@@ -78,7 +78,7 @@ export const PERGUNTAS: Pergunta[] = [
     opcoes: [
       { id: 'carro', rotulo: 'De carro', ind: { transito: 2, coletivoAtivo: 0 } },
       { id: 'coletivo', rotulo: 'Ônibus, metrô ou trem', cat: { circular: 2 }, ind: { cidadeContinua: 3, coletivoAtivo: 3 } },
-      { id: 'ativo', rotulo: 'A pé ou de bicicleta', cat: { andar: 2 }, ind: { calcadaLivre: 3, ciclovia: 3, arvores: 2, cidadeContinua: 2, temPerto: 3, coletivoAtivo: 2, confortaveis: 2 } },
+      { id: 'ativo', rotulo: 'A pé ou de bicicleta', cat: { andar: 2 }, ind: { calcadaLivre: 3, ciclovia: 3, arvores: 2, ladeira: 3, cidadeContinua: 2, temPerto: 3, coletivoAtivo: 2, confortaveis: 2 } },
       { id: 'menoscarro', rotulo: 'Quero depender menos do carro', cat: { andar: 2, circular: 2 }, ind: { coletivoAtivo: 3, temPerto: 2 } },
       { id: 'misto', rotulo: 'Um pouco de tudo' },
     ],
@@ -89,9 +89,9 @@ export const PERGUNTAS: Pergunta[] = [
     opcoes: [
       { id: 'so', rotulo: 'Moro só' },
       { id: 'casal', rotulo: 'Com companheiro ou amigos' },
-      { id: 'pequenos', rotulo: 'Filhos pequenos ou a caminho', cat: { cuidar: 2, aprender: 2 }, ind: { creche: 3, mortinf: 3, aps: 2, calcadaLivre: 2 } },
+      { id: 'pequenos', rotulo: 'Filhos pequenos ou a caminho', cat: { cuidar: 2, aprender: 2 }, ind: { creche: 3, mortinf: 3, aps: 2, calcadaLivre: 2, ladeira: 2 } },
       { id: 'escola', rotulo: 'Filhos na escola', cat: { aprender: 2, salvo: 2 }, ind: { creche: 0, transito: 2 } },
-      { id: 'idosos', rotulo: 'Alguém idoso', cat: { cuidar: 3 }, ind: { leitos: 2, utiAlcance: 2, aps: 2, expectativaVida: 2, calcadaLivre: 3, confortaveis: 2, arSeco: 2 } },
+      { id: 'idosos', rotulo: 'Alguém idoso', cat: { cuidar: 3 }, ind: { leitos: 2, utiAlcance: 2, aps: 2, expectativaVida: 2, calcadaLivre: 3, ladeira: 2, confortaveis: 2, arSeco: 2 } },
     ],
   },
   {

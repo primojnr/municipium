@@ -39,9 +39,10 @@ export const MAX_LADO_A_LADO = 4;
  * puxar os dois itens); 9 = os dias de ar seco em Respirar, também no mesmo dia ("Ar poluído ou seco" puxa o item);
  * 10 = os itens injustos fora da nota, em 2026-12-14 (as respostas que puxavam a distância até o centro, o ponto de
  * ônibus, a passagem, o IPTU, o CAPS e a UTI passaram a puxar o tem perto de casa e a UTI ao alcance); 11 = o roubo
- * em Estar a salvo, no mesmo dia ("Violência" puxa o item).
+ * em Estar a salvo, no mesmo dia ("Violência" puxa o item); 12 = a ladeira em Andar, também no mesmo dia ("A pé ou
+ * de bicicleta", filhos pequenos e alguém idoso puxam o item).
  */
-const VERSAO = 11;
+const VERSAO = 12;
 
 const VAZIO: Preferencias = { pesos: {}, pesosInd: {}, desligados: [], lugares: [], escolhidas: [], perfil: null, versao: VERSAO };
 

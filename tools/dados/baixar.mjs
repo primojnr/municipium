@@ -30,6 +30,7 @@ import { lugaresDasCidades, COMERCIO_PERTO } from './cnefe.mjs';
 import { utiAoAlcance, LONGE_MIN } from './uti.mjs';
 import { pracasPerto } from './vizinhanca.mjs';
 import { terraBaixa } from './relevo.mjs';
+import { ladeiraDasCidades, PLANO } from './ladeira.mjs';
 import { setoresDeRisco, riscoPorCidade, avisoRisco } from './risco.mjs';
 import { rouboPorCidade } from './roubo.mjs';
 import { minutosAte, aeroportoDaCidade, candidatos, horas, TODO_DIA } from './estrada.mjs';
@@ -2209,6 +2210,30 @@ if (process.argv.includes('--terra-baixa')) {
   for (const c of cities) {
     const d = ANTERIOR?.cidades?.find((x) => x.codigo === c.codigo)?.valores?.terraBaixa;
     if (d) c.valores.terraBaixa = d;
+  }
+}
+
+// Ladeira: a inclinação do chão onde mora gente, pelo mesmo relevo sem prédios (tools/dados/ladeira.mjs; desde
+// 2026-12-14). Só com --ladeira: a primeira vez baixa uns 430 blocos de relevo além dos da terra baixa (perto de
+// 10 GB, uma hora; o resultado de cada cidade fica em tools/dados/cache/ladeira/); sem a opção, fica o número da
+// rodada anterior
+if (process.argv.includes('--ladeira')) {
+  log('Ladeira (FABDEM)…');
+  const lad = await ladeiraDasCidades(cities, FORMA, { cache: path.join(CACHE, 'ladeira'), cacheRelevo: path.join(CACHE, 'relevo'), log });
+  const pct = (v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+  for (const c of cities) {
+    const l = lad.get(c.codigo);
+    if (!l) continue;
+    set(c, 'ladeira', l.inclinacao, 2022, FONTE_TERRA_BAIXA);
+    c.valores.ladeira.obs = `${pct(l.plano)}% dos moradores vivem em chão com até ${PLANO}% de inclinação.`;
+    set(c, 'chaoPlano', l.plano, 2022, FONTE_TERRA_BAIXA);
+  }
+  log(`  ladeira: ${lad.size} cidades`);
+} else {
+  for (const c of cities) {
+    const d = ANTERIOR?.cidades?.find((x) => x.codigo === c.codigo)?.valores;
+    if (d?.ladeira) c.valores.ladeira = d.ladeira;
+    if (d?.chaoPlano) c.valores.chaoPlano = d.chaoPlano;
   }
 }
 

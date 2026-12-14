@@ -65,7 +65,7 @@ async function diretorioOficial(pasta, cache) {
 }
 
 /** O bloco de 1° do FABDEM que contém o ponto (Buffer), ou null onde não há terra. Conferido contra o oficial. */
-async function bloco(lat, lon, cache, log) {
+export async function bloco(lat, lon, cache, log) {
   const { pasta, arquivo } = nomes(lat, lon);
   const f = path.join(cache, arquivo);
   if (fs.existsSync(f)) return fs.readFileSync(f);

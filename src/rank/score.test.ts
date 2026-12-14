@@ -345,6 +345,24 @@ describe('cidade colada numa metrópole', () => {
     expect([i.categoria, i.direcao, i.peso ?? 1, i.piso]).toEqual(['salvo', 'menor', 1, 3]);
   });
 
+  it('ladeira: a inclinação do chão onde mora gente separa a serra da planície', () => {
+    const v = (nome: string) => t[String(achar(nome).codigo)].ladeira as number;
+    for (const c of cidades) expect(t[String(c.codigo)].ladeira, c.nome).toBeGreaterThan(0);
+    // Juiz de Fora e Petrópolis na serra; Maringá no planalto; Santos e Pelotas planas
+    expect(v('Petrópolis')).toBeGreaterThan(20);
+    expect(v('Juiz de Fora')).toBeGreaterThan(10);
+    expect(v('Maringá')).toBeLessThan(6);
+    expect(v('Santos')).toBeLessThan(1);
+    expect(v('Pelotas')).toBeLessThan(1);
+    expect(v('Juiz de Fora')).toBeGreaterThan(v('Belo Horizonte'));
+    // a parte no plano anda ao contrário da inclinação
+    const plano = (nome: string) => achar(nome).valores.chaoPlano?.v as number;
+    expect(plano('Pelotas')).toBeGreaterThan(plano('Juiz de Fora'));
+    // item inteiro em Andar, e até 3% conta como plano
+    const i = INDICADORES.find((x) => x.id === 'ladeira')!;
+    expect([i.categoria, i.direcao, i.peso ?? 1, i.piso]).toEqual(['andar', 'menor', 1, 3]);
+  });
+
   it('o núcleo do arranjo é a cidade que dá nome a ele (Vitória, não Serra)', () => {
     expect(achar('Vitória').arranjo?.nucleo).toBe(achar('Vitória').codigo);
   });
